@@ -186,7 +186,17 @@ per-build offset or a byte-signature check.
 - **Gotcha:** the add-in's bin\Debug\hebnum.dll is locked by any open Word; rename it aside, then copy (the running
   Word keeps its mapped copy).
 
+## 12. Safe install + real print attempt, 2026-12-10
+- InlineHook now suspends Word's other threads while writing the jump, and gives up (Word untouched) if one of them
+  is stopped inside the bytes being replaced. starttest.ps1 and printtest.ps1 pass with it; unittest.py 0 failures.
+- Real print (hook\printreal.ps1): hidden Word, `ActivePrinter = "Microsoft Print to PDF"`, `PrintOut` to a file.
+  **DEAD END:** hangs (the driver waits on its Save dialog in a hidden Word); the 120 s watchdog stops that Word.
+  `ActivePrinter` also changes the Windows default printer: the script restores it, but it did not get there when hung,
+  so it was restored by hand. Don't rerun it unattended. PDF via SaveAs2 (section 10) is the verified output path.
+- Left as is (QA): a deeper build check than the prologue bytes would switch the patch off on more Office updates.
+
 ## Log
+- 2026-12-10: thread-safe install; real-print test is a dead end in hidden Word (section 12).
 - 2026-12-10: list start-at limit fixed (section 11).
 - 2026-12-10: PDF output verified (section 10).
 - 2026-12-09: sections 1–4 found; option 1 chosen.
