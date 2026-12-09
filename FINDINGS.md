@@ -162,7 +162,18 @@ per-build offset or a byte-signature check.
   above the limits (hebrew1 > 999,999, repeat-ת > 200,399) Office's error returns; with geresh thousands, 1 and 1000
   both show א׳ (the convention the user chose).
 
+## 10. Real output, not only screen — VERIFIED for PDF (hook\printtest.ps1, pdftext.py), 2026-12-10
+- Hidden Word + hebnum.dll; one doc with `=` fields, a hebrew1 list (390–401), footnotes from 500, PAGE in the footer
+  from 500. `SaveAs2(…, 17)` PDF text (pypdf): PG תק; fields שצג / תק / ה׳תשפז; list … שצט ת תא תב; footnote marks
+  in text and in the notes תק / תקא. Same as COM. The hook changes the stored/laid-out text, so any output path uses it.
+- **Gotcha:** the registered KleiKodesh add-in loads hebnum.dll in every new Word, so a "no hook" run is not a baseline.
+- **Gotcha:** list `StartAt` above 392 is refused for hebrew1 (0x800A1200); start lower and count past it.
+- `ExportAsFixedFormat` and `PrintOut` to "Microsoft Print to PDF" (WordBasic FilePrintSetup, DoNotSetAsSysDefault)
+  both hung in hidden Word. **Print to a real driver: not verified.** Nothing reached any print queue; default printer
+  unchanged.
+
 ## Log
+- 2026-12-10: PDF output verified (section 10).
 - 2026-12-09: sections 1–4 found; option 1 chosen.
 - 2026-12-09: hook built and verified correct; speed comparison inconclusive (section 6). Work paused by user.
 - 2026-12-09: integration; pane test passes; footnote redraw and footnote-context fixes (section 9).
