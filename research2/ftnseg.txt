@@ -1,0 +1,294 @@
+﻿
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.031 seconds
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 46
+
+Microsoft (R) Windows Debugger Version 10.0.29708.1000 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+
+Loading Dump File [C:\Program Files\Microsoft Office\root\Office16\WWLIB.DLL]
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+Symbol search path is: srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+Executable search path is: 
+ModLoad: 00000001`80000000 00000001`83aad000   C:\Program Files\Microsoft Office\root\Office16\WWLIB.DLL
+WWLIB!DllMainCRTStartup:
+00000001`80448560 48895c2408      mov     qword ptr [rsp+8],rbx ss:00000000`00000008=????????????????
+0:000> cdb: Reading initial command '.reload; x wwlib!FserrGetFootnotes; x wwlib!FserrGetFootnoteSegment; x wwlib!FserrGetNumberFootnotes; uf /c wwlib!FserrGetFootnotes; uf /c wwlib!FserrGetFootnoteSegment; uf /c wwlib!FserrGetNumberFootnotes; x wwlib!Fserr*Segment*; x wwlib!Fserr*FirstPara*; x wwlib!Fserr*NextPara*; q'
+.
+00000001`819ed6f0 WWLIB!FserrGetFootnotes (long __cdecl FserrGetFootnotes(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,long,long,long,struct PTLS7::fsnameclient * *,long *,long *))
+00000001`8080e9e0 WWLIB!FserrGetFootnoteSegment (long __cdecl FserrGetFootnoteSegment(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient * *))
+00000001`801c3850 WWLIB!FserrGetNumberFootnotes (long __cdecl FserrGetNumberFootnotes(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,long,long,long *))
+WWLIB!FserrGetFootnotes (00000001`819ed6f0)
+  WWLIB!FserrGetFootnotes+0x30 (00000001`819ed720):
+    call to WWLIB!CpCmnm (00000001`8004caf0)
+  WWLIB!FserrGetFootnotes+0x58 (00000001`819ed748):
+    call to WWLIB!FFtnsPdod (00000001`80261e90)
+  WWLIB!FserrGetFootnotes+0x74 (00000001`819ed764):
+    call to WWLIB!UD::GetFootnoteDocument (00000001`80091180)
+  WWLIB!FserrGetFootnotes+0x82 (00000001`819ed772):
+    call to WWLIB!GrpfrmvisiDod (00000001`800a61b4)
+  WWLIB!FserrGetFootnotes+0x9f (00000001`819ed78f):
+    call to WWLIB!_imp_load_?EvaluateChangeGateOptimizedABMsoAEBA_NXZ (00000001`817a3c54)
+  WWLIB!FserrGetFootnotes+0xd7 (00000001`819ed7c7):
+    call to WWLIB!FootEndNoteUtils::GetCharacterRangeOfFootEndNotesBetweenCPs (00000001`809a0c30)
+  WWLIB!FserrGetFootnotes+0xf5 (00000001`819ed7e5):
+    call to WWLIB!guard_dispatch_icall_nop (00000001`8044d470)
+  WWLIB!FserrGetFootnotes+0x116 (00000001`819ed806):
+    call to WWLIB!std::optional<FootEndNote>::optional<FootEndNote> (00000001`80187f18)
+  WWLIB!FserrGetFootnotes+0x133 (00000001`819ed823):
+    call to WWLIB!std::optional<FootEndNote>::optional<FootEndNote> (00000001`80187f18)
+  WWLIB!FserrGetFootnotes+0x148 (00000001`819ed837):
+    call to WWLIB!ItemIterator<Model::Comment1>::operator!= (00000001`801d22f0)
+  WWLIB!FserrGetFootnotes+0x159 (00000001`819ed848):
+    call to WWLIB!ItemIterator<FootEndNote>::operator* (00000001`809a164c)
+  WWLIB!FserrGetFootnotes+0x164 (00000001`819ed853):
+    call to WWLIB!FootEndNote::GetCp (00000001`809a0d18)
+  WWLIB!FserrGetFootnotes+0x173 (00000001`819ed862):
+    call to WWLIB!FootEndNote::GetFootEndNoteStory (00000001`809a0a14)
+  WWLIB!FserrGetFootnotes+0x180 (00000001`819ed86f):
+    call to WWLIB!FootEndNoteStory::GetCpRange (00000001`80599ecc)
+  WWLIB!FserrGetFootnotes+0x191 (00000001`819ed880):
+    call to WWLIB!std::_Non_trivial_copy_assign<std::_Variant_destroy_layer_<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >,int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >::~_Non_trivial_copy_assign<std::_Variant_destroy_layer_<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >,int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > > (00000001`801d221c)
+  WWLIB!FserrGetFootnotes+0x1a4 (00000001`819ed893):
+    call to WWLIB!FIsDisplayMathZone (00000001`8003a514)
+  WWLIB!FserrGetFootnotes+0x1bb (00000001`819ed8aa):
+    call to WWLIB!FetchForRMItap (00000001`801d65c0)
+  WWLIB!FserrGetFootnotes+0x1cf (00000001`819ed8be):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetFootnotes+0x1eb (00000001`819ed8da):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetFootnotes+0x207 (00000001`819ed8f6):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetFootnotes+0x223 (00000001`819ed912):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetFootnotes+0x240 (00000001`819ed92f):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetFootnotes+0x25d (00000001`819ed94c):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetFootnotes+0x2ad (00000001`819ed99c):
+    call to WWLIB!GetNm1 (00000001`8026f2f4)
+  WWLIB!FserrGetFootnotes+0x2d7 (00000001`819ed9c6):
+    call to WWLIB!FWladInval (00000001`801d22b0)
+  WWLIB!FserrGetFootnotes+0x2f1 (00000001`819ed9e0):
+    call to WWLIB!_imp_load_?AssignParentChildLinkLexiconLDQEAAXPEAUfsnameclientPTLS7 (00000001`817aceb2)
+  WWLIB!FserrGetFootnotes+0x302 (00000001`819ed9f1):
+    call to WWLIB!ItemIterator<Model::Comment1>::operator++ (00000001`801d2008)
+  WWLIB!FserrGetFootnotes+0x310 (00000001`819ed9ff):
+    call to WWLIB!std::_Optional_destruct_base<FootEndNote,0>::~_Optional_destruct_base<FootEndNote,0> (00000001`80187d10)
+  WWLIB!FserrGetFootnotes+0x319 (00000001`819eda08):
+    call to WWLIB!std::_Optional_destruct_base<FootEndNote,0>::~_Optional_destruct_base<FootEndNote,0> (00000001`80187d10)
+  WWLIB!FserrGetFootnotes+0x325 (00000001`819eda14):
+    call to WWLIB!Iterable<ItemIterator<FootEndNote> >::~Iterable<ItemIterator<FootEndNote> > (00000001`80187ce8)
+  WWLIB!FserrGetFootnotes+0x335 (00000001`819eda24):
+    call to WWLIB!std::_Optional_destruct_base<FootEndNote,0>::~_Optional_destruct_base<FootEndNote,0> (00000001`80187d10)
+  WWLIB!FserrGetFootnotes+0x33e (00000001`819eda2d):
+    call to WWLIB!std::_Optional_destruct_base<FootEndNote,0>::~_Optional_destruct_base<FootEndNote,0> (00000001`80187d10)
+  WWLIB!FserrGetFootnotes+0x34a (00000001`819eda39):
+    call to WWLIB!Iterable<ItemIterator<FootEndNote> >::~Iterable<ItemIterator<FootEndNote> > (00000001`80187ce8)
+  WWLIB!FserrGetFootnotes+0x371 (00000001`819eda60):
+    call to WWLIB!PdrpFromEdcNotes (00000001`80400c34)
+  WWLIB!FserrGetFootnotes+0x38d (00000001`819eda7c):
+    call to WWLIB!_castguard_slow_path_check_user_handled (00000001`8044d2e0)
+  WWLIB!FserrGetFootnotes+0x3a1 (00000001`819eda90):
+    call to WWLIB!FootEndNoteUtils::GetCharacterRangeOfFootEndNotesBetweenCPs (00000001`809a0c30)
+  WWLIB!FserrGetFootnotes+0x3c3 (00000001`819edab2):
+    call to WWLIB!guard_dispatch_icall_nop (00000001`8044d470)
+  WWLIB!FserrGetFootnotes+0x3d3 (00000001`819edac2):
+    call to WWLIB!IdIterable::begin (00000001`80599cf0)
+  WWLIB!FserrGetFootnotes+0x3e4 (00000001`819edad3):
+    call to WWLIB!IdIterable::end (00000001`80599de8)
+  WWLIB!FserrGetFootnotes+0x404 (00000001`819edaf3):
+    call to WWLIB!IdIterator::operator* (00000001`80599c00)
+  WWLIB!FserrGetFootnotes+0x420 (00000001`819edb0f):
+    call to WWLIB!guard_dispatch_icall_nop (00000001`8044d470)
+  WWLIB!FserrGetFootnotes+0x42a (00000001`819edb19):
+    call to WWLIB!FootEndNote::GetCp (00000001`809a0d18)
+  WWLIB!FserrGetFootnotes+0x43a (00000001`819edb29):
+    call to WWLIB!FootEndNote::GetFootEndNoteStory (00000001`809a0a14)
+  WWLIB!FserrGetFootnotes+0x447 (00000001`819edb36):
+    call to WWLIB!FootEndNoteStory::GetCpRange (00000001`80599ecc)
+  WWLIB!FserrGetFootnotes+0x458 (00000001`819edb47):
+    call to WWLIB!std::_Non_trivial_copy_assign<std::_Variant_destroy_layer_<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >,int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >::~_Non_trivial_copy_assign<std::_Variant_destroy_layer_<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >,int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > > (00000001`801d221c)
+  WWLIB!FserrGetFootnotes+0x46b (00000001`819edb5a):
+    call to WWLIB!FIsDisplayMathZone (00000001`8003a514)
+  WWLIB!FserrGetFootnotes+0x482 (00000001`819edb71):
+    call to WWLIB!FetchForRMItap (00000001`801d65c0)
+  WWLIB!FserrGetFootnotes+0x496 (00000001`819edb85):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetFootnotes+0x4b2 (00000001`819edba1):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetFootnotes+0x4ce (00000001`819edbbd):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetFootnotes+0x4ea (00000001`819edbd9):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetFootnotes+0x507 (00000001`819edbf6):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetFootnotes+0x524 (00000001`819edc13):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetFootnotes+0x574 (00000001`819edc63):
+    call to WWLIB!GetNm1 (00000001`8026f2f4)
+  WWLIB!FserrGetFootnotes+0x59e (00000001`819edc8d):
+    call to WWLIB!FWladInval (00000001`801d22b0)
+  WWLIB!FserrGetFootnotes+0x5bf (00000001`819edcae):
+    call to WWLIB!_imp_load_?AssignParentChildLinkLexiconLDQEAAXPEAUfsnameclientPTLS7 (00000001`817aceb2)
+  WWLIB!FserrGetFootnotes+0x5d0 (00000001`819edcbf):
+    call to WWLIB!std::_Non_trivial_copy_assign<std::_Variant_destroy_layer_<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >,int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >::~_Non_trivial_copy_assign<std::_Variant_destroy_layer_<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >,int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > > (00000001`801d221c)
+  WWLIB!FserrGetFootnotes+0x5da (00000001`819edcc9):
+    call to WWLIB!IdIterator::operator++ (00000001`80599c2c)
+  WWLIB!FserrGetFootnotes+0x5e8 (00000001`819edcd7):
+    call to WWLIB!std::_Non_trivial_copy_assign<std::_Variant_destroy_layer_<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >,int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >::~_Non_trivial_copy_assign<std::_Variant_destroy_layer_<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >,int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > > (00000001`801d221c)
+WWLIB!FserrGetFootnoteSegment (00000001`8080e9e0)
+  WWLIB!FserrGetFootnoteSegment+0x1b (00000001`8080e9fb):
+    call to WWLIB!CpCmnm (00000001`8004caf0)
+  WWLIB!FserrGetFootnoteSegment+0x31 (00000001`8080ea11):
+    call to WWLIB!GetNm1 (00000001`8026f2f4)
+  WWLIB!FserrGetFootnoteSegment+0x50 (00000001`8080ea30):
+    call to WWLIB!FWladInval (00000001`801d22b0)
+  WWLIB!FserrGetFootnoteSegment+0x7c (00000001`8080ea5c):
+    call to WWLIB!_imp_load_?AssignParentChildLinkLexiconLDQEAAXPEAUfsnameclientPTLS7 (00000001`817aceb2)
+WWLIB!FserrGetNumberFootnotes (00000001`801c3850)
+  WWLIB!FserrGetNumberFootnotes+0x33 (00000001`801c3883):
+    call to WWLIB!CpCmnm (00000001`8004caf0)
+  WWLIB!FserrGetNumberFootnotes+0x55 (00000001`801c38a5):
+    call to WWLIB!FFtnsPdod (00000001`80261e90)
+  WWLIB!FserrGetNumberFootnotes+0x9a (00000001`801c38ea):
+    call to WWLIB!DocSubEnsure (00000001`803bdfa0)
+  WWLIB!FserrGetNumberFootnotes+0xa3 (00000001`801c38f3):
+    call to WWLIB!GrpfrmvisiDod (00000001`800a61b4)
+  WWLIB!FserrGetNumberFootnotes+0xc3 (00000001`801c3913):
+    call to WWLIB!_imp_load_?EvaluateChangeGateOptimizedABMsoAEBA_NXZ (00000001`817a3c54)
+  WWLIB!FserrGetNumberFootnotes+0xf4 (00000001`801c3944):
+    call to WWLIB!FootEndNoteUtils::GetCharacterRangeOfFootEndNotesBetweenCPs (00000001`809a0c30)
+  WWLIB!FserrGetNumberFootnotes+0x111 (00000001`801c3961):
+    call to WWLIB!guard_dispatch_icall_nop (00000001`8044d470)
+  WWLIB!FserrGetNumberFootnotes+0x135 (00000001`801c3985):
+    call to WWLIB!std::optional<FootEndNote>::optional<FootEndNote> (00000001`80187f18)
+  WWLIB!FserrGetNumberFootnotes+0x152 (00000001`801c39a2):
+    call to WWLIB!std::optional<FootEndNote>::optional<FootEndNote> (00000001`80187f18)
+  WWLIB!FserrGetNumberFootnotes+0x162 (00000001`801c39b1):
+    call to WWLIB!ItemIterator<Model::Comment1>::operator!= (00000001`801d22f0)
+  WWLIB!FserrGetNumberFootnotes+0x180 (00000001`801c39cf):
+    call to WWLIB!ItemIterator<FootEndNote>::operator* (00000001`809a164c)
+  WWLIB!FserrGetNumberFootnotes+0x188 (00000001`801c39d7):
+    call to WWLIB!FootEndNote::GetCp (00000001`809a0d18)
+  WWLIB!FserrGetNumberFootnotes+0x19c (00000001`801c39eb):
+    call to WWLIB!FIsDisplayMathZone (00000001`8003a514)
+  WWLIB!FserrGetNumberFootnotes+0x1af (00000001`801c39fe):
+    call to WWLIB!_imp_TlsGetValue (00000001`8257cad0)
+  WWLIB!FserrGetNumberFootnotes+0x1c9 (00000001`801c3a18):
+    call to WWLIB!FetchCpAndPara (00000001`801404dc)
+  WWLIB!FserrGetNumberFootnotes+0x1dc (00000001`801c3a2b):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetNumberFootnotes+0x1f3 (00000001`801c3a42):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetNumberFootnotes+0x20a (00000001`801c3a59):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetNumberFootnotes+0x221 (00000001`801c3a70):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetNumberFootnotes+0x239 (00000001`801c3a88):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetNumberFootnotes+0x251 (00000001`801c3aa0):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetNumberFootnotes+0x262 (00000001`801c3ab1):
+    call to WWLIB!ItemIterator<Model::Comment1>::operator++ (00000001`801d2008)
+  WWLIB!FserrGetNumberFootnotes+0x270 (00000001`801c3abf):
+    call to WWLIB!ItemIterator<Model::Comment1>::operator!= (00000001`801d22f0)
+  WWLIB!FserrGetNumberFootnotes+0x281 (00000001`801c3ad0):
+    call to WWLIB!std::_Optional_destruct_base<FootEndNote,0>::~_Optional_destruct_base<FootEndNote,0> (00000001`80187d10)
+  WWLIB!FserrGetNumberFootnotes+0x28b (00000001`801c3ada):
+    call to WWLIB!std::_Optional_destruct_base<FootEndNote,0>::~_Optional_destruct_base<FootEndNote,0> (00000001`80187d10)
+  WWLIB!FserrGetNumberFootnotes+0x294 (00000001`801c3ae3):
+    call to WWLIB!Iterable<ItemIterator<FootEndNote> >::~Iterable<ItemIterator<FootEndNote> > (00000001`80187ce8)
+  WWLIB!FserrGetNumberFootnotes+0x2c2 (00000001`801c3b11):
+    call to WWLIB!PdrpFromEdcNotes (00000001`80400c34)
+  WWLIB!FserrGetNumberFootnotes+0x2de (00000001`801c3b2d):
+    call to WWLIB!_castguard_slow_path_check_user_handled (00000001`8044d2e0)
+  WWLIB!FserrGetNumberFootnotes+0x2fa (00000001`801c3b49):
+    call to WWLIB!FootEndNoteUtils::GetCharacterRangeOfFootEndNotesBetweenCPs (00000001`809a0c30)
+  WWLIB!FserrGetNumberFootnotes+0x31a (00000001`801c3b69):
+    call to WWLIB!guard_dispatch_icall_nop (00000001`8044d470)
+  WWLIB!FserrGetNumberFootnotes+0x328 (00000001`801c3b77):
+    call to WWLIB!IdIterable::begin (00000001`80599cf0)
+  WWLIB!FserrGetNumberFootnotes+0x336 (00000001`801c3b85):
+    call to WWLIB!IdIterable::end (00000001`80599de8)
+  WWLIB!FserrGetNumberFootnotes+0x353 (00000001`801c3ba2):
+    call to WWLIB!IdIterator::operator* (00000001`80599c00)
+  WWLIB!FserrGetNumberFootnotes+0x370 (00000001`801c3bbf):
+    call to WWLIB!guard_dispatch_icall_nop (00000001`8044d470)
+  WWLIB!FserrGetNumberFootnotes+0x379 (00000001`801c3bc8):
+    call to WWLIB!FootEndNote::GetCp (00000001`809a0d18)
+  WWLIB!FserrGetNumberFootnotes+0x386 (00000001`801c3bd5):
+    call to WWLIB!std::_Non_trivial_copy_assign<std::_Variant_destroy_layer_<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >,int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >::~_Non_trivial_copy_assign<std::_Variant_destroy_layer_<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >,int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > > (00000001`801d221c)
+  WWLIB!FserrGetNumberFootnotes+0x39b (00000001`801c3bea):
+    call to WWLIB!FIsDisplayMathZone (00000001`8003a514)
+  WWLIB!FserrGetNumberFootnotes+0x3ae (00000001`801c3bfd):
+    call to WWLIB!_imp_TlsGetValue (00000001`8257cad0)
+  WWLIB!FserrGetNumberFootnotes+0x3c8 (00000001`801c3c17):
+    call to WWLIB!FetchCpAndPara (00000001`801404dc)
+  WWLIB!FserrGetNumberFootnotes+0x3db (00000001`801c3c2a):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetNumberFootnotes+0x3f2 (00000001`801c3c41):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetNumberFootnotes+0x409 (00000001`801c3c58):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetNumberFootnotes+0x420 (00000001`801c3c6f):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetNumberFootnotes+0x438 (00000001`801c3c87):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetNumberFootnotes+0x450 (00000001`801c3c9f):
+    call to WWLIB!FFetchRMRvtCore (00000001`8027c13c)
+  WWLIB!FserrGetNumberFootnotes+0x460 (00000001`801c3caf):
+    call to WWLIB!IdIterator::operator++ (00000001`80599c2c)
+00000001`802627b4 WWLIB!FserrGetFirstPara_FromSegmentInformation (long __cdecl FserrGetFirstPara_FromSegmentInformation(struct PTLS7::fsclient *,struct SegmentInformation const &,int *,struct PTLS7::fsnameclient * *))
+00000001`802624f4 WWLIB!FserrGetNextPara_FromSegmentInformation (long __cdecl FserrGetNextPara_FromSegmentInformation(struct PTLS7::fsclient *,struct SegmentInformation const &,struct PTLS7::fsnameclient *,int *,struct PTLS7::fsnameclient * *))
+00000001`8023b870 WWLIB!FserrGetHeaderSegment (long __cdecl FserrGetHeaderSegment(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsbreakrecpage const *,unsigned long,int *,int *,long *,long *,unsigned long *,struct PTLS7::fsnameclient * *))
+00000001`8022e460 WWLIB!FserrGetFooterSegment (long __cdecl FserrGetFooterSegment(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsbreakrecpage const *,unsigned long,int *,int *,long *,long *,unsigned long *,struct PTLS7::fsnameclient * *))
+00000001`801c00c0 WWLIB!FserrGetMainTextSegment (long __cdecl FserrGetMainTextSegment(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient * *))
+00000001`8109be90 WWLIB!FserrUpdGetFirstChangeInSegment (long __cdecl FserrUpdGetFirstChangeInSegment(struct PTLS7::fsclient *,struct PTLS7::fsupdclient *,struct PTLS7::fsnameclient *,int *,int *,struct PTLS7::fsnameclient * *))
+00000001`8047eba0 WWLIB!FserrUpdGetSegmentChange (long __cdecl FserrUpdGetSegmentChange(struct PTLS7::fsclient *,struct PTLS7::fsupdclient *,struct PTLS7::fsnameclient *,enum PTLS7::fskchange *))
+00000001`8035ca00 WWLIB!FserrGetEndnoteSegment (long __cdecl FserrGetEndnoteSegment(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,int *,struct PTLS7::fsnameclient * *))
+00000001`8080e9e0 WWLIB!FserrGetFootnoteSegment (long __cdecl FserrGetFootnoteSegment(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient * *))
+00000001`802627b4 WWLIB!FserrGetFirstPara_FromSegmentInformation (long __cdecl FserrGetFirstPara_FromSegmentInformation(struct PTLS7::fsclient *,struct SegmentInformation const &,int *,struct PTLS7::fsnameclient * *))
+00000001`802620f0 WWLIB!FserrGetFirstParaCore_Old (long __cdecl FserrGetFirstParaCore_Old(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,int *,struct PTLS7::fsnameclient * *))
+00000001`801c4e50 WWLIB!FserrGetFirstPara (long __cdecl FserrGetFirstPara(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,int *,struct PTLS7::fsnameclient * *))
+00000001`80261f00 WWLIB!FserrGetFirstPara_PreWlad (long __cdecl FserrGetFirstPara_PreWlad(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,int *,struct PTLS7::fsnameclient * *))
+00000001`802622dc WWLIB!FserrGetNextPara_PreWlad (long __cdecl FserrGetNextPara_PreWlad(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient *,int *,struct PTLS7::fsnameclient * *))
+00000001`802624f4 WWLIB!FserrGetNextPara_FromSegmentInformation (long __cdecl FserrGetNextPara_FromSegmentInformation(struct PTLS7::fsclient *,struct SegmentInformation const &,struct PTLS7::fsnameclient *,int *,struct PTLS7::fsnameclient * *))
+00000001`801c4ea0 WWLIB!FserrGetNextPara (long __cdecl FserrGetNextPara(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient *,int *,struct PTLS7::fsnameclient * *))
+00000001`80262944 WWLIB!FserrGetNextParaCore_Old (long __cdecl FserrGetNextParaCore_Old(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient *,int *,struct PTLS7::fsnameclient * *))
+quit:
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\atlmfc.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\concurrency.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\cpp_rest.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\ObjectiveC.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\stl.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Data.Json.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Media.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\windows.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\winrt.natvis'

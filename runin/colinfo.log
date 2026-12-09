@@ -271,3 +271,16 @@ ModLoad: 00007ff8`bec80000 00007ff8`beccd000   C:\WINDOWS\SYSTEM32\XpsPushLayer.
 ModLoad: 00007ff8`62c70000 00007ff8`62eb6000   C:\WINDOWS\SYSTEM32\xpsservices.dll
 ModLoad: 00007ff8`d5bf0000 00007ff8`d5c16000   C:\WINDOWS\system32\FontSub.dll
 ModLoad: 00007ff8`c26a0000 00007ff8`c26dd000   C:\WINDOWS\SYSTEM32\prntvpt.dll
+printscan\print\spooler\spoolss\client\pdcregenerationhandler.cxx(469)\WINSPOOL.DRV!00007FF8CD551CB4: (caller: 00007FF8CD55201B) ReturnHr(1) tid(3fac) 8000FFFF Catastrophic failure
+printscan\print\spooler\spoolss\client\pdcregenerationhandler.cxx(331)\WINSPOOL.DRV!00007FF8CD551DA2: (caller: 00007FF8CD550906) ReturnHr(2) tid(3fac) 8000FFFF Catastrophic failure
+printscan\print\spooler\spoolss\client\winspool.c(16194)\WINSPOOL.DRV!00007FF8CD53613A: (caller: 00007FF8631FA77A) ReturnHr(3) tid(3fac) 8000FFFF Catastrophic failure
+ENTER flags=0 max=3
+RET n=3 c0=0,467354 c1=147455,467354 c2=147456,467354
+printscan\print\spooler\spoolss\client\winspool.c(16194)\WINSPOOL.DRV!00007FF8CD53613A: (caller: 00007FF8631FA77A) ReturnHr(4) tid(3ce4) 8000FFFF Catastrophic failure
+ModLoad: 00007ff8`cf920000 00007ff8`cf9a9000   C:\Program Files\Common Files\Microsoft Shared\PROOF\MSLID.DLL
+ENTER flags=0 max=3
+RET n=3 c0=0,467354 c1=147455,467354 c2=147456,467354
+ENTER flags=0 max=3
+RET n=3 c0=0,467354 c1=147455,467354 c2=147456,467354
+ENTER flags=0 max=3
+RET n=3 c0=0,467354 c1=147455,467354 c2=147456,467354

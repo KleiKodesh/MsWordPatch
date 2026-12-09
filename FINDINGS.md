@@ -155,6 +155,13 @@ per-build offset or a byte-signature check.
 - **Screenshots: window-only (hook\shotwin.ps1, PrintWindow).** Never CopyFromScreen: a covered test window captured
   another window from the user's screen. PrintWindow output of RTL Word is mirrored and the WPF pane is black; fine for checks.
 
+- **QA review (Fable agent, read-only), 2026-12-09.** Fixed: refresh only when the patch is active; whole refresh is
+  one undo record, and a failing field doesn't stop it; settings snapshot once per call (race could overrun tmp);
+  `buf[0]=0` when the buffer is too small. OPEN: build check is only the 15 generic prologue bytes (add deeper bytes or
+  the MSO version); the hook is written without suspending other threads; taboo is skipped in repeat-ת mode at 1000+;
+  above the limits (hebrew1 > 999,999, repeat-ת > 200,399) Office's error returns; with geresh thousands, 1 and 1000
+  both show א׳ (the convention the user chose).
+
 ## Log
 - 2026-12-09: sections 1–4 found; option 1 chosen.
 - 2026-12-09: hook built and verified correct; speed comparison inconclusive (section 6). Work paused by user.
@@ -173,5 +180,23 @@ Both the toggle and the gap setting go into the KleiKodesh VSTO task pane.
 - Also present: `BinaryDocumentProperties::GetFtnLayoutLikeWW8` (a compatibility flag for footnote layout).
 - The page/footnote layout itself is probably in the page layout engine, not in functions named *Ftn*. Next: find it.
 
+## 2. Footnote column gap — VERIFIED (static `uf` + runin\colinfo.ps1, logging breakpoints)
+- The page layout engine (PTLS7, client callbacks in WWLIB named `Fserr*`) asks Word for the footnote columns through
+  `wwlib!FserrGetFootnoteColumnInfo(fsclient*, fsnameclient*, flags, maxCols, out fswdir*, out fscolinfo[] , out int* n)`
+  (args 6/7 at entry rsp+0x30/+0x38). It returns at +0x10A.
+- With footnote columns on (TLS flag +0x8EA0), it computes gap = max(720 twips, DxaEvenColWidthSpace(...)) and fills
+  n entries of {int gapBefore, int width}, in layout units = twips * res/1440, where res = fsclient+0x140
+  (+0x144 when flags & 2).
+- Live, text width 8286 twips: 1 col {0,1696973}; 2 cols {0,774758},{147457,774758}; 3 cols {0,467354},{147455,467354},
+  {147456,467354}. 204.8 units per twip; gap 147456 = 720 twips. Sum of all = the full width. COM positions agree
+  (3 cols: notes at x 399.1 / 248.9 / 98.25 pt, step 150 pt = 114 pt column + 36 pt gap).
+- Patch: wrap the function; on return, if n >= 2, set every gapBefore (except the first) to the user's gap and share
+  the rest of the width evenly.
+
+## 3. Hidden paragraph marks — DEAD END (runin\hidepm.ps1)
+Hiding the paragraph mark at the end of each footnote does not join footnotes: each still starts its own line
+(y positions unchanged). Each footnote is a separate block (segment) in the layout engine.
+
 ## Log
 - 2026-12-09: case opened; first symbol survey.
+- 2026-12-09: column gap mapped (section 2); hidden paragraph marks tried (section 3).

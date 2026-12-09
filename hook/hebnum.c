@@ -114,14 +114,16 @@ static int Alphabetic(long n, wchar_t* out, int room) {
 __declspec(dllexport) int WINAPI HebnumFormat(long n, int nfc, int ctx, wchar_t* buf, int cch) {
     wchar_t tmp[1100]; int k;
     if (n < 1 || !buf || cch <= 0) return -1;
+    // Snapshot settings once: the pane may change them from another thread mid-call.
+    int alpha = (int)g_alpha, taboo = (int)g_taboo, thousands = (int)g_thousands;
     int marks = (ctx == 1 && g_footMarksNone) ? MARKS_NONE : (int)g_marks;
-    if (nfc == 45 || (nfc == 47 && g_alpha == ALPHA_GEMATRIA && n > 22))
-        k = Gematria(n, marks, (int)g_taboo, (int)g_thousands, tmp);
+    if (nfc == 45 || (nfc == 47 && alpha == ALPHA_GEMATRIA && n > 22))
+        k = Gematria(n, marks, taboo, thousands, tmp);
     else if (nfc == 47)
-        k = (g_alpha == ALPHA_GEMATRIA) ? Mark(tmp, Letters999((int)n, TABOO_OFF, tmp), marks) : Alphabetic(n, tmp, 1000);
+        k = (alpha == ALPHA_GEMATRIA) ? Mark(tmp, Letters999((int)n, TABOO_OFF, tmp), marks) : Alphabetic(n, tmp, 1000);
     else return -1;
     if (k < 0) return -1;
-    if (k >= cch) return 0;
+    if (k >= cch) { buf[0] = 0; return 0; }
     for (int i = 0; i < k; i++) buf[i] = tmp[i];
     buf[k] = 0;
     return k;
