@@ -251,3 +251,4 @@ typed before each paragraph mark + DefaultTabStop=0 (.docx); fallback = line bre
   paragraph reads as left-aligned). Render the page to an image instead.
 - 2026-12-10: the exit 137 in one injected run was the user stopping the process, not a crash. No crash seen.
 - Open: RTL/Hebrew text, tables, multi-column, Distribute paragraphs with one line, speed check, add-in loader + setting.
+- 2026-12-10 VERIFIED (`centerlast\addintest.ps1`): wired into the add-in (DocDesignTaskPane\CenterLastLinePatch). Setting CenterLastLineMode (0 tab hack, default; 1 clean). Clean: registered add-in loads centerlast.dll and the Distribute last line renders centered (addin1.png); mode 0: DLL not loaded, Word unchanged (addin0.png).
