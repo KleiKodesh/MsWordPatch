@@ -211,3 +211,28 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
 ## Log
 - 2026-12-09: case opened; first symbol survey.
 - 2026-12-09: column gap mapped (section 2); hidden paragraph marks tried (section 3).
+
+# Case 3: Center last line of justified paragraphs (hackless)
+
+Current DocDesign hack (`DocDesign\DocDesignTaskPane\Paragraphs\CenterLastLine.cs`): Distribute alignment + a TAB
+typed before each paragraph mark + DefaultTabStop=0 (.docx); fallback = line break + center tab stop. Both change the text.
+
+## Log
+- 2026-12-10 OBSERVED (symbols, static): Line Services asks Word how to lay out a paragraph's last line through the callback
+  `WWLIB!LserrFGetLastLineJustification(ols*, lsparaclient*, lskjust, int, lskalign, endres, int* pfJustify, lskalign* palignOut)`
+  (RVA 0x3fce0). It dispatches to `LSPlus::Callbacks::LserrFGetLastLineJustification` (RVA 0x3fbf0) or `...Old` (RVA 0x13ae470).
+  LSPlus version: `*palignOut = lskalign (arg5)`, `*pfJustify = 0`, then sets `*pfJustify = 1` for some lskjust values
+  (r8d) when endres (arg6, [rsp+88h]) > 2 / == 5 and a para-client flag `[lsparaclient+0x111]`.
+  Patch idea: hook the outer callback, call the original, then for chosen paragraphs force `*pfJustify=0, *palignOut=center`.
+  Open: which lskjust value Distribute sends (could be the marker, no paragraph lookup needed); live check next.
+  Tool: plain `cdbX64 -z WWLIB.DLL` with `x wwlib!*LastLine*` / `uf`.
+- 2026-12-10 VERIFIED (live, `centerlast\lastline.ps1`, one hidden Word per alignment): only Distribute calls the callback
+  with `lskjust=1` (16 calls with 4 paragraphs); Center sends `lskalign=1`. Calls seen in every run (kjust 0, align 0/1) are other text, likely UI.
+- 2026-12-10 VERIFIED (`centerlast\centerlast.c`, `centerlast\test.ps1`): hook at WWLIB+0x3fce0 (15-byte prologue
+  `40 53 55 56 57 48 83 EC 48 41 8B F9 41 8B F0` checked), call original, then if kjust==1 set `*pfJustify=0, *palign=1`.
+  Page render (Pages(1).EnhMetaFileBits -> PNG, shot0/shot1.png): without hook the last line is stretched; with hook it is
+  centered, same x as a Center paragraph with the same words. Full lines stay distributed.
+- DEAD END: `Range.Information(5)` x positions in hidden Word are stale/mixed after relayout (even a Center
+  paragraph reads as left-aligned). Render the page to an image instead.
+- OBSERVED once: an injected run exited 137 during the EMF render; the rerun was clean. Not explained yet; watch for crashes.
+- Open: RTL/Hebrew text, tables, multi-column, Distribute paragraphs with one line, speed check, add-in loader + setting.
