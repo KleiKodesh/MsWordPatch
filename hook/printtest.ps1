@@ -2,7 +2,7 @@
 # past 392 in fields, list numbering, footnote marks and PAGE in the footer. Reads them over COM, then exports to PDF
 # (ExportAsFixedFormat) and prints through "Microsoft Print to PDF" (real print path), and dumps both PDFs' text.
 # -NoHook runs the same without the DLL (baseline: Word's own output).
-param([switch]$NoHook, [switch]$Print)  # -Print: hangs in hidden Word (2026-12-10), see FINDINGS
+param([switch]$NoHook, [switch]$Print, [switch]$Show)  # -Show: build doc in a visible Word and leave it open for a manual print  # -Print: hangs in hidden Word (2026-12-10), see FINDINGS
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $dll = Join-Path $PSScriptRoot 'hebnum.dll'
 $out = Join-Path $PSScriptRoot 'printout'; New-Item -ItemType Directory -Force $out | Out-Null
@@ -15,6 +15,7 @@ $w = New-Object -ComObject Word.Application
 $w.Visible = $false; $w.DisplayAlerts = 0
 $wpid = (Get-Process WINWORD | Where-Object { $before -notcontains $_.Id } | Select-Object -First 1).Id
 try {
+  if ($Show) { $NoHook = $true; $w.Visible = $true }  # the registered add-in loads hebnum.dll
   if (-not $NoHook) { Write-Host "injecting into Word $wpid..."; python -I (Join-Path $PSScriptRoot 'inject.py') $wpid $dll }
   $d = $w.Documents.Add()
   $s = $d.Sections(1)
@@ -44,6 +45,7 @@ try {
   Write-Host ("fields : " + (@($d.Fields | Where-Object { $_.Type -eq 34 } | ForEach-Object { $_.Result.Text }) -join ', '))
   Write-Host ("list   : " + (@($d.ListParagraphs | ForEach-Object { $_.Range.ListFormat.ListString }) -join ', '))
   Write-Host ("page   : " + $s.Footers(1).Range.Fields(1).Result.Text)
+  if ($Show) { $w.Activate(); Write-Host "Word $wpid left open: print it with Ctrl+P"; $keep = $true; return }
   Write-Host "fnotes : $(@($d.Footnotes | % { $_.Reference.Text }) -join ', ')"; Write-Host "saving as PDF..."
   $d.SaveAs2([string]$exp, 17)
   if ($Print) {
@@ -60,9 +62,12 @@ try {
   }
   $d.Close(0)
 } finally {
-  Write-Host "stopping Word $wpid"
-  Stop-Process -Id $wpid -Force -Confirm:$false -ErrorAction SilentlyContinue
+  if (-not $keep) {
+    Write-Host "stopping Word $wpid"
+    Stop-Process -Id $wpid -Force -Confirm:$false -ErrorAction SilentlyContinue }
 }
+
+
 
 
 

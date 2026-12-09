@@ -172,7 +172,22 @@ per-build offset or a byte-signature check.
   both hung in hidden Word. **Print to a real driver: not verified.** Nothing reached any print queue; default printer
   unchanged.
 
+## 11. List "start at" above 392 — VERIFIED fixed (hook\starttest.ps1), 2026-12-10
+- Symptom: `ListLevel.StartAt` > 392 for hebrew1/hebrew2 fails (0x800A1200); footnote and page StartingNumber accept 5787.
+- Chain (static `uf`, public symbols): `WWLIB!NValidateNfcNStartAt` → `OurNfcFirstLast` (caps last at 0x7FFF) →
+  `MSO!MsoNfcFirstLast` (export ordinal 42491, `void (int nfc, int* first, int* last, DWORD)`). It returns Office's
+  range, 1..392 for nfc 45/47 (same culture data as section 3); the start value is clamped into it.
+- Fix in hebnum.c: second inline hook on ordinal 42491 (16-byte prologue `48 89 5C 24 08 55 56 57 41 56 41 57 48 83 EC 20`,
+  checked first). After the original, nfc 45 → last 32767 (Word's limit for every format); nfc 47 Word-style → 999
+  (one ת per 22: 5787 would be 264 letters, which overflows Word's list buffer and shows nothing); 47 gematria → 32767.
+  Install() now uses one InlineHook() helper for both hooks.
+- Result: hebrew1 393 שצג … 5787 ה׳תשפז, 32767 לב׳תשסז; 32768 refused (as Word does). hebrew2 999 OK, 1000 refused.
+  unittest.py 0 failures.
+- **Gotcha:** the add-in's bin\Debug\hebnum.dll is locked by any open Word; rename it aside, then copy (the running
+  Word keeps its mapped copy).
+
 ## Log
+- 2026-12-10: list start-at limit fixed (section 11).
 - 2026-12-10: PDF output verified (section 10).
 - 2026-12-09: sections 1–4 found; option 1 chosen.
 - 2026-12-09: hook built and verified correct; speed comparison inconclusive (section 6). Work paused by user.
