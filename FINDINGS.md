@@ -223,9 +223,66 @@ Both the toggle and the gap setting go into the KleiKodesh VSTO task pane.
 Hiding the paragraph mark at the end of each footnote does not join footnotes: each still starts its own line
 (y positions unchanged). Each footnote is a separate block (segment) in the layout engine.
 
+## 4. Gap hook — VERIFIED live (runin\ftnlay.c, build.cmd, call.py, gaptest.ps1)
+- ftnlay.dll finds FserrGetFootnoteColumnInfo by its first 52 bytes (must be unique in WWLIB's code, else inert),
+  hooks it (16-byte prologue), and after the original returns rewrites the columns with the chosen gap
+  (pure export `FtnLayColumns`, settings `FtnLayConfigure(gapTwips, runIn)`; gapTwips < 0 = Word's own).
+- call.py loads the DLL into a test Word and calls an export there with one argument (CreateRemoteThread).
+- Text width 414.3 pt. Second-column x (pt) from COM: 2 cols: Word 323.5, gap 0 → 305.5, 1440 → 341.5, 288 → 312.7;
+  3 cols: Word 248.4/398.05, gap 0 → 236.05/373.9, 1440 → 260.25/422.75. All match width/gap arithmetic (±1 pt).
+
+## 5. Run-in: how footnotes reach the layout engine — OBSERVED (static `uf /c`, runin\linelog.ps1)
+- Layout engine = MSPTLS70SHARED.DLL (PTLS7). Per main-text line it asks Word `FserrGetNumberFootnotes` /
+  `FserrGetFootnotes(client, nmPara, cpFirst, cpLim, …, out nm[], …)` (builds one fsnameclient per footnote from
+  FootEndNote::GetCp / GetCpRange), then `FserrGetFootnoteSegment(nmFtn)` → segment, then
+  `FserrGetFirstPara`/`FserrGetNextPara` over the segment's paragraphs. Each footnote is its own segment, stacked
+  vertically. PTLS has no run-in concept.
+- Lines are formatted by `FserrFormatLine(client, paraclient, nm, …)` → FserrFormatLineLegacy or
+  FormatLineLSPlus::FserrFormatLine. Stack args 9/11/13 = a vertical position (368640 = 1800 twips for the first main
+  line; 0 inside a footnote), args 10/12 = line width (1701069 = full text width). Units: 204.8 per twip.
+- Name object (CMNM, `CpCmnm`): cp = [nm+8] + base from [nm]; each footnote line had its own [nm] and [nm+0x10],
+  [nm+0xC] looks like an index. Not yet decoded.
+- Planned approach ("join line"): for each footnote after the first in a column, start its first line at the end of
+  the previous footnote's last line (horizontal offset = width used) and pull it up by one line height; nothing changes
+  for the first footnote of a column. Needs: (a) where the line start (ur) is set for a line, (b) a way to overlap
+  vertically (negative space before, or the segment's height), (c) a safe way to know the previous footnote's last
+  line width at that moment (PTLS may re-format footnotes out of order; text-para cache via FserrGet/SetTextParaCache).
+
+## 6. The endnote run-in hack (VBA add-in) — OBSERVED (static: macro read, runin\notesyms.ps1)
+- Source: the "Torani design" Word add-in (STARTUP .dotm), macro module `הערות_ברצף`. Extracted with
+  `python -m oletools.olevba --decode` from a copy (never the original).
+- Ribbon: menu "הערות ברצף" (customUI) → `RibbonControl.FootnoteSequence`: apply = `הערות_ברצף`; update = remove
+  (`הסר_עיצוב_הערות_ברצף`, converts endnotes back to footnotes) then apply again; remove = remove only.
+- What it does: (1) inserts a next-page section break at the end of every page, so each page is its own section;
+  (2) converts all footnotes to endnotes, endnote location = end of section, restart numbering per section;
+  (3) in each section, removes paragraph marks inside each endnote and adds a **style separator**
+  (`InsertStyleSeparator` = paragraph mark with vanish + specVanish) after every endnote except the last.
+- Why it works: Word asks PTLS for ONE segment for all the endnotes of a section (`FserrGetEndnoteSegment`), so the
+  endnotes are one text flow, and specVanish marks join their paragraphs on one line. Footnotes get one segment
+  each (`FserrGetFootnoteSegment(nmFtn)`), so no paragraph trick can join them (matches section 3).
+- Costs of the hack: one section per page (re-run after every edit), footnotes are no longer footnotes, 2 columns
+  must be fixed by hand.
+- Idea for the patch (not proven): make the footnotes of one page/column flow as ONE segment, like endnotes, and
+  join them with specVanish marks, instead of shifting lines by hand (section 5 plan). Next check: how
+  `FserrGetEndnoteSegment` builds its single segment, and whether `FserrGetFootnotes` / `FserrGetFootnoteSegment`
+  can hand PTLS one segment covering consecutive footnotes.
+
+## 7. Gap shipped in the VSTO — VERIFIED end to end (runin\addingap.ps1, pdfx.py)
+- KleiKodesh repo: `KleiKodeshVsto\DocDesign\DocDesignTaskPane\FootnoteLayout\` (FootnoteLayoutFix.cs loader,
+  FootnoteLayoutViewModel.cs, native\ftnlay.c/dll). Loaded from ThisAddIn startup like hebnum.dll; settings in the
+  DocDesign registry section (`FtnGapEnabled`, `FtnGapTwips`); UI = Columns tab, "footnote columns": on/off + gap in pt.
+  A change re-lays the active document by switching each section's footnote LayoutColumns away and back (one undo record).
+- Test through the registered add-in (no injection), 2 footnote columns, gap between column starts (COM / PDF via
+  SaveAs2): Word's own 225.75 / 225.7 pt; gap 0 → 207.8 / 207.7; 1" → 243.8 / 243.7. Saved PDF = screen.
+- Dead end: Microsoft Print to PDF from a hidden Word hung (dialog); PDF via SaveAs2 is enough (user, 2026-12-10).
+
 ## Log
 - 2026-12-09: case opened; first symbol survey.
 - 2026-12-09: column gap mapped (section 2); hidden paragraph marks tried (section 3).
+- 2026-12-09: gap hook built and verified live (section 4).
+- 2026-12-09: run-in path mapped to FserrFormatLine (section 5); approach planned, not yet proven.
+- 2026-12-10: endnote VBA hack analysed (section 6); endnotes = one segment per section, footnotes = one each.
+- 2026-12-10: gap put into the VSTO (section 7), verified through the add-in and in saved PDF.
 
 # Case 3: Center last line of justified paragraphs (hackless)
 

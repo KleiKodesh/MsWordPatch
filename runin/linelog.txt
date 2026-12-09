@@ -1,0 +1,3 @@
+bp wwlib!FserrFormatLine ".printf \"L nm8=%d nmC=%d nm10=%p nm0=%p \", dwo(@r8+8), dwo(@r8+c), poi(@r8+10), poi(@r8); .printf \"a5=%d a6=%d a8=%x a9=%d a10=%d a11=%d a12=%d a13=%d a14=%d\\n\", dwo(@rsp+28), dwo(@rsp+30), dwo(@rsp+40), dwo(@rsp+48), dwo(@rsp+50), dwo(@rsp+58), dwo(@rsp+60), dwo(@rsp+68), dwo(@rsp+70); gc"
+.printf "BREAKPOINTS SET\n"
+g
