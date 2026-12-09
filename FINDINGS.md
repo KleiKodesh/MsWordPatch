@@ -234,5 +234,5 @@ typed before each paragraph mark + DefaultTabStop=0 (.docx); fallback = line bre
   centered, same x as a Center paragraph with the same words. Full lines stay distributed.
 - DEAD END: `Range.Information(5)` x positions in hidden Word are stale/mixed after relayout (even a Center
   paragraph reads as left-aligned). Render the page to an image instead.
-- OBSERVED once: an injected run exited 137 during the EMF render; the rerun was clean. Not explained yet; watch for crashes.
+- 2026-12-10: the exit 137 in one injected run was the user stopping the process, not a crash. No crash seen.
 - Open: RTL/Hebrew text, tables, multi-column, Distribute paragraphs with one line, speed check, add-in loader + setting.
