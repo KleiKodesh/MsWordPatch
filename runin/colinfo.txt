@@ -1,0 +1,4 @@
+bp wwlib!FserrGetFootnoteColumnInfo "r $t0 = poi(@rsp+30); r $t1 = poi(@rsp+38); .printf \"ENTER flags=%x max=%d\\n\", @r8d, @r9d; gc"
+bp wwlib!FserrGetFootnoteColumnInfo+10a ".printf \"RET n=%d c0=%d,%d c1=%d,%d c2=%d,%d\\n\", dwo(@$t1), dwo(@$t0), dwo(@$t0+4), dwo(@$t0+8), dwo(@$t0+c), dwo(@$t0+10), dwo(@$t0+14); gc"
+.printf "BREAKPOINTS SET\n"
+g

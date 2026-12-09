@@ -1,0 +1,228 @@
+﻿
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.047 seconds
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 46
+
+Microsoft (R) Windows Debugger Version 10.0.29708.1000 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+
+Loading Dump File [C:\Program Files\Microsoft Office\root\Office16\WWLIB.DLL]
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+Symbol search path is: srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+Executable search path is: 
+ModLoad: 00000001`80000000 00000001`83aad000   C:\Program Files\Microsoft Office\root\Office16\WWLIB.DLL
+WWLIB!DllMainCRTStartup:
+00000001`80448560 48895c2408      mov     qword ptr [rsp+8],rbx ss:00000000`00000008=????????????????
+0:000> cdb: Reading initial command '.reload; x wwlib!FserrGetFootnoteColumnInfo; uf wwlib!FserrGetFootnoteColumnInfo; q'
+.
+00000001`8049e2b0 WWLIB!FserrGetFootnoteColumnInfo (long __cdecl FserrGetFootnoteColumnInfo(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,unsigned long,long,unsigned long *,struct PTLS7::fscolumninfo *,long *))
+WWLIB!FserrGetFootnoteColumnInfo:
+00000001`8049e2b0 48895c2410      mov     qword ptr [rsp+10h],rbx
+00000001`8049e2b5 55              push    rbp
+00000001`8049e2b6 56              push    rsi
+00000001`8049e2b7 57              push    rdi
+00000001`8049e2b8 4154            push    r12
+00000001`8049e2ba 4155            push    r13
+00000001`8049e2bc 4156            push    r14
+00000001`8049e2be 4157            push    r15
+00000001`8049e2c0 4883ec30        sub     rsp,30h
+00000001`8049e2c4 488b4210        mov     rax,qword ptr [rdx+10h]
+00000001`8049e2c8 4533ff          xor     r15d,r15d
+00000001`8049e2cb 4c8bb42490000000 mov     r14,qword ptr [rsp+90h]
+00000001`8049e2d3 418bd9          mov     ebx,r9d
+00000001`8049e2d6 4889442470      mov     qword ptr [rsp+70h],rax
+00000001`8049e2db 418be8          mov     ebp,r8d
+00000001`8049e2de 488bf1          mov     rsi,rcx
+00000001`8049e2e1 458906          mov     dword ptr [r14],r8d
+00000001`8049e2e4 488b4110        mov     rax,qword ptr [rcx+10h]
+00000001`8049e2e8 4438b8c6000000  cmp     byte ptr [rax+0C6h],r15b
+00000001`8049e2ef 0f84ce000000    je      WWLIB!FserrGetFootnoteColumnInfo+0x113 (00000001`8049e3c3)
+
+WWLIB!FserrGetFootnoteColumnInfo+0x45:
+00000001`8049e2f5 e89681cdff      call    WWLIB!CFtnColFetchSectFsnm (00000001`80176490)
+00000001`8049e2fa 8b0df035a702    mov     ecx,dword ptr [WWLIB!dwTlsGT (00000001`82f118f0)]
+00000001`8049e300 8bf8            mov     edi,eax
+00000001`8049e302 ff15c8e70d02    call    qword ptr [WWLIB!_imp_TlsGetValue (00000001`8257cad0)]
+00000001`8049e308 8b883a8e0000    mov     ecx,dword ptr [rax+8E3Ah]
+00000001`8049e30e 898c2480000000  mov     dword ptr [rsp+80h],ecx
+00000001`8049e315 8b0dd535a702    mov     ecx,dword ptr [WWLIB!dwTlsGT (00000001`82f118f0)]
+00000001`8049e31b ff15afe70d02    call    qword ptr [WWLIB!_imp_TlsGetValue (00000001`8257cad0)]
+00000001`8049e321 0fb788b48e0000  movzx   ecx,word ptr [rax+8EB4h]
+00000001`8049e328 e84bd5ddff      call    WWLIB!FswdirFromTxfl (00000001`8027b878)
+00000001`8049e32d 8b0dbd35a702    mov     ecx,dword ptr [WWLIB!dwTlsGT (00000001`82f118f0)]
+00000001`8049e333 418906          mov     dword ptr [r14],eax
+00000001`8049e336 ff1594e70d02    call    qword ptr [WWLIB!_imp_TlsGetValue (00000001`8257cad0)]
+00000001`8049e33c 4438b8dc8e0000  cmp     byte ptr [rax+8EDCh],r15b
+00000001`8049e343 7404            je      WWLIB!FserrGetFootnoteColumnInfo+0x99 (00000001`8049e349)
+
+WWLIB!FserrGetFootnoteColumnInfo+0x95:
+00000001`8049e345 41833604        xor     dword ptr [r14],4
+
+WWLIB!FserrGetFootnoteColumnInfo+0x99:
+00000001`8049e349 488b8424a0000000 mov     rax,qword ptr [rsp+0A0h]
+00000001`8049e351 85db            test    ebx,ebx
+00000001`8049e353 410f4edf        cmovle  ebx,r15d
+00000001`8049e357 3bdf            cmp     ebx,edi
+00000001`8049e359 0f4cfb          cmovl   edi,ebx
+00000001`8049e35c 8938            mov     dword ptr [rax],edi
+00000001`8049e35e 40f6c502        test    bpl,2
+00000001`8049e362 7457            je      WWLIB!FserrGetFootnoteColumnInfo+0x10b (00000001`8049e3bb)
+
+WWLIB!FserrGetFootnoteColumnInfo+0xb4:
+00000001`8049e364 8b9e44010000    mov     ebx,dword ptr [rsi+144h]
+
+WWLIB!FserrGetFootnoteColumnInfo+0xba:
+00000001`8049e36a 8b0d8035a702    mov     ecx,dword ptr [WWLIB!dwTlsGT (00000001`82f118f0)]
+00000001`8049e370 ff155ae70d02    call    qword ptr [WWLIB!_imp_TlsGetValue (00000001`8257cad0)]
+00000001`8049e376 4438b8a08e0000  cmp     byte ptr [rax+8EA0h],r15b
+00000001`8049e37d 7565            jne     WWLIB!FserrGetFootnoteColumnInfo+0x134 (00000001`8049e3e4)
+
+WWLIB!FserrGetFootnoteColumnInfo+0xcf:
+00000001`8049e37f 8b0d6b35a702    mov     ecx,dword ptr [WWLIB!dwTlsGT (00000001`82f118f0)]
+00000001`8049e385 ff1545e70d02    call    qword ptr [WWLIB!_imp_TlsGetValue (00000001`8257cad0)]
+00000001`8049e38b 4c8b8c2498000000 mov     r9,qword ptr [rsp+98h]
+00000001`8049e393 448bc7          mov     r8d,edi
+00000001`8049e396 8bd3            mov     edx,ebx
+00000001`8049e398 488d884c8e0000  lea     rcx,[rax+8E4Ch]
+00000001`8049e39f e828010000      call    WWLIB!CachePageDimension+0x70 (00000001`8049e4cc)
+
+WWLIB!FserrGetFootnoteColumnInfo+0xf4:
+00000001`8049e3a4 33c0            xor     eax,eax
+
+WWLIB!FserrGetFootnoteColumnInfo+0xf6:
+00000001`8049e3a6 488b5c2478      mov     rbx,qword ptr [rsp+78h]
+00000001`8049e3ab 4883c430        add     rsp,30h
+00000001`8049e3af 415f            pop     r15
+00000001`8049e3b1 415e            pop     r14
+00000001`8049e3b3 415d            pop     r13
+00000001`8049e3b5 415c            pop     r12
+00000001`8049e3b7 5f              pop     rdi
+00000001`8049e3b8 5e              pop     rsi
+00000001`8049e3b9 5d              pop     rbp
+00000001`8049e3ba c3              ret
+
+WWLIB!FserrGetFootnoteColumnInfo+0x10b:
+00000001`8049e3bb 8b9e40010000    mov     ebx,dword ptr [rsi+140h]
+00000001`8049e3c1 eba7            jmp     WWLIB!FserrGetFootnoteColumnInfo+0xba (00000001`8049e36a)
+
+WWLIB!FserrGetFootnoteColumnInfo+0x113:
+00000001`8049e3c3 488b8424a0000000 mov     rax,qword ptr [rsp+0A0h]
+00000001`8049e3cb 4889442428      mov     qword ptr [rsp+28h],rax
+00000001`8049e3d0 488b842498000000 mov     rax,qword ptr [rsp+98h]
+00000001`8049e3d8 4889442420      mov     qword ptr [rsp+20h],rax
+00000001`8049e3dd e83e7ccdff      call    WWLIB!FserrGetSectionColumnInfo (00000001`80176020)
+00000001`8049e3e2 ebc2            jmp     WWLIB!FserrGetFootnoteColumnInfo+0xf6 (00000001`8049e3a6)
+
+WWLIB!FserrGetFootnoteColumnInfo+0x134:
+00000001`8049e3e4 488b742470      mov     rsi,qword ptr [rsp+70h]
+00000001`8049e3e9 41be01000000    mov     r14d,1
+00000001`8049e3ef 8bac2480000000  mov     ebp,dword ptr [rsp+80h]
+00000001`8049e3f6 488bce          mov     rcx,rsi
+00000001`8049e3f9 448b0d00009c02  mov     r9d,dword ptr [WWLIB!vlic+0x40 (00000001`82e5e400)]
+00000001`8049e400 448bc7          mov     r8d,edi
+00000001`8049e403 8bd5            mov     edx,ebp
+00000001`8049e405 4489742420      mov     dword ptr [rsp+20h],r14d
+00000001`8049e40a 458bef          mov     r13d,r15d
+00000001`8049e40d e842ef8000      call    WWLIB!DxaEvenColWidthSpace (00000001`80cad354)
+00000001`8049e412 41bcd0020000    mov     r12d,2D0h
+00000001`8049e418 44897c2420      mov     dword ptr [rsp+20h],r15d
+00000001`8049e41d 413bc4          cmp     eax,r12d
+00000001`8049e420 458bcc          mov     r9d,r12d
+00000001`8049e423 448bc7          mov     r8d,edi
+00000001`8049e426 8bd5            mov     edx,ebp
+00000001`8049e428 440f4fc8        cmovg   r9d,eax
+00000001`8049e42c 488bce          mov     rcx,rsi
+00000001`8049e42f e820ef8000      call    WWLIB!DxaEvenColWidthSpace (00000001`80cad354)
+00000001`8049e434 448bc8          mov     r9d,eax
+00000001`8049e437 89842480000000  mov     dword ptr [rsp+80h],eax
+00000001`8049e43e 448bc7          mov     r8d,edi
+00000001`8049e441 4489742420      mov     dword ptr [rsp+20h],r14d
+00000001`8049e446 8bd5            mov     edx,ebp
+00000001`8049e448 488bce          mov     rcx,rsi
+00000001`8049e44b e804ef8000      call    WWLIB!DxaEvenColWidthSpace (00000001`80cad354)
+00000001`8049e450 413bc4          cmp     eax,r12d
+00000001`8049e453 440f4fe0        cmovg   r12d,eax
+00000001`8049e457 33ed            xor     ebp,ebp
+00000001`8049e459 85ff            test    edi,edi
+00000001`8049e45b 0f8e43ffffff    jle     WWLIB!FserrGetFootnoteColumnInfo+0xf4 (00000001`8049e3a4)
+
+WWLIB!FserrGetFootnoteColumnInfo+0x1b1:
+00000001`8049e461 41b8a0050000    mov     r8d,5A0h
+00000001`8049e467 8bd3            mov     edx,ebx
+00000001`8049e469 418bcc          mov     ecx,r12d
+00000001`8049e46c e82f16bdff      call    WWLIB!LwMultDivR (00000001`8006faa0)
+00000001`8049e471 8bf0            mov     esi,eax
+
+WWLIB!FserrGetFootnoteColumnInfo+0x1c3:
+00000001`8049e473 488b842498000000 mov     rax,qword ptr [rsp+98h]
+00000001`8049e47b 8bd3            mov     edx,ebx
+00000001`8049e47d 8bcd            mov     ecx,ebp
+00000001`8049e47f f7d9            neg     ecx
+00000001`8049e481 1bc9            sbb     ecx,ecx
+00000001`8049e483 4c8d34e8        lea     r14,[rax+rbp*8]
+00000001`8049e487 238c2480000000  and     ecx,dword ptr [rsp+80h]
+00000001`8049e48e 41897604        mov     dword ptr [r14+4],esi
+00000001`8049e492 428d0421        lea     eax,[rcx+r12]
+00000001`8049e496 4403e8          add     r13d,eax
+00000001`8049e499 418bcd          mov     ecx,r13d
+00000001`8049e49c e8ff15bdff      call    WWLIB!LwMultDivR (00000001`8006faa0)
+00000001`8049e4a1 2bc6            sub     eax,esi
+00000001`8049e4a3 412bc7          sub     eax,r15d
+00000001`8049e4a6 418906          mov     dword ptr [r14],eax
+00000001`8049e4a9 790e            jns     WWLIB!FserrGetFootnoteColumnInfo+0x209 (00000001`8049e4b9)
+
+WWLIB!FserrGetFootnoteColumnInfo+0x1fb:
+00000001`8049e4ab 8d0c30          lea     ecx,[rax+rsi]
+00000001`8049e4ae 33c0            xor     eax,eax
+00000001`8049e4b0 418906          mov     dword ptr [r14],eax
+00000001`8049e4b3 41894e04        mov     dword ptr [r14+4],ecx
+00000001`8049e4b7 eb02            jmp     WWLIB!FserrGetFootnoteColumnInfo+0x20b (00000001`8049e4bb)
+
+WWLIB!FserrGetFootnoteColumnInfo+0x209:
+00000001`8049e4b9 8bce            mov     ecx,esi
+
+WWLIB!FserrGetFootnoteColumnInfo+0x20b:
+00000001`8049e4bb 03c1            add     eax,ecx
+00000001`8049e4bd ffc5            inc     ebp
+00000001`8049e4bf 4403f8          add     r15d,eax
+00000001`8049e4c2 3bef            cmp     ebp,edi
+00000001`8049e4c4 7cad            jl      WWLIB!FserrGetFootnoteColumnInfo+0x1c3 (00000001`8049e473)
+
+WWLIB!FserrGetFootnoteColumnInfo+0x216:
+00000001`8049e4c6 e9d9feffff      jmp     WWLIB!FserrGetFootnoteColumnInfo+0xf4 (00000001`8049e3a4)
+quit:
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\atlmfc.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\concurrency.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\cpp_rest.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\ObjectiveC.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\stl.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Data.Json.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Media.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\windows.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\winrt.natvis'

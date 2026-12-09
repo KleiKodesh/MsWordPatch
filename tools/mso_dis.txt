@@ -1,0 +1,1166 @@
+﻿
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Users\Admin\AppData\Local\Temp\claude\s\312966681778\scratchpad\symcache*https://msdl.microsoft.com/download/symbols
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.078 seconds
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 46
+
+Microsoft (R) Windows Debugger Version 10.0.29708.1000 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+
+Loading Dump File [C:\Program Files\Microsoft Office\Root\VFS\ProgramFilesCommonX64\Microsoft Shared\Office16\MSO.DLL]
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Users\Admin\AppData\Local\Temp\claude\s\312966681778\scratchpad\symcache*https://msdl.microsoft.com/download/symbols
+Symbol search path is: srv*C:\Users\Admin\AppData\Local\Temp\claude\s\312966681778\scratchpad\symcache*https://msdl.microsoft.com/download/symbols
+Executable search path is: 
+ModLoad: 00000001`80000000 00000001`8267b000   C:\Program Files\Microsoft Office\Root\VFS\ProgramFilesCommonX64\Microsoft Shared\Office16\MSO.DLL
+MSO!DllMainCRTStartup:
+00000001`80155160 48895c2408      mov     qword ptr [rsp+8],rbx ss:00000000`00000008=????????????????
+0:000> cdb: Reading initial command '.reload /f; uf MSO!MsoCchFormatLongNfc; .echo ######; uf 180472704; .echo ######; uf 1804727a0; q'
+.
+MSO!MsoCchFormatLongNfc:
+00000001`80472640 48895c2420      mov     qword ptr [rsp+20h],rbx
+00000001`80472645 55              push    rbp
+00000001`80472646 56              push    rsi
+00000001`80472647 57              push    rdi
+00000001`80472648 4881ec40020000  sub     rsp,240h
+00000001`8047264f 488b05aaa0ec01  mov     rax,qword ptr [MSO!_security_cookie (00000001`8233c700)]
+00000001`80472656 4833c4          xor     rax,rsp
+00000001`80472659 4889842430020000 mov     qword ptr [rsp+230h],rax
+00000001`80472661 418bf1          mov     esi,r9d
+00000001`80472664 418bd8          mov     ebx,r8d
+00000001`80472667 488bfa          mov     rdi,rdx
+00000001`8047266a 8be9            mov     ebp,ecx
+00000001`8047266c 4585c9          test    r9d,r9d
+00000001`8047266f 0f8e84000000    jle     MSO!MsoCchFormatLongNfc+0xb9 (00000001`804726f9)
+
+MSO!MsoCchFormatLongNfc+0x35:
+00000001`80472675 8bcb            mov     ecx,ebx
+00000001`80472677 e888000000      call    MSO!MsoCchFormatLongNfc+0xc4 (00000001`80472704)
+00000001`8047267c 84c0            test    al,al
+00000001`8047267e 747d            je      MSO!MsoCchFormatLongNfc+0xbd (00000001`804726fd)
+
+MSO!MsoCchFormatLongNfc+0x40:
+00000001`80472680 8b842488020000  mov     eax,dword ptr [rsp+288h]
+00000001`80472687 89442428        mov     dword ptr [rsp+28h],eax
+00000001`8047268b 0fb7842480020000 movzx   eax,word ptr [rsp+280h]
+00000001`80472693 6689442420      mov     word ptr [rsp+20h],ax
+00000001`80472698 41b900010000    mov     r9d,100h
+00000001`8047269e 448bc3          mov     r8d,ebx
+00000001`804726a1 488d542430      lea     rdx,[rsp+30h]
+00000001`804726a6 8bcd            mov     ecx,ebp
+00000001`804726a8 e8f3000000      call    MSO!MsoCchFormatLongNfc+0x160 (00000001`804727a0)
+00000001`804726ad 4863d8          movsxd  rbx,eax
+00000001`804726b0 85c0            test    eax,eax
+00000001`804726b2 7e49            jle     MSO!MsoCchFormatLongNfc+0xbd (00000001`804726fd)
+
+MSO!MsoCchFormatLongNfc+0x74:
+00000001`804726b4 3bde            cmp     ebx,esi
+00000001`804726b6 7d45            jge     MSO!MsoCchFormatLongNfc+0xbd (00000001`804726fd)
+
+MSO!MsoCchFormatLongNfc+0x78:
+00000001`804726b8 4c8bc3          mov     r8,rbx
+00000001`804726bb 4d03c0          add     r8,r8
+00000001`804726be 488d542430      lea     rdx,[rsp+30h]
+00000001`804726c3 488bcf          mov     rcx,rdi
+00000001`804726c6 e87517ceff      call    MSO!memcpy (00000001`80153e40)
+
+MSO!MsoCchFormatLongNfc+0x8b:
+00000001`804726cb 4863cb          movsxd  rcx,ebx
+00000001`804726ce 33c0            xor     eax,eax
+00000001`804726d0 6689044f        mov     word ptr [rdi+rcx*2],ax
+00000001`804726d4 8bc3            mov     eax,ebx
+
+MSO!MsoCchFormatLongNfc+0x96:
+00000001`804726d6 488b8c2430020000 mov     rcx,qword ptr [rsp+230h]
+00000001`804726de 4833cc          xor     rcx,rsp
+00000001`804726e1 e8aa2eceff      call    MSO!_security_check_cookie (00000001`80155590)
+00000001`804726e6 488b9c2478020000 mov     rbx,qword ptr [rsp+278h]
+00000001`804726ee 4881c440020000  add     rsp,240h
+00000001`804726f5 5f              pop     rdi
+00000001`804726f6 5e              pop     rsi
+00000001`804726f7 5d              pop     rbp
+00000001`804726f8 c3              ret
+
+MSO!MsoCchFormatLongNfc+0xb9:
+00000001`804726f9 33c0            xor     eax,eax
+00000001`804726fb ebd9            jmp     MSO!MsoCchFormatLongNfc+0x96 (00000001`804726d6)
+
+MSO!MsoCchFormatLongNfc+0xbd:
+00000001`804726fd 33db            xor     ebx,ebx
+00000001`804726ff ebca            jmp     MSO!MsoCchFormatLongNfc+0x8b (00000001`804726cb)
+######
+MSO!MsoCchFormatLongNfc+0xc4:
+00000001`80472704 4053            push    rbx
+00000001`80472706 4881ec70020000  sub     rsp,270h
+00000001`8047270d 488b05ec9fec01  mov     rax,qword ptr [MSO!_security_cookie (00000001`8233c700)]
+00000001`80472714 4833c4          xor     rax,rsp
+00000001`80472717 4889842460020000 mov     qword ptr [rsp+260h],rax
+00000001`8047271f 0f57c0          xorps   xmm0,xmm0
+00000001`80472722 448bc1          mov     r8d,ecx
+00000001`80472725 488d4c2460      lea     rcx,[rsp+60h]
+00000001`8047272a 41b90a000000    mov     r9d,0Ah
+00000001`80472730 ba00010000      mov     edx,100h
+00000001`80472735 0f11442430      movups  xmmword ptr [rsp+30h],xmm0
+00000001`8047273a 0f11442440      movups  xmmword ptr [rsp+40h],xmm0
+00000001`8047273f 0f11442450      movups  xmmword ptr [rsp+50h],xmm0
+00000001`80472744 ff155e995b01    call    qword ptr [MSO!_imp_MsoWzDecodeInt (00000001`81a2c0a8)]
+00000001`8047274a 488d442430      lea     rax,[rsp+30h]
+00000001`8047274f 4533c9          xor     r9d,r9d
+00000001`80472752 4c8d442460      lea     r8,[rsp+60h]
+00000001`80472757 4889442420      mov     qword ptr [rsp+20h],rax
+00000001`8047275c 488d152d0a8501  lea     rdx,[MSO!`string' (00000001`81cc3190)]
+00000001`80472763 33c9            xor     ecx,ecx
+00000001`80472765 ff15fd565b01    call    qword ptr [MSO!_imp_MsoOleoHrGetDataValuesRef (00000001`81a27e68)]
+00000001`8047276b 8bd8            mov     ebx,eax
+00000001`8047276d 85c0            test    eax,eax
+00000001`8047276f 780b            js      MSO!MsoCchFormatLongNfc+0x13c (00000001`8047277c)
+
+MSO!MsoCchFormatLongNfc+0x131:
+00000001`80472771 488d4c2430      lea     rcx,[rsp+30h]
+00000001`80472776 ff15f4565b01    call    qword ptr [MSO!_imp_MsoOleoHrReleaseDataValuesRef (00000001`81a27e70)]
+
+MSO!MsoCchFormatLongNfc+0x13c:
+00000001`8047277c c1eb1f          shr     ebx,1Fh
+00000001`8047277f 80f301          xor     bl,1
+00000001`80472782 8ac3            mov     al,bl
+00000001`80472784 488b8c2460020000 mov     rcx,qword ptr [rsp+260h]
+00000001`8047278c 4833cc          xor     rcx,rsp
+00000001`8047278f e8fc2dceff      call    MSO!_security_check_cookie (00000001`80155590)
+00000001`80472794 4881c470020000  add     rsp,270h
+00000001`8047279b 5b              pop     rbx
+00000001`8047279c c3              ret
+######
+MSO!MsoCchFormatLongNfc+0x160:
+00000001`804727a0 48895c2420      mov     qword ptr [rsp+20h],rbx
+00000001`804727a5 55              push    rbp
+00000001`804727a6 56              push    rsi
+00000001`804727a7 57              push    rdi
+00000001`804727a8 4154            push    r12
+00000001`804727aa 4155            push    r13
+00000001`804727ac 4156            push    r14
+00000001`804727ae 4157            push    r15
+00000001`804727b0 488dac24a0fcffff lea     rbp,[rsp-360h]
+00000001`804727b8 4881ec60040000  sub     rsp,460h
+00000001`804727bf 488b053a9fec01  mov     rax,qword ptr [MSO!_security_cookie (00000001`8233c700)]
+00000001`804727c6 4833c4          xor     rax,rsp
+00000001`804727c9 48898550030000  mov     qword ptr [rbp+350h],rax
+00000001`804727d0 448ba5c8030000  mov     r12d,dword ptr [rbp+3C8h]
+00000001`804727d7 418bf0          mov     esi,r8d
+00000001`804727da 418bc4          mov     eax,r12d
+00000001`804727dd 48c744244000000000 mov   qword ptr [rsp+40h],0
+00000001`804727e6 83e010          and     eax,10h
+00000001`804727e9 4889542448      mov     qword ptr [rsp+48h],rdx
+00000001`804727ee 89442430        mov     dword ptr [rsp+30h],eax
+00000001`804727f2 488bfa          mov     rdi,rdx
+00000001`804727f5 33c0            xor     eax,eax
+00000001`804727f7 c744243400000000 mov     dword ptr [rsp+34h],0
+00000001`804727ff 668902          mov     word ptr [rdx],ax
+00000001`80472802 8bd9            mov     ebx,ecx
+00000001`80472804 41bf00010000    mov     r15d,100h
+00000001`8047280a 41bd05400080    mov     r13d,80004005h
+
+MSO!MsoCchFormatLongNfc+0x1d0:
+00000001`80472810 0fb795c0030000  movzx   edx,word ptr [rbp+3C0h]
+00000001`80472817 488d8550010000  lea     rax,[rbp+150h]
+00000001`8047281e 458bcc          mov     r9d,r12d
+00000001`80472821 4889442420      mov     qword ptr [rsp+20h],rax
+00000001`80472826 4533c0          xor     r8d,r8d
+00000001`80472829 8bce            mov     ecx,esi
+00000001`8047282b e8a4080000      call    MSO!MsoCchFormatLongNfc+0xa94 (00000001`804730d4)
+00000001`80472830 84c0            test    al,al
+00000001`80472832 0f84fb000000    je      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x1f8:
+00000001`80472838 4c8b359922f301  mov     r14,qword ptr [MSO!CMsoNumeralManager::m_pnmDefaultInstance (00000001`823a4ad8)]
+00000001`8047283f 4d85f6          test    r14,r14
+00000001`80472842 0f8461020000    je      MSO!MsoCchFormatLongNfc+0x469 (00000001`80472aa9)
+
+MSO!MsoCchFormatLongNfc+0x208:
+00000001`80472848 488d8d50010000  lea     rcx,[rbp+150h]
+00000001`8047284f 48c744243800000000 mov   qword ptr [rsp+38h],0
+00000001`80472858 e8e915ceff      call    MSO!wcslen (00000001`80153e46)
+00000001`8047285d 4c8d4c2438      lea     r9,[rsp+38h]
+00000001`80472862 498bce          mov     rcx,r14
+00000001`80472865 488d9550010000  lea     rdx,[rbp+150h]
+00000001`8047286c 448d244502000000 lea     r12d,[rax*2+2]
+00000001`80472874 458bc4          mov     r8d,r12d
+00000001`80472877 e8940b0000      call    MSO!CMsoNumeralManager::HrGetNumeralByTag (00000001`80473410)
+00000001`8047287c 8bc8            mov     ecx,eax
+00000001`8047287e 85c0            test    eax,eax
+00000001`80472880 0f88ca030000    js      MSO!MsoCchFormatLongNfc+0x610 (00000001`80472c50)
+
+MSO!MsoCchFormatLongNfc+0x246:
+00000001`80472886 4c8b5c2438      mov     r11,qword ptr [rsp+38h]
+00000001`8047288b 448ba5c8030000  mov     r12d,dword ptr [rbp+3C8h]
+00000001`80472892 4c895c2440      mov     qword ptr [rsp+40h],r11
+
+MSO!MsoCchFormatLongNfc+0x257:
+00000001`80472897 85c9            test    ecx,ecx
+00000001`80472899 0f8894000000    js      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x25f:
+00000001`8047289f 41837b6000      cmp     dword ptr [r11+60h],0
+00000001`804728a4 0f84e7010000    je      MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0x26a:
+00000001`804728aa 418b4304        mov     eax,dword ptr [r11+4]
+00000001`804728ae ba2d000000      mov     edx,2Dh
+00000001`804728b3 458b5308        mov     r10d,dword ptr [r11+8]
+00000001`804728b7 41b8ff000000    mov     r8d,0FFh
+00000001`804728bd 458b730c        mov     r14d,dword ptr [r11+0Ch]
+00000001`804728c1 89442438        mov     dword ptr [rsp+38h],eax
+00000001`804728c5 448d4af3        lea     r9d,[rdx-0Dh]
+00000001`804728c9 413bf1          cmp     esi,r9d
+00000001`804728cc 0f8f8d000000    jg      MSO!MsoCchFormatLongNfc+0x31f (00000001`8047295f)
+
+MSO!MsoCchFormatLongNfc+0x292:
+00000001`804728d2 0f8427030000    je      MSO!MsoCchFormatLongNfc+0x5bf (00000001`80472bff)
+
+MSO!MsoCchFormatLongNfc+0x298:
+00000001`804728d8 83fe0e          cmp     esi,0Eh
+00000001`804728db 0f8f2f020000    jg      MSO!MsoCchFormatLongNfc+0x4d0 (00000001`80472b10)
+
+MSO!MsoCchFormatLongNfc+0x2a1:
+00000001`804728e1 7419            je      MSO!MsoCchFormatLongNfc+0x2bc (00000001`804728fc)
+
+MSO!MsoCchFormatLongNfc+0x2a3:
+00000001`804728e3 83fe06          cmp     esi,6
+00000001`804728e6 0f8f17050000    jg      MSO!MsoCchFormatLongNfc+0x7c3 (00000001`80472e03)
+
+MSO!MsoCchFormatLongNfc+0x2ac:
+00000001`804728ec 0f8493050000    je      MSO!MsoCchFormatLongNfc+0x845 (00000001`80472e85)
+
+MSO!MsoCchFormatLongNfc+0x2b2:
+00000001`804728f2 8bce            mov     ecx,esi
+00000001`804728f4 85f6            test    esi,esi
+00000001`804728f6 0f85d4010000    jne     MSO!MsoCchFormatLongNfc+0x490 (00000001`80472ad0)
+
+MSO!MsoCchFormatLongNfc+0x2bc:
+00000001`804728fc 85db            test    ebx,ebx
+00000001`804728fe 0f8891050000    js      MSO!MsoCchFormatLongNfc+0x855 (00000001`80472e95)
+
+MSO!MsoCchFormatLongNfc+0x2c4:
+00000001`80472904 448b442438      mov     r8d,dword ptr [rsp+38h]
+00000001`80472909 453bc6          cmp     r8d,r14d
+00000001`8047290c 41be01000000    mov     r14d,1
+00000001`80472912 0f8c3f070000    jl      MSO!MsoCchFormatLongNfc+0xa17 (00000001`80473057)
+
+MSO!MsoCchFormatLongNfc+0x2d8:
+00000001`80472918 458bcf          mov     r9d,r15d
+00000001`8047291b 4c8bc7          mov     r8,rdi
+00000001`8047291e 8bd3            mov     edx,ebx
+00000001`80472920 498bcb          mov     rcx,r11
+00000001`80472923 e8680b0000      call    MSO!CMsoNumeral::HrConvertNumber (00000001`80473490)
+00000001`80472928 448be8          mov     r13d,eax
+00000001`8047292b 85c0            test    eax,eax
+00000001`8047292d 0f893b030000    jns     MSO!MsoCchFormatLongNfc+0x62e (00000001`80472c6e)
+
+MSO!MsoCchFormatLongNfc+0x2f3:
+00000001`80472933 33c0            xor     eax,eax
+
+MSO!MsoCchFormatLongNfc+0x2f5:
+00000001`80472935 488b8d50030000  mov     rcx,qword ptr [rbp+350h]
+00000001`8047293c 4833cc          xor     rcx,rsp
+00000001`8047293f e84c2cceff      call    MSO!_security_check_cookie (00000001`80155590)
+00000001`80472944 488b9c24b8040000 mov     rbx,qword ptr [rsp+4B8h]
+00000001`8047294c 4881c460040000  add     rsp,460h
+00000001`80472953 415f            pop     r15
+00000001`80472955 415e            pop     r14
+00000001`80472957 415d            pop     r13
+00000001`80472959 415c            pop     r12
+00000001`8047295b 5f              pop     rdi
+00000001`8047295c 5e              pop     rsi
+00000001`8047295d 5d              pop     rbp
+00000001`8047295e c3              ret
+
+MSO!MsoCchFormatLongNfc+0x31f:
+00000001`8047295f 83fe38          cmp     esi,38h
+00000001`80472962 0f8e88000000    jle     MSO!MsoCchFormatLongNfc+0x3b0 (00000001`804729f0)
+
+MSO!MsoCchFormatLongNfc+0x328:
+00000001`80472968 83fe3f          cmp     esi,3Fh
+00000001`8047296b 0f8eee010000    jle     MSO!MsoCchFormatLongNfc+0x51f (00000001`80472b5f)
+
+MSO!MsoCchFormatLongNfc+0x331:
+00000001`80472971 8bce            mov     ecx,esi
+00000001`80472973 83e940          sub     ecx,40h
+00000001`80472976 0f846f060000    je      MSO!MsoCchFormatLongNfc+0x9ab (00000001`80472feb)
+
+MSO!MsoCchFormatLongNfc+0x33c:
+00000001`8047297c 83e901          sub     ecx,1
+00000001`8047297f 7413            je      MSO!MsoCchFormatLongNfc+0x354 (00000001`80472994)
+
+MSO!MsoCchFormatLongNfc+0x341:
+00000001`80472981 83e901          sub     ecx,1
+00000001`80472984 740e            je      MSO!MsoCchFormatLongNfc+0x354 (00000001`80472994)
+
+MSO!MsoCchFormatLongNfc+0x346:
+00000001`80472986 83e901          sub     ecx,1
+00000001`80472989 7409            je      MSO!MsoCchFormatLongNfc+0x354 (00000001`80472994)
+
+MSO!MsoCchFormatLongNfc+0x34b:
+00000001`8047298b 83f901          cmp     ecx,1
+00000001`8047298e 0f8570ffffff    jne     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x354:
+00000001`80472994 85db            test    ebx,ebx
+00000001`80472996 0f84b4000000    je      MSO!MsoCchFormatLongNfc+0x410 (00000001`80472a50)
+
+MSO!MsoCchFormatLongNfc+0x35c:
+00000001`8047299c 41837b6000      cmp     dword ptr [r11+60h],0
+00000001`804729a1 0f84ea000000    je      MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0x367:
+00000001`804729a7 85db            test    ebx,ebx
+00000001`804729a9 7e88            jle     MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x36b:
+00000001`804729ab 837c243000      cmp     dword ptr [rsp+30h],0
+00000001`804729b0 458b5310        mov     r10d,dword ptr [r11+10h]
+00000001`804729b4 7512            jne     MSO!MsoCchFormatLongNfc+0x388 (00000001`804729c8)
+
+MSO!MsoCchFormatLongNfc+0x376:
+00000001`804729b6 8d43ff          lea     eax,[rbx-1]
+00000001`804729b9 99              cdq
+00000001`804729ba 41f7fa          idiv    eax,r10d
+00000001`804729bd ffc0            inc     eax
+00000001`804729bf 83f81e          cmp     eax,1Eh
+
+MSO!MsoCchFormatLongNfc+0x382:
+00000001`804729c2 0f8f6bffffff    jg      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x388:
+00000001`804729c8 41b81e000000    mov     r8d,1Eh
+00000001`804729ce 418bd2          mov     edx,r10d
+00000001`804729d1 8bcb            mov     ecx,ebx
+00000001`804729d3 e8f4774d00      call    MSO!NetUI::BaseElementListener::FinalRelease+0x2c (00000001`8094a1cc)
+00000001`804729d8 8d48ff          lea     ecx,[rax-1]
+00000001`804729db 8d43ff          lea     eax,[rbx-1]
+00000001`804729de 410fafca        imul    ecx,r10d
+00000001`804729e2 99              cdq
+00000001`804729e3 41f7fa          idiv    eax,r10d
+00000001`804729e6 8d5a01          lea     ebx,[rdx+1]
+00000001`804729e9 03d9            add     ebx,ecx
+00000001`804729eb e914ffffff      jmp     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x3b0:
+00000001`804729f0 0f8483050000    je      MSO!MsoCchFormatLongNfc+0x939 (00000001`80472f79)
+
+MSO!MsoCchFormatLongNfc+0x3b6:
+00000001`804729f6 83fe32          cmp     esi,32h
+00000001`804729f9 7f1d            jg      MSO!MsoCchFormatLongNfc+0x3d8 (00000001`80472a18)
+
+MSO!MsoCchFormatLongNfc+0x3bb:
+00000001`804729fb 7438            je      MSO!MsoCchFormatLongNfc+0x3f5 (00000001`80472a35)
+
+MSO!MsoCchFormatLongNfc+0x3bd:
+00000001`804729fd 8bce            mov     ecx,esi
+00000001`804729ff 83e92b          sub     ecx,2Bh
+00000001`80472a02 0f859b040000    jne     MSO!MsoCchFormatLongNfc+0x863 (00000001`80472ea3)
+
+MSO!MsoCchFormatLongNfc+0x3c8:
+00000001`80472a08 413bda          cmp     ebx,r10d
+00000001`80472a0b 0f8df3feffff    jge     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x3d1:
+00000001`80472a11 33f6            xor     esi,esi
+00000001`80472a13 e9f8fdffff      jmp     MSO!MsoCchFormatLongNfc+0x1d0 (00000001`80472810)
+
+MSO!MsoCchFormatLongNfc+0x3d8:
+00000001`80472a18 8bce            mov     ecx,esi
+00000001`80472a1a 83e933          sub     ecx,33h
+00000001`80472a1d 0f84f7010000    je      MSO!MsoCchFormatLongNfc+0x5da (00000001`80472c1a)
+
+MSO!MsoCchFormatLongNfc+0x3e3:
+00000001`80472a23 83e901          sub     ecx,1
+00000001`80472a26 0f844d050000    je      MSO!MsoCchFormatLongNfc+0x939 (00000001`80472f79)
+
+MSO!MsoCchFormatLongNfc+0x3ec:
+00000001`80472a2c 83e901          sub     ecx,1
+00000001`80472a2f 0f85dc010000    jne     MSO!MsoCchFormatLongNfc+0x5d1 (00000001`80472c11)
+
+MSO!MsoCchFormatLongNfc+0x3f5:
+00000001`80472a35 85db            test    ebx,ebx
+00000001`80472a37 0f88f6feffff    js      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x3fd:
+00000001`80472a3d 837c243000      cmp     dword ptr [rsp+30h],0
+00000001`80472a42 0f8423050000    je      MSO!MsoCchFormatLongNfc+0x92b (00000001`80472f6b)
+
+MSO!MsoCchFormatLongNfc+0x408:
+00000001`80472a48 85db            test    ebx,ebx
+00000001`80472a4a 0f85ea010000    jne     MSO!MsoCchFormatLongNfc+0x5fa (00000001`80472c3a)
+
+MSO!MsoCchFormatLongNfc+0x410:
+00000001`80472a50 c70720000000    mov     dword ptr [rdi],20h
+00000001`80472a56 eb42            jmp     MSO!MsoCchFormatLongNfc+0x45a (00000001`80472a9a)
+
+MSO!MsoCchFormatLongNfc+0x418:
+00000001`80472a58 b820000000      mov     eax,20h
+00000001`80472a5d 4484e0          test    al,r12b
+00000001`80472a60 0f8502060000    jne     MSO!MsoCchFormatLongNfc+0xa28 (00000001`80473068)
+
+MSO!MsoCchFormatLongNfc+0x426:
+00000001`80472a66 0fb785c0030000  movzx   eax,word ptr [rbp+3C0h]
+00000001`80472a6d 25ff030000      and     eax,3FFh
+00000001`80472a72 83f816          cmp     eax,16h
+00000001`80472a75 0f85fe050000    jne     MSO!MsoCchFormatLongNfc+0xa39 (00000001`80473079)
+
+MSO!MsoCchFormatLongNfc+0x43b:
+00000001`80472a7b 4533c0          xor     r8d,r8d
+
+MSO!MsoCchFormatLongNfc+0x43e:
+00000001`80472a7e 0fb795c0030000  movzx   edx,word ptr [rbp+3C0h]
+00000001`80472a85 0fb70f          movzx   ecx,word ptr [rdi]
+00000001`80472a88 ff152a965b01    call    qword ptr [MSO!_imp_MsoWchToUpperLid (00000001`81a2c0b8)]
+00000001`80472a8e 668907          mov     word ptr [rdi],ax
+
+MSO!MsoCchFormatLongNfc+0x451:
+00000001`80472a91 4585ed          test    r13d,r13d
+00000001`80472a94 0f8899feffff    js      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x45a:
+00000001`80472a9a 488b4c2448      mov     rcx,qword ptr [rsp+48h]
+00000001`80472a9f e8a213ceff      call    MSO!wcslen (00000001`80153e46)
+00000001`80472aa4 e98cfeffff      jmp     MSO!MsoCchFormatLongNfc+0x2f5 (00000001`80472935)
+
+MSO!MsoCchFormatLongNfc+0x469:
+00000001`80472aa9 e882a92b00      call    MSO!MsoNfcFirstLast+0x180 (00000001`8072d430)
+00000001`80472aae 4c8b352320f301  mov     r14,qword ptr [MSO!CMsoNumeralManager::m_pnmDefaultInstance (00000001`823a4ad8)]
+00000001`80472ab5 33c0            xor     eax,eax
+00000001`80472ab7 4d85f6          test    r14,r14
+00000001`80472aba 418bcd          mov     ecx,r13d
+00000001`80472abd 0f45c8          cmovne  ecx,eax
+00000001`80472ac0 0f8582fdffff    jne     MSO!MsoCchFormatLongNfc+0x208 (00000001`80472848)
+
+MSO!MsoCchFormatLongNfc+0x486:
+00000001`80472ac6 4c8b5c2440      mov     r11,qword ptr [rsp+40h]
+00000001`80472acb e9c7fdffff      jmp     MSO!MsoCchFormatLongNfc+0x257 (00000001`80472897)
+
+MSO!MsoCchFormatLongNfc+0x490:
+00000001`80472ad0 83e901          sub     ecx,1
+00000001`80472ad3 0f85ef000000    jne     MSO!MsoCchFormatLongNfc+0x588 (00000001`80472bc8)
+
+MSO!MsoCchFormatLongNfc+0x499:
+00000001`80472ad9 837c243000      cmp     dword ptr [rsp+30h],0
+00000001`80472ade 7411            je      MSO!MsoCchFormatLongNfc+0x4b1 (00000001`80472af1)
+
+MSO!MsoCchFormatLongNfc+0x4a0:
+00000001`80472ae0 458bc6          mov     r8d,r14d
+00000001`80472ae3 ba01000000      mov     edx,1
+00000001`80472ae8 8bcb            mov     ecx,ebx
+00000001`80472aea e8dd764d00      call    MSO!NetUI::BaseElementListener::FinalRelease+0x2c (00000001`8094a1cc)
+00000001`80472aef 8bd8            mov     ebx,eax
+
+MSO!MsoCchFormatLongNfc+0x4b1:
+00000001`80472af1 85db            test    ebx,ebx
+00000001`80472af3 0f8457ffffff    je      MSO!MsoCchFormatLongNfc+0x410 (00000001`80472a50)
+
+MSO!MsoCchFormatLongNfc+0x4b9:
+00000001`80472af9 413bda          cmp     ebx,r10d
+00000001`80472afc 0f8c31feffff    jl      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x4c2:
+00000001`80472b02 413bde          cmp     ebx,r14d
+
+MSO!MsoCchFormatLongNfc+0x4c5:
+00000001`80472b05 0f8ef9fdffff    jle     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x4cb:
+00000001`80472b0b e923feffff      jmp     MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x4d0:
+00000001`80472b10 83fe1a          cmp     esi,1Ah
+00000001`80472b13 0f8f83000000    jg      MSO!MsoCchFormatLongNfc+0x55c (00000001`80472b9c)
+
+MSO!MsoCchFormatLongNfc+0x4d9:
+00000001`80472b19 0f8492000000    je      MSO!MsoCchFormatLongNfc+0x571 (00000001`80472bb1)
+
+MSO!MsoCchFormatLongNfc+0x4df:
+00000001`80472b1f 8bce            mov     ecx,esi
+00000001`80472b21 83e912          sub     ecx,12h
+00000001`80472b24 0f84c7000000    je      MSO!MsoCchFormatLongNfc+0x5b1 (00000001`80472bf1)
+
+MSO!MsoCchFormatLongNfc+0x4ea:
+00000001`80472b2a 83e902          sub     ecx,2
+00000001`80472b2d 0f84cc000000    je      MSO!MsoCchFormatLongNfc+0x5bf (00000001`80472bff)
+
+MSO!MsoCchFormatLongNfc+0x4f3:
+00000001`80472b33 83e901          sub     ecx,1
+00000001`80472b36 0f84c3000000    je      MSO!MsoCchFormatLongNfc+0x5bf (00000001`80472bff)
+
+MSO!MsoCchFormatLongNfc+0x4fc:
+00000001`80472b3c 83e901          sub     ecx,1
+00000001`80472b3f 0f85d4020000    jne     MSO!MsoCchFormatLongNfc+0x7d9 (00000001`80472e19)
+
+MSO!MsoCchFormatLongNfc+0x505:
+00000001`80472b45 83fb0a          cmp     ebx,0Ah
+
+MSO!MsoCchFormatLongNfc+0x508:
+00000001`80472b48 0f8db6fdffff    jge     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x50e:
+00000001`80472b4e 66c7073000      mov     word ptr [rdi],30h
+00000001`80472b53 4883c702        add     rdi,2
+
+MSO!MsoCchFormatLongNfc+0x517:
+00000001`80472b57 458bf8          mov     r15d,r8d
+00000001`80472b5a e9a5fdffff      jmp     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x51f:
+00000001`80472b5f 0f8471040000    je      MSO!MsoCchFormatLongNfc+0x996 (00000001`80472fd6)
+
+MSO!MsoCchFormatLongNfc+0x525:
+00000001`80472b65 8bce            mov     ecx,esi
+00000001`80472b67 83e939          sub     ecx,39h
+00000001`80472b6a 0f852c040000    jne     MSO!MsoCchFormatLongNfc+0x95c (00000001`80472f9c)
+
+MSO!MsoCchFormatLongNfc+0x530:
+00000001`80472b70 c7072d002000    mov     dword ptr [rdi],20002Dh
+00000001`80472b76 41bffe000000    mov     r15d,0FEh
+00000001`80472b7c 4883c704        add     rdi,4
+00000001`80472b80 85db            test    ebx,ebx
+00000001`80472b82 0f897cfdffff    jns     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x548:
+00000001`80472b88 668917          mov     word ptr [rdi],dx
+00000001`80472b8b 41bffd000000    mov     r15d,0FDh
+00000001`80472b91 4883c702        add     rdi,2
+00000001`80472b95 f7db            neg     ebx
+00000001`80472b97 e968fdffff      jmp     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x55c:
+00000001`80472b9c 8bce            mov     ecx,esi
+00000001`80472b9e 83e91b          sub     ecx,1Bh
+00000001`80472ba1 740e            je      MSO!MsoCchFormatLongNfc+0x571 (00000001`80472bb1)
+
+MSO!MsoCchFormatLongNfc+0x563:
+00000001`80472ba3 83e901          sub     ecx,1
+00000001`80472ba6 7409            je      MSO!MsoCchFormatLongNfc+0x571 (00000001`80472bb1)
+
+MSO!MsoCchFormatLongNfc+0x568:
+00000001`80472ba8 83e901          sub     ecx,1
+00000001`80472bab 0f857f020000    jne     MSO!MsoCchFormatLongNfc+0x7f0 (00000001`80472e30)
+
+MSO!MsoCchFormatLongNfc+0x571:
+00000001`80472bb1 413bda          cmp     ebx,r10d
+00000001`80472bb4 0f8c57feffff    jl      MSO!MsoCchFormatLongNfc+0x3d1 (00000001`80472a11)
+
+MSO!MsoCchFormatLongNfc+0x57a:
+00000001`80472bba 413bde          cmp     ebx,r14d
+00000001`80472bbd 0f8f4efeffff    jg      MSO!MsoCchFormatLongNfc+0x3d1 (00000001`80472a11)
+
+MSO!MsoCchFormatLongNfc+0x583:
+00000001`80472bc3 e93cfdffff      jmp     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x588:
+00000001`80472bc8 83e901          sub     ecx,1
+00000001`80472bcb 0f8408ffffff    je      MSO!MsoCchFormatLongNfc+0x499 (00000001`80472ad9)
+
+MSO!MsoCchFormatLongNfc+0x591:
+00000001`80472bd1 83e901          sub     ecx,1
+00000001`80472bd4 0f84bafdffff    je      MSO!MsoCchFormatLongNfc+0x354 (00000001`80472994)
+
+MSO!MsoCchFormatLongNfc+0x59a:
+00000001`80472bda 83e901          sub     ecx,1
+00000001`80472bdd 0f84b1fdffff    je      MSO!MsoCchFormatLongNfc+0x354 (00000001`80472994)
+
+MSO!MsoCchFormatLongNfc+0x5a3:
+00000001`80472be3 83f901          cmp     ecx,1
+00000001`80472be6 0f8518fdffff    jne     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x5ac:
+00000001`80472bec e90bfdffff      jmp     MSO!MsoCchFormatLongNfc+0x2bc (00000001`804728fc)
+
+MSO!MsoCchFormatLongNfc+0x5b1:
+00000001`80472bf1 41f6c401        test    r12b,1
+00000001`80472bf5 74ba            je      MSO!MsoCchFormatLongNfc+0x571 (00000001`80472bb1)
+
+MSO!MsoCchFormatLongNfc+0x5b7:
+00000001`80472bf7 41be0f000000    mov     r14d,0Fh
+00000001`80472bfd ebb2            jmp     MSO!MsoCchFormatLongNfc+0x571 (00000001`80472bb1)
+
+MSO!MsoCchFormatLongNfc+0x5bf:
+00000001`80472bff 413bda          cmp     ebx,r10d
+00000001`80472c02 0f8c09feffff    jl      MSO!MsoCchFormatLongNfc+0x3d1 (00000001`80472a11)
+
+MSO!MsoCchFormatLongNfc+0x5c8:
+00000001`80472c08 85db            test    ebx,ebx
+00000001`80472c0a 752e            jne     MSO!MsoCchFormatLongNfc+0x5fa (00000001`80472c3a)
+
+MSO!MsoCchFormatLongNfc+0x5cc:
+00000001`80472c0c e900feffff      jmp     MSO!MsoCchFormatLongNfc+0x3d1 (00000001`80472a11)
+
+MSO!MsoCchFormatLongNfc+0x5d1:
+00000001`80472c11 83e901          sub     ecx,1
+00000001`80472c14 0f850a030000    jne     MSO!MsoCchFormatLongNfc+0x8e4 (00000001`80472f24)
+
+MSO!MsoCchFormatLongNfc+0x5da:
+00000001`80472c1a 85db            test    ebx,ebx
+00000001`80472c1c 0f8811fdffff    js      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x5e2:
+00000001`80472c22 837c243000      cmp     dword ptr [rsp+30h],0
+00000001`80472c27 7511            jne     MSO!MsoCchFormatLongNfc+0x5fa (00000001`80472c3a)
+
+MSO!MsoCchFormatLongNfc+0x5e9:
+00000001`80472c29 413bde          cmp     ebx,r14d
+00000001`80472c2c 0f8f01fdffff    jg      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x5f2:
+00000001`80472c32 85db            test    ebx,ebx
+00000001`80472c34 0f84f9fcffff    je      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x5fa:
+00000001`80472c3a 458bc6          mov     r8d,r14d
+00000001`80472c3d ba01000000      mov     edx,1
+00000001`80472c42 8bcb            mov     ecx,ebx
+00000001`80472c44 e883754d00      call    MSO!NetUI::BaseElementListener::FinalRelease+0x2c (00000001`8094a1cc)
+
+MSO!MsoCchFormatLongNfc+0x609:
+00000001`80472c49 8bd8            mov     ebx,eax
+00000001`80472c4b e9b4fcffff      jmp     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x610:
+00000001`80472c50 4c8d4c2438      lea     r9,[rsp+38h]
+00000001`80472c55 458bc4          mov     r8d,r12d
+00000001`80472c58 488d9550010000  lea     rdx,[rbp+150h]
+00000001`80472c5f 498bce          mov     rcx,r14
+00000001`80472c62 e81da82b00      call    MSO!CMsoNumeralManager::HrAddNumeral (00000001`8072d484)
+00000001`80472c67 8bc8            mov     ecx,eax
+00000001`80472c69 e918fcffff      jmp     MSO!MsoCchFormatLongNfc+0x246 (00000001`80472886)
+
+MSO!MsoCchFormatLongNfc+0x62e:
+00000001`80472c6e 83fe0e          cmp     esi,0Eh
+00000001`80472c71 0f8e82000000    jle     MSO!MsoCchFormatLongNfc+0x6b9 (00000001`80472cf9)
+
+MSO!MsoCchFormatLongNfc+0x637:
+00000001`80472c77 83fe13          cmp     esi,13h
+00000001`80472c7a 0f84dd000000    je      MSO!MsoCchFormatLongNfc+0x71d (00000001`80472d5d)
+
+MSO!MsoCchFormatLongNfc+0x640:
+00000001`80472c80 bb2d000000      mov     ebx,2Dh
+00000001`80472c85 3bf3            cmp     esi,ebx
+00000001`80472c87 0f840c040000    je      MSO!MsoCchFormatLongNfc+0xa59 (00000001`80473099)
+
+MSO!MsoCchFormatLongNfc+0x64d:
+00000001`80472c8d 83fe39          cmp     esi,39h
+00000001`80472c90 0f84f6000000    je      MSO!MsoCchFormatLongNfc+0x74c (00000001`80472d8c)
+
+MSO!MsoCchFormatLongNfc+0x656:
+00000001`80472c96 83fe3b          cmp     esi,3Bh
+00000001`80472c99 7425            je      MSO!MsoCchFormatLongNfc+0x680 (00000001`80472cc0)
+
+MSO!MsoCchFormatLongNfc+0x65b:
+00000001`80472c9b 83fe44          cmp     esi,44h
+00000001`80472c9e 0f85edfdffff    jne     MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0x664:
+00000001`80472ca4 83fe3b          cmp     esi,3Bh
+00000001`80472ca7 7417            je      MSO!MsoCchFormatLongNfc+0x680 (00000001`80472cc0)
+
+MSO!MsoCchFormatLongNfc+0x669:
+00000001`80472ca9 83fe44          cmp     esi,44h
+00000001`80472cac 7412            je      MSO!MsoCchFormatLongNfc+0x680 (00000001`80472cc0)
+
+MSO!MsoCchFormatLongNfc+0x66e:
+00000001`80472cae b81f040000      mov     eax,41Fh
+00000001`80472cb3 663b85c0030000  cmp     ax,word ptr [rbp+3C0h]
+00000001`80472cba 0f848d000000    je      MSO!MsoCchFormatLongNfc+0x70d (00000001`80472d4d)
+
+MSO!MsoCchFormatLongNfc+0x680:
+00000001`80472cc0 4885ff          test    rdi,rdi
+00000001`80472cc3 0f84f5000000    je      MSO!MsoCchFormatLongNfc+0x77e (00000001`80472dbe)
+
+MSO!MsoCchFormatLongNfc+0x689:
+00000001`80472cc9 488bcf          mov     rcx,rdi
+00000001`80472ccc e87511ceff      call    MSO!wcslen (00000001`80153e46)
+00000001`80472cd1 4c8bf0          mov     r14,rax
+
+MSO!MsoCchFormatLongNfc+0x694:
+00000001`80472cd4 33f6            xor     esi,esi
+00000001`80472cd6 4585f6          test    r14d,r14d
+00000001`80472cd9 0f8eb2fdffff    jle     MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0x69f:
+00000001`80472cdf 0fb70c77        movzx   ecx,word ptr [rdi+rsi*2]
+00000001`80472ce3 ff15a7515b01    call    qword ptr [MSO!_imp_MsoWchToUpper (00000001`81a27e90)]
+00000001`80472ce9 66890477        mov     word ptr [rdi+rsi*2],ax
+00000001`80472ced ffc6            inc     esi
+00000001`80472cef 413bf6          cmp     esi,r14d
+00000001`80472cf2 7ceb            jl      MSO!MsoCchFormatLongNfc+0x69f (00000001`80472cdf)
+
+MSO!MsoCchFormatLongNfc+0x6b4:
+00000001`80472cf4 e998fdffff      jmp     MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0x6b9:
+00000001`80472cf9 7462            je      MSO!MsoCchFormatLongNfc+0x71d (00000001`80472d5d)
+
+MSO!MsoCchFormatLongNfc+0x6bb:
+00000001`80472cfb 8bd6            mov     edx,esi
+00000001`80472cfd 83ea03          sub     edx,3
+00000001`80472d00 74a2            je      MSO!MsoCchFormatLongNfc+0x664 (00000001`80472ca4)
+
+MSO!MsoCchFormatLongNfc+0x6c2:
+00000001`80472d02 83ea03          sub     edx,3
+00000001`80472d05 0f844dfdffff    je      MSO!MsoCchFormatLongNfc+0x418 (00000001`80472a58)
+
+MSO!MsoCchFormatLongNfc+0x6cb:
+00000001`80472d0b 83ea01          sub     edx,1
+00000001`80472d0e 0f8444fdffff    je      MSO!MsoCchFormatLongNfc+0x418 (00000001`80472a58)
+
+MSO!MsoCchFormatLongNfc+0x6d4:
+00000001`80472d14 83ea05          sub     edx,5
+00000001`80472d17 7409            je      MSO!MsoCchFormatLongNfc+0x6e2 (00000001`80472d22)
+
+MSO!MsoCchFormatLongNfc+0x6d9:
+00000001`80472d19 83fa01          cmp     edx,1
+00000001`80472d1c 0f856ffdffff    jne     MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0x6e2:
+00000001`80472d22 41b8ff000000    mov     r8d,0FFh
+00000001`80472d28 488d542450      lea     rdx,[rsp+50h]
+00000001`80472d2d 488bcf          mov     rcx,rdi
+00000001`80472d30 e8bf08bfff      call    MSO!MsoWzCopy (00000001`800635f4)
+00000001`80472d35 458bcc          mov     r9d,r12d
+00000001`80472d38 488d4c2450      lea     rcx,[rsp+50h]
+00000001`80472d3d 458bc7          mov     r8d,r15d
+00000001`80472d40 488bd7          mov     rdx,rdi
+00000001`80472d43 e8dc8f5100      call    MSO!CMsoNumeral::HrGetBase+0x20 (00000001`8098bd24)
+00000001`80472d48 e944fdffff      jmp     MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0x70d:
+00000001`80472d4d 410fbae40a      bt      r12d,0Ah
+00000001`80472d52 0f8239fdffff    jb      MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0x718:
+00000001`80472d58 e963ffffff      jmp     MSO!MsoCchFormatLongNfc+0x680 (00000001`80472cc0)
+
+MSO!MsoCchFormatLongNfc+0x71d:
+00000001`80472d5d 4983c9ff        or      r9,0FFFFFFFFFFFFFFFFh
+00000001`80472d61 488d4c2450      lea     rcx,[rsp+50h]
+00000001`80472d66 4c8bc7          mov     r8,rdi
+00000001`80472d69 baff000000      mov     edx,0FFh
+00000001`80472d6e ff15a4a15b01    call    qword ptr [MSO!_imp_wcsncpy_s (00000001`81a2cf18)]
+00000001`80472d74 458bcc          mov     r9d,r12d
+00000001`80472d77 488d4c2450      lea     rcx,[rsp+50h]
+00000001`80472d7c 458bc7          mov     r8d,r15d
+00000001`80472d7f 488bd7          mov     rdx,rdi
+00000001`80472d82 e831185600      call    MSO!Bondi::ArrayList<std::basic_string_view<char,std::char_traits<char> >,Bondi::VectorTag>::Iterator<Bondi::ArrayList<std::basic_string_view<char,std::char_traits<char> >,Bondi::VectorTag>,std::basic_string_view<char,std::char_traits<char> > >::operator*+0x3c (00000001`809d45b8)
+00000001`80472d87 e905fdffff      jmp     MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0x74c:
+00000001`80472d8c 4885ff          test    rdi,rdi
+00000001`80472d8f 7435            je      MSO!MsoCchFormatLongNfc+0x786 (00000001`80472dc6)
+
+MSO!MsoCchFormatLongNfc+0x751:
+00000001`80472d91 488bcf          mov     rcx,rdi
+00000001`80472d94 e8ad10ceff      call    MSO!wcslen (00000001`80153e46)
+00000001`80472d99 488bc8          mov     rcx,rax
+
+MSO!MsoCchFormatLongNfc+0x75c:
+00000001`80472d9c 8d4103          lea     eax,[rcx+3]
+00000001`80472d9f 413bc7          cmp     eax,r15d
+00000001`80472da2 0f8f8bfbffff    jg      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x768:
+00000001`80472da8 4863c9          movsxd  rcx,ecx
+00000001`80472dab 33c0            xor     eax,eax
+00000001`80472dad c7044f20002d00  mov     dword ptr [rdi+rcx*2],2D0020h
+00000001`80472db4 6689444f04      mov     word ptr [rdi+rcx*2+4],ax
+00000001`80472db9 e9d3fcffff      jmp     MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0x77e:
+00000001`80472dbe 4533f6          xor     r14d,r14d
+00000001`80472dc1 e90effffff      jmp     MSO!MsoCchFormatLongNfc+0x694 (00000001`80472cd4)
+
+MSO!MsoCchFormatLongNfc+0x786:
+00000001`80472dc6 33c9            xor     ecx,ecx
+00000001`80472dc8 ebd2            jmp     MSO!MsoCchFormatLongNfc+0x75c (00000001`80472d9c)
+
+MSO!MsoCchFormatLongNfc+0x78a:
+00000001`80472dca 4885ff          test    rdi,rdi
+00000001`80472dcd 7430            je      MSO!MsoCchFormatLongNfc+0x7bf (00000001`80472dff)
+
+MSO!MsoCchFormatLongNfc+0x78f:
+00000001`80472dcf 488bcf          mov     rcx,rdi
+00000001`80472dd2 e86f10ceff      call    MSO!wcslen (00000001`80153e46)
+00000001`80472dd7 488bc8          mov     rcx,rax
+
+MSO!MsoCchFormatLongNfc+0x79a:
+00000001`80472dda 413bce          cmp     ecx,r14d
+00000001`80472ddd 0f85c5020000    jne     MSO!MsoCchFormatLongNfc+0xa68 (00000001`804730a8)
+
+MSO!MsoCchFormatLongNfc+0x7a3:
+00000001`80472de3 4183ff04        cmp     r15d,4
+00000001`80472de7 0f8c46fbffff    jl      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x7ad:
+00000001`80472ded 33c0            xor     eax,eax
+00000001`80472def c74702f3050f20  mov     dword ptr [rdi+2],200F05F3h
+00000001`80472df6 66894706        mov     word ptr [rdi+6],ax
+00000001`80472dfa e992fcffff      jmp     MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0x7bf:
+00000001`80472dff 33c9            xor     ecx,ecx
+00000001`80472e01 ebd7            jmp     MSO!MsoCchFormatLongNfc+0x79a (00000001`80472dda)
+
+MSO!MsoCchFormatLongNfc+0x7c3:
+00000001`80472e03 8bce            mov     ecx,esi
+00000001`80472e05 83e907          sub     ecx,7
+00000001`80472e08 747b            je      MSO!MsoCchFormatLongNfc+0x845 (00000001`80472e85)
+
+MSO!MsoCchFormatLongNfc+0x7ca:
+00000001`80472e0a 83e901          sub     ecx,1
+00000001`80472e0d 7476            je      MSO!MsoCchFormatLongNfc+0x845 (00000001`80472e85)
+
+MSO!MsoCchFormatLongNfc+0x7cf:
+00000001`80472e0f 83e901          sub     ecx,1
+00000001`80472e12 7433            je      MSO!MsoCchFormatLongNfc+0x807 (00000001`80472e47)
+
+MSO!MsoCchFormatLongNfc+0x7d4:
+00000001`80472e14 83e903          sub     ecx,3
+00000001`80472e17 eb03            jmp     MSO!MsoCchFormatLongNfc+0x7dc (00000001`80472e1c)
+
+MSO!MsoCchFormatLongNfc+0x7d9:
+00000001`80472e19 83e902          sub     ecx,2
+
+MSO!MsoCchFormatLongNfc+0x7dc:
+00000001`80472e1c 0f84ddfdffff    je      MSO!MsoCchFormatLongNfc+0x5bf (00000001`80472bff)
+
+MSO!MsoCchFormatLongNfc+0x7e2:
+00000001`80472e22 83f901          cmp     ecx,1
+00000001`80472e25 0f85d9faffff    jne     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x7eb:
+00000001`80472e2b e9cffdffff      jmp     MSO!MsoCchFormatLongNfc+0x5bf (00000001`80472bff)
+
+MSO!MsoCchFormatLongNfc+0x7f0:
+00000001`80472e30 83e901          sub     ecx,1
+00000001`80472e33 0f8478fdffff    je      MSO!MsoCchFormatLongNfc+0x571 (00000001`80472bb1)
+
+MSO!MsoCchFormatLongNfc+0x7f9:
+00000001`80472e39 83f901          cmp     ecx,1
+00000001`80472e3c 0f85c2faffff    jne     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x802:
+00000001`80472e42 e96afdffff      jmp     MSO!MsoCchFormatLongNfc+0x571 (00000001`80472bb1)
+
+MSO!MsoCchFormatLongNfc+0x807:
+00000001`80472e47 488d542434      lea     rdx,[rsp+34h]
+00000001`80472e4c 498bcb          mov     rcx,r11
+00000001`80472e4f e8b08e5100      call    MSO!CMsoNumeral::HrGetBase (00000001`8098bd04)
+00000001`80472e54 85c0            test    eax,eax
+00000001`80472e56 0f88d7faffff    js      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x81c:
+00000001`80472e5c 85db            test    ebx,ebx
+00000001`80472e5e 0f8ecffaffff    jle     MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x824:
+00000001`80472e64 837c243000      cmp     dword ptr [rsp+30h],0
+00000001`80472e69 448b542434      mov     r10d,dword ptr [rsp+34h]
+00000001`80472e6e 0f8554fbffff    jne     MSO!MsoCchFormatLongNfc+0x388 (00000001`804729c8)
+
+MSO!MsoCchFormatLongNfc+0x834:
+00000001`80472e74 8d43ff          lea     eax,[rbx-1]
+00000001`80472e77 99              cdq
+00000001`80472e78 41f7fa          idiv    eax,r10d
+00000001`80472e7b ffc0            inc     eax
+00000001`80472e7d 413bc0          cmp     eax,r8d
+00000001`80472e80 e93dfbffff      jmp     MSO!MsoCchFormatLongNfc+0x382 (00000001`804729c2)
+
+MSO!MsoCchFormatLongNfc+0x845:
+00000001`80472e85 413b1b          cmp     ebx,dword ptr [r11]
+00000001`80472e88 0f8ca5faffff    jl      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x84e:
+00000001`80472e8e 3bd8            cmp     ebx,eax
+00000001`80472e90 e970fcffff      jmp     MSO!MsoCchFormatLongNfc+0x4c5 (00000001`80472b05)
+
+MSO!MsoCchFormatLongNfc+0x855:
+00000001`80472e95 668917          mov     word ptr [rdi],dx
+00000001`80472e98 4883c702        add     rdi,2
+00000001`80472e9c f7db            neg     ebx
+00000001`80472e9e e9b4fcffff      jmp     MSO!MsoCchFormatLongNfc+0x517 (00000001`80472b57)
+
+MSO!MsoCchFormatLongNfc+0x863:
+00000001`80472ea3 83e902          sub     ecx,2
+00000001`80472ea6 7435            je      MSO!MsoCchFormatLongNfc+0x89d (00000001`80472edd)
+
+MSO!MsoCchFormatLongNfc+0x868:
+00000001`80472ea8 83e901          sub     ecx,1
+00000001`80472eab 7418            je      MSO!MsoCchFormatLongNfc+0x885 (00000001`80472ec5)
+
+MSO!MsoCchFormatLongNfc+0x86d:
+00000001`80472ead 83e901          sub     ecx,1
+00000001`80472eb0 742b            je      MSO!MsoCchFormatLongNfc+0x89d (00000001`80472edd)
+
+MSO!MsoCchFormatLongNfc+0x872:
+00000001`80472eb2 83e901          sub     ecx,1
+00000001`80472eb5 740e            je      MSO!MsoCchFormatLongNfc+0x885 (00000001`80472ec5)
+
+MSO!MsoCchFormatLongNfc+0x877:
+00000001`80472eb7 83f901          cmp     ecx,1
+00000001`80472eba 0f8475fbffff    je      MSO!MsoCchFormatLongNfc+0x3f5 (00000001`80472a35)
+
+MSO!MsoCchFormatLongNfc+0x880:
+00000001`80472ec0 e93ffaffff      jmp     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x885:
+00000001`80472ec5 413bda          cmp     ebx,r10d
+00000001`80472ec8 0f8c65faffff    jl      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x88e:
+00000001`80472ece eb03            jmp     MSO!MsoCchFormatLongNfc+0x893 (00000001`80472ed3)
+
+MSO!MsoCchFormatLongNfc+0x890:
+00000001`80472ed0 412bde          sub     ebx,r14d
+
+MSO!MsoCchFormatLongNfc+0x893:
+00000001`80472ed3 413bde          cmp     ebx,r14d
+00000001`80472ed6 7ff8            jg      MSO!MsoCchFormatLongNfc+0x890 (00000001`80472ed0)
+
+MSO!MsoCchFormatLongNfc+0x898:
+00000001`80472ed8 e927faffff      jmp     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x89d:
+00000001`80472edd 413bda          cmp     ebx,r10d
+00000001`80472ee0 0f8c4dfaffff    jl      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x8a6:
+00000001`80472ee6 413bde          cmp     ebx,r14d
+00000001`80472ee9 7e0b            jle     MSO!MsoCchFormatLongNfc+0x8b6 (00000001`80472ef6)
+
+MSO!MsoCchFormatLongNfc+0x8ab:
+00000001`80472eeb 837c243000      cmp     dword ptr [rsp+30h],0
+00000001`80472ef0 0f843dfaffff    je      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x8b6:
+00000001`80472ef6 458bc6          mov     r8d,r14d
+00000001`80472ef9 ba01000000      mov     edx,1
+00000001`80472efe 8bcb            mov     ecx,ebx
+00000001`80472f00 e8c7724d00      call    MSO!NetUI::BaseElementListener::FinalRelease+0x2c (00000001`8094a1cc)
+00000001`80472f05 8bd8            mov     ebx,eax
+00000001`80472f07 83fe2f          cmp     esi,2Fh
+00000001`80472f0a 0f85f4f9ffff    jne     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x8d0:
+00000001`80472f10 66c7070f20      mov     word ptr [rdi],200Fh
+00000001`80472f15 41bfff000000    mov     r15d,0FFh
+00000001`80472f1b 4883c702        add     rdi,2
+00000001`80472f1f e9e0f9ffff      jmp     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x8e4:
+00000001`80472f24 83f901          cmp     ecx,1
+00000001`80472f27 0f85d7f9ffff    jne     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x8ed:
+00000001`80472f2d 85db            test    ebx,ebx
+00000001`80472f2f 792d            jns     MSO!MsoCchFormatLongNfc+0x91e (00000001`80472f5e)
+
+MSO!MsoCchFormatLongNfc+0x8f1:
+00000001`80472f31 f7db            neg     ebx
+00000001`80472f33 413bde          cmp     ebx,r14d
+00000001`80472f36 7f26            jg      MSO!MsoCchFormatLongNfc+0x91e (00000001`80472f5e)
+
+MSO!MsoCchFormatLongNfc+0x8f8:
+00000001`80472f38 458bc7          mov     r8d,r15d
+00000001`80472f3b 488d0d0e2e9801  lea     rcx,[MSO!mpitoThaiAlpha2+0x180 (00000001`81df5d50)]
+00000001`80472f42 488bd7          mov     rdx,rdi
+00000001`80472f45 e8aa06bfff      call    MSO!MsoWzCopy (00000001`800635f4)
+00000001`80472f4a 4c8b5c2440      mov     r11,qword ptr [rsp+40h]
+00000001`80472f4f 488bc8          mov     rcx,rax
+00000001`80472f52 482bcf          sub     rcx,rdi
+00000001`80472f55 488bf8          mov     rdi,rax
+00000001`80472f58 48d1f9          sar     rcx,1
+00000001`80472f5b 442bf9          sub     r15d,ecx
+
+MSO!MsoCchFormatLongNfc+0x91e:
+00000001`80472f5e 33c0            xor     eax,eax
+00000001`80472f60 413bde          cmp     ebx,r14d
+00000001`80472f63 0f4ec3          cmovle  eax,ebx
+00000001`80472f66 e9defcffff      jmp     MSO!MsoCchFormatLongNfc+0x609 (00000001`80472c49)
+
+MSO!MsoCchFormatLongNfc+0x92b:
+00000001`80472f6b 413bde          cmp     ebx,r14d
+00000001`80472f6e 0f8fdcfaffff    jg      MSO!MsoCchFormatLongNfc+0x410 (00000001`80472a50)
+
+MSO!MsoCchFormatLongNfc+0x934:
+00000001`80472f74 e9cffaffff      jmp     MSO!MsoCchFormatLongNfc+0x408 (00000001`80472a48)
+
+MSO!MsoCchFormatLongNfc+0x939:
+00000001`80472f79 85db            test    ebx,ebx
+00000001`80472f7b 0f88b2f9ffff    js      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0x941:
+00000001`80472f81 837c243000      cmp     dword ptr [rsp+30h],0
+00000001`80472f86 0f85aefcffff    jne     MSO!MsoCchFormatLongNfc+0x5fa (00000001`80472c3a)
+
+MSO!MsoCchFormatLongNfc+0x94c:
+00000001`80472f8c 413bde          cmp     ebx,r14d
+00000001`80472f8f 0f8ea5fcffff    jle     MSO!MsoCchFormatLongNfc+0x5fa (00000001`80472c3a)
+
+MSO!MsoCchFormatLongNfc+0x955:
+00000001`80472f95 33db            xor     ebx,ebx
+00000001`80472f97 e968f9ffff      jmp     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x95c:
+00000001`80472f9c 83e901          sub     ecx,1
+00000001`80472f9f 0f84eff9ffff    je      MSO!MsoCchFormatLongNfc+0x354 (00000001`80472994)
+
+MSO!MsoCchFormatLongNfc+0x965:
+00000001`80472fa5 83e901          sub     ecx,1
+00000001`80472fa8 0f84e6f9ffff    je      MSO!MsoCchFormatLongNfc+0x354 (00000001`80472994)
+
+MSO!MsoCchFormatLongNfc+0x96e:
+00000001`80472fae 83e901          sub     ecx,1
+00000001`80472fb1 0f8422fbffff    je      MSO!MsoCchFormatLongNfc+0x499 (00000001`80472ad9)
+
+MSO!MsoCchFormatLongNfc+0x977:
+00000001`80472fb7 83e901          sub     ecx,1
+00000001`80472fba 0f8419fbffff    je      MSO!MsoCchFormatLongNfc+0x499 (00000001`80472ad9)
+
+MSO!MsoCchFormatLongNfc+0x980:
+00000001`80472fc0 83f901          cmp     ecx,1
+00000001`80472fc3 0f853bf9ffff    jne     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x989:
+00000001`80472fc9 83fb0a          cmp     ebx,0Ah
+00000001`80472fcc 7c74            jl      MSO!MsoCchFormatLongNfc+0xa02 (00000001`80473042)
+
+MSO!MsoCchFormatLongNfc+0x98e:
+00000001`80472fce 83fb64          cmp     ebx,64h
+00000001`80472fd1 e972fbffff      jmp     MSO!MsoCchFormatLongNfc+0x508 (00000001`80472b48)
+
+MSO!MsoCchFormatLongNfc+0x996:
+00000001`80472fd6 83fb0a          cmp     ebx,0Ah
+00000001`80472fd9 7c49            jl      MSO!MsoCchFormatLongNfc+0x9e4 (00000001`80473024)
+
+MSO!MsoCchFormatLongNfc+0x99b:
+00000001`80472fdb 83fb64          cmp     ebx,64h
+00000001`80472fde 7c62            jl      MSO!MsoCchFormatLongNfc+0xa02 (00000001`80473042)
+
+MSO!MsoCchFormatLongNfc+0x9a0:
+00000001`80472fe0 81fbe8030000    cmp     ebx,3E8h
+00000001`80472fe6 e95dfbffff      jmp     MSO!MsoCchFormatLongNfc+0x508 (00000001`80472b48)
+
+MSO!MsoCchFormatLongNfc+0x9ab:
+00000001`80472feb 83fb0a          cmp     ebx,0Ah
+00000001`80472fee 7d1c            jge     MSO!MsoCchFormatLongNfc+0x9cc (00000001`8047300c)
+
+MSO!MsoCchFormatLongNfc+0x9b0:
+00000001`80472ff0 c70730003000    mov     dword ptr [rdi],300030h
+00000001`80472ff6 41bffc000000    mov     r15d,0FCh
+00000001`80472ffc c7470430003000  mov     dword ptr [rdi+4],300030h
+00000001`80473003 4883c708        add     rdi,8
+00000001`80473007 e9f8f8ffff      jmp     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0x9cc:
+00000001`8047300c 83fb64          cmp     ebx,64h
+00000001`8047300f 7c13            jl      MSO!MsoCchFormatLongNfc+0x9e4 (00000001`80473024)
+
+MSO!MsoCchFormatLongNfc+0x9d1:
+00000001`80473011 81fbe8030000    cmp     ebx,3E8h
+00000001`80473017 7c29            jl      MSO!MsoCchFormatLongNfc+0xa02 (00000001`80473042)
+
+MSO!MsoCchFormatLongNfc+0x9d9:
+00000001`80473019 81fb10270000    cmp     ebx,2710h
+00000001`8047301f e924fbffff      jmp     MSO!MsoCchFormatLongNfc+0x508 (00000001`80472b48)
+
+MSO!MsoCchFormatLongNfc+0x9e4:
+00000001`80473024 c70730003000    mov     dword ptr [rdi],300030h
+00000001`8047302a b830000000      mov     eax,30h
+00000001`8047302f 66894704        mov     word ptr [rdi+4],ax
+00000001`80473033 41bffd000000    mov     r15d,0FDh
+00000001`80473039 4883c706        add     rdi,6
+00000001`8047303d e9c2f8ffff      jmp     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0xa02:
+00000001`80473042 c70730003000    mov     dword ptr [rdi],300030h
+00000001`80473048 41bffe000000    mov     r15d,0FEh
+00000001`8047304e 4883c704        add     rdi,4
+00000001`80473052 e9adf8ffff      jmp     MSO!MsoCchFormatLongNfc+0x2c4 (00000001`80472904)
+
+MSO!MsoCchFormatLongNfc+0xa17:
+00000001`80473057 418bd6          mov     edx,r14d
+00000001`8047305a 8bcb            mov     ecx,ebx
+00000001`8047305c e86b714d00      call    MSO!NetUI::BaseElementListener::FinalRelease+0x2c (00000001`8094a1cc)
+00000001`80473061 8bd8            mov     ebx,eax
+00000001`80473063 e9b0f8ffff      jmp     MSO!MsoCchFormatLongNfc+0x2d8 (00000001`80472918)
+
+MSO!MsoCchFormatLongNfc+0xa28:
+00000001`80473068 41c1ec03        shr     r12d,3
+00000001`8047306c 664523e6        and     r12w,r14w
+00000001`80473070 450fb7c4        movzx   r8d,r12w
+00000001`80473074 e905faffff      jmp     MSO!MsoCchFormatLongNfc+0x43e (00000001`80472a7e)
+
+MSO!MsoCchFormatLongNfc+0xa39:
+00000001`80473079 83f803          cmp     eax,3
+00000001`8047307c 0f84f9f9ffff    je      MSO!MsoCchFormatLongNfc+0x43b (00000001`80472a7b)
+
+MSO!MsoCchFormatLongNfc+0xa42:
+00000001`80473082 83f807          cmp     eax,7
+00000001`80473085 0f84f0f9ffff    je      MSO!MsoCchFormatLongNfc+0x43b (00000001`80472a7b)
+
+MSO!MsoCchFormatLongNfc+0xa4b:
+00000001`8047308b 83f80a          cmp     eax,0Ah
+00000001`8047308e 0f84e7f9ffff    je      MSO!MsoCchFormatLongNfc+0x43b (00000001`80472a7b)
+
+MSO!MsoCchFormatLongNfc+0xa54:
+00000001`80473094 e9f8f9ffff      jmp     MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0xa59:
+00000001`80473099 41f6c402        test    r12b,2
+00000001`8047309d 0f84eef9ffff    je      MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+
+MSO!MsoCchFormatLongNfc+0xa63:
+00000001`804730a3 e922fdffff      jmp     MSO!MsoCchFormatLongNfc+0x78a (00000001`80472dca)
+
+MSO!MsoCchFormatLongNfc+0xa68:
+00000001`804730a8 8d4102          lea     eax,[rcx+2]
+00000001`804730ab 413bc7          cmp     eax,r15d
+00000001`804730ae 0f8f7ff8ffff    jg      MSO!MsoCchFormatLongNfc+0x2f3 (00000001`80472933)
+
+MSO!MsoCchFormatLongNfc+0xa74:
+00000001`804730b4 4863c9          movsxd  rcx,ecx
+00000001`804730b7 0fb7444ffe      movzx   eax,word ptr [rdi+rcx*2-2]
+00000001`804730bc 6689044f        mov     word ptr [rdi+rcx*2],ax
+00000001`804730c0 33c0            xor     eax,eax
+00000001`804730c2 6689444f02      mov     word ptr [rdi+rcx*2+2],ax
+00000001`804730c7 66c7444ffef405  mov     word ptr [rdi+rcx*2-2],5F4h
+00000001`804730ce e9bef9ffff      jmp     MSO!MsoCchFormatLongNfc+0x451 (00000001`80472a91)
+quit:
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\atlmfc.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\concurrency.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\cpp_rest.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\ObjectiveC.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\stl.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Data.Json.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Media.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\windows.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\winrt.natvis'

@@ -1,0 +1,3 @@
+bp wwlib!CchLongToRgxchNfc ".if (@r8d==0n45) {.printf \"CALL n=%d\\n\", ecx; .printf \"RET \"; ln poi(@rsp)}; gc"
+.printf "BREAKPOINTS SET\n"
+g

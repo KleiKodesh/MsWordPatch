@@ -1,0 +1,107 @@
+﻿
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.078 seconds
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 46
+
+Microsoft (R) Windows Debugger Version 10.0.29708.1000 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+
+Loading Dump File [C:\Program Files\Microsoft Office\root\Office16\WWLIB.DLL]
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+Symbol search path is: srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+Executable search path is: 
+ModLoad: 00000001`80000000 00000001`83aad000   C:\Program Files\Microsoft Office\root\Office16\WWLIB.DLL
+WWLIB!DllMainCRTStartup:
+00000001`80448560 48895c2408      mov     qword ptr [rsp+8],rbx ss:00000000`00000008=????????????????
+0:000> cdb: Reading initial command '.reload; x wwlib!*Ftncol*; x wwlib!*FtnCol*; x wwlib!Fserr*Ftn*; x wwlib!Fserr*Footnote*; x wwlib!*FtnSect*; uf /c wwlib!CFtnColFetchSectFsnm; uf /c wwlib!FserrBuildPllrgFtncol; q'
+.
+00000001`80ee4440 WWLIB!FserrBuildPllrgFtncol (long __cdecl FserrBuildPllrgFtncol(struct FSS *,struct FSQS *,unsigned long,struct PTLS7::tagFSRECT const *,struct PLLRG *,unsigned long,struct PTLS7::fsfootnotecolumndescription const *))
+00000001`80176490 WWLIB!CFtnColFetchSectFsnm (int __cdecl CFtnColFetchSectFsnm(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *))
+00000001`80ee4440 WWLIB!FserrBuildPllrgFtncol (long __cdecl FserrBuildPllrgFtncol(struct FSS *,struct FSQS *,unsigned long,struct PTLS7::tagFSRECT const *,struct PLLRG *,unsigned long,struct PTLS7::fsfootnotecolumndescription const *))
+00000001`80176490 WWLIB!CFtnColFetchSectFsnm (int __cdecl CFtnColFetchSectFsnm(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *))
+00000001`80ee4440 WWLIB!FserrBuildPllrgFtncol (long __cdecl FserrBuildPllrgFtncol(struct FSS *,struct FSQS *,unsigned long,struct PTLS7::tagFSRECT const *,struct PLLRG *,unsigned long,struct PTLS7::fsfootnotecolumndescription const *))
+00000001`80fe1e60 WWLIB!FserrGetNumberMathFootnotes (long __cdecl FserrGetNumberMathFootnotes(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient *,long,long,long *))
+00000001`81152030 WWLIB!FserrGetCellFootnoteInfo (long __cdecl FserrGetCellFootnoteInfo(struct PTLS7::fsclient *,struct PTLS7::fspagefmtstate *,struct PTLS7::fstablecell *,unsigned long,long,long,struct PTLS7::fsftninfo *,long *))
+00000001`811fdc00 WWLIB!FserrGetCellFootnoteInfoWord (long __cdecl FserrGetCellFootnoteInfoWord(struct PTLS7::fsclient *,struct PTLS7::fspagefmtstate *,struct PTLS7::fstablecell *,unsigned long,long,long,struct PTLS7::fsftninfoword *,long *))
+00000001`8049d620 WWLIB!FserrGetFootnoteSeparators (long __cdecl FserrGetFootnoteSeparators(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient * *,struct PTLS7::fsnameclient * *,struct PTLS7::fsnameclient * *))
+00000001`8049e2b0 WWLIB!FserrGetFootnoteColumnInfo (long __cdecl FserrGetFootnoteColumnInfo(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,unsigned long,long,unsigned long *,struct PTLS7::fscolumninfo *,long *))
+00000001`819ed6f0 WWLIB!FserrGetFootnotes (long __cdecl FserrGetFootnotes(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,long,long,long,struct PTLS7::fsnameclient * *,long *,long *))
+00000001`801c3850 WWLIB!FserrGetNumberFootnotes (long __cdecl FserrGetNumberFootnotes(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,long,long,long *))
+00000001`80176460 WWLIB!FserrFFootnoteBeneathText (long __cdecl FserrFFootnoteBeneathText(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,int *))
+00000001`80fcda70 WWLIB!FserrFApplyWidowOrphanControlInFootnoteResolution (long __cdecl FserrFApplyWidowOrphanControlInFootnoteResolution(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,int *))
+00000001`810e29f4 WWLIB!FserrFormatCellForFootnotePurposesOnly (long __cdecl FserrFormatCellForFootnotePurposesOnly(struct PTLS7::fsclient *,struct PTLS7::fspagefmtstate *,struct PTLS7::fsbreakrectablecell const *,struct PTLS7::fsnameclient *,int,int,int,unsigned long,long,int,int,int,int,struct CMNM const *,struct PTLS7::fstablecell *,int *))
+00000001`80309410 WWLIB!FserrGetCellNumberFootnotes (long __cdecl FserrGetCellNumberFootnotes(struct PTLS7::fsclient *,struct PTLS7::fspagefmtstate *,struct PTLS7::fstablecell *,long *))
+00000001`819ea3d0 WWLIB!FserrGetMathFootnotes (long __cdecl FserrGetMathFootnotes(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient *,long,long,long,struct PTLS7::fsnameclient * *,long *,long *))
+00000001`8080e9e0 WWLIB!FserrGetFootnoteSegment (long __cdecl FserrGetFootnoteSegment(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient * *))
+WWLIB!CFtnColFetchSectFsnm (00000001`80176490)
+  WWLIB!CFtnColFetchSectFsnm+0x18 (00000001`801764a8):
+    call to WWLIB!CpCmnm (00000001`8004caf0)
+  WWLIB!CFtnColFetchSectFsnm+0x47 (00000001`801764d7):
+    call to WWLIB!UD::FHasFootnotes (00000001`8013fe28)
+  WWLIB!CFtnColFetchSectFsnm+0x64 (00000001`801764f4):
+    call to WWLIB!CacheSectL (00000001`801d0f78)
+  WWLIB!CFtnColFetchSectFsnm+0x6f (00000001`801764ff):
+    call to WWLIB!_imp_TlsGetValue (00000001`8257cad0)
+  WWLIB!CFtnColFetchSectFsnm+0x84 (00000001`80176514):
+    call to WWLIB!_imp_TlsGetValue (00000001`8257cad0)
+  WWLIB!CFtnColFetchSectFsnm+0xaa (00000001`8017653a):
+    call to WWLIB!_imp_load_?EvaluateChangeGateOptimizedABMsoAEBA_NXZ (00000001`817a3c54)
+  WWLIB!CFtnColFetchSectFsnm+0xc3 (00000001`80176553):
+    call to WWLIB!CpFirstRef (00000001`803fd804)
+  WWLIB!CFtnColFetchSectFsnm+0xce (00000001`8017655e):
+    call to WWLIB!_imp_TlsGetValue (00000001`8257cad0)
+  WWLIB!CFtnColFetchSectFsnm+0xdd (00000001`8017656d):
+    call to WWLIB!UD::GetFootnoteDocument (00000001`80091180)
+WWLIB!FserrBuildPllrgFtncol (00000001`80ee4440)
+  WWLIB!FserrBuildPllrgFtncol+0x45 (00000001`80ee4485):
+    call to WWLIB!memset (00000001`8044d330)
+  WWLIB!FserrBuildPllrgFtncol+0x68 (00000001`80ee44a8):
+    call to WWLIB!_imp_load_?FsQueryFootnoteColumnDetailsPTLS7YAJPEAUfscontext (00000001`817aa154)
+  WWLIB!FserrBuildPllrgFtncol+0xb5 (00000001`80ee44f5):
+    call to WWLIB!FserrBuildPllrgTrk (00000001`80256d00)
+  WWLIB!FserrBuildPllrgFtncol+0xde (00000001`80ee451e):
+    call to WWLIB!FserrBuildPllrgTrk (00000001`80256d00)
+  WWLIB!FserrBuildPllrgFtncol+0x111 (00000001`80ee4551):
+    call to WWLIB!PvAllocStackVecpv (00000001`80256c30)
+  WWLIB!FserrBuildPllrgFtncol+0x132 (00000001`80ee4572):
+    call to WWLIB!_imp_load_?FsQueryFootnoteColumnTrackListPTLS7YAJPEAUfscontext (00000001`817a9ff8)
+  WWLIB!FserrBuildPllrgFtncol+0x143 (00000001`80ee4583):
+    call to WWLIB!_security_check_cookie (00000001`8044d2c0)
+  WWLIB!FserrBuildPllrgFtncol+0x18a (00000001`80ee45ca):
+    call to WWLIB!FserrBuildPllrgTrk (00000001`80256d00)
+quit:
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\atlmfc.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\concurrency.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\cpp_rest.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\ObjectiveC.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\stl.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Data.Json.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Media.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\windows.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\winrt.natvis'

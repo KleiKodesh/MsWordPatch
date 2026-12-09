@@ -1,0 +1,447 @@
+﻿
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.125 seconds
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 46
+
+Microsoft (R) Windows Debugger Version 10.0.29708.1000 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+
+Loading Dump File [C:\Program Files\Microsoft Office\root\Office16\WWLIB.DLL]
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+Symbol search path is: srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+Executable search path is: 
+ModLoad: 00000001`80000000 00000001`83aad000   C:\Program Files\Microsoft Office\root\Office16\WWLIB.DLL
+WWLIB!DllMainCRTStartup:
+00000001`80448560 48895c2408      mov     qword ptr [rsp+8],rbx ss:00000000`00000008=????????????????
+0:000> cdb: Reading initial command '.reload; x wwlib!*Ftn*; x wwlib!*Footnote*; x wwlib!*FtnSep*; x wwlib!*Fnr*; q'
+.
+00000001`819b4920 WWLIB!FWriteXmlFtnEdn (bool __cdecl FWriteXmlFtnEdn(struct XOT *,class DOD *,class IStoryPlc const &,int,class std::optional<class FootEndNote>,class std::optional<bool> const &))
+00000001`81ca9750 WWLIB!HrOamFtnGetLayoutColumns (long __cdecl HrOamFtnGetLayoutColumns(struct IDispatch *,long *))
+00000001`81493ea8 WWLIB!WriteHtmlFtnEdnSectionProps (void __cdecl WriteHtmlFtnEdnSectionProps(struct HEPD *,struct SEP const *))
+00000001`810e0ec0 WWLIB!BinaryDocumentProperties::GetRncFtn (public: virtual unsigned char __cdecl BinaryDocumentProperties::GetRncFtn(void)const )
+00000001`80328010 WWLIB!BinaryDocumentProperties::GetFtnLayoutLikeWW8 (public: virtual bool __cdecl BinaryDocumentProperties::GetFtnLayoutLikeWW8(void)const )
+00000001`8116eed0 WWLIB!CmdViewFtnEdn (enum CMD __cdecl CmdViewFtnEdn(struct CMB *))
+00000001`80b02494 WWLIB!Acc::FtnEdnTextAccNode::AddPatterns (public: void __cdecl Acc::FtnEdnTextAccNode::AddPatterns(void))
+00000001`821ca7fc WWLIB!Copilot::VibeWriting::Model::GraftNewRowToExistingTable (void __cdecl Copilot::VibeWriting::Model::GraftNewRowToExistingTable(struct CA const &,int,struct TAP const &,class std::vector<short,class std::allocator<short> > const *,class std::vector<int,class std::allocator<int> > const *))
+00000001`81fc4340 WWLIB!FAdjustSelForFtnEdnRef (bool __cdecl FAdjustSelForFtnEdnRef(struct _SEL *))
+00000001`8229e6b0 WWLIB!Mso::Sdm::SdmProcPtr::invoke<&FDlgMergeFtnEdn> (private: static unsigned __int64 __cdecl Mso::Sdm::SdmProcPtr::invoke<&int __cdecl FDlgMergeFtnEdn(enum DLM,unsigned __int64,unsigned __int64,unsigned __int64,unsigned __int64)>(void))
+00000001`80ea70a0 WWLIB!WdJscomApiImpl::ThreeDimensionalFormat::put_PresetLightingSoftness (public: virtual long __cdecl WdJscomApiImpl::ThreeDimensionalFormat::put_PresetLightingSoftness(enum WdJscomApi::PresetLightingSoftness))
+00000001`81afc0d4 WWLIB!SetPrbftnNfcFromCabftn (void __cdecl SetPrbftnNfcFromCabftn(struct PRBFTN *,void * *,unsigned short))
+00000001`80769c38 WWLIB!FixFtnEdnSelection (void __cdecl FixFtnEdnSelection(class WWD const *,struct _SEL *,int *))
+00000001`8133d034 WWLIB!HrBeginWFtnEdnNumStart (long __cdecl HrBeginWFtnEdnNumStart(class XIN *,struct ISAXAttributes *))
+00000001`80f7f1f0 WWLIB!HrCreateRangeFtns (long __cdecl HrCreateRangeFtns(struct IUnknown *,void *,struct IDispatch * *))
+00000001`80d13fe0 WWLIB!PragueDocumentProperties::SetNfcFtnRef (public: virtual void __cdecl PragueDocumentProperties::SetNfcFtnRef(short))
+00000001`816a01c8 WWLIB!FWriteHtmlDocFtnEdn (bool __cdecl FWriteHtmlDocFtnEdn(struct IMsoHTMLExport *,struct HEPD *,class DOD *))
+00000001`81f46580 WWLIB!Acc::FtnEdnAccNode::FInitSpfel (public: virtual bool __cdecl Acc::FtnEdnAccNode::FInitSpfel(void))
+00000001`823dc534 WWLIB!WdJscomApiImpl::ThreeDimensionalFormat::get_PresetLightingSoftnessInvoke (private: long __cdecl WdJscomApiImpl::ThreeDimensionalFormat::get_PresetLightingSoftnessInvoke(struct tagDISPPARAMS const *,struct tagVARIANT *))
+00000001`800b5a40 WWLIB!Acc::FtnEdnTextAreaAccNode::FIsContainerNode (public: virtual bool __cdecl Acc::FtnEdnTextAreaAccNode::FIsContainerNode(void)const )
+00000001`8128bac0 WWLIB!Acc::FtnEdnAccNode::~FtnEdnAccNode (public: virtual __cdecl Acc::FtnEdnAccNode::~FtnEdnAccNode(void))
+00000001`81f47620 WWLIB!Acc::FtnEdnTextAccNode::FInitSpfel (protected: virtual bool __cdecl Acc::FtnEdnTextAccNode::FInitSpfel(void))
+00000001`80d14030 WWLIB!BinaryDocumentProperties::SetNfcFtnRef (public: virtual void __cdecl BinaryDocumentProperties::SetNfcFtnRef(short))
+00000001`81f3bee0 WWLIB!Acc::AddFtnEdnAnnotation (void __cdecl Acc::AddFtnEdnAnnotation(struct CA *,class std::vector<enum FastAcc::Abstract::AnnotationType,class std::allocator<enum FastAcc::Abstract::AnnotationType> > *))
+00000001`8116f4d0 WWLIB!_CmdViewFtnEdnInit (enum CMD __cdecl _CmdViewFtnEdnInit(struct CMB *,int))
+00000001`81f5a5e8 WWLIB!AdjustCaForFtn (void __cdecl AdjustCaForFtn(struct CA *,long *,long))
+00000001`8107ec20 WWLIB!BinaryDocumentProperties::GetCpMinRMFtn (public: virtual long __cdecl BinaryDocumentProperties::GetCpMinRMFtn(void)const )
+00000001`81afbcc0 WWLIB!NfcFirstLastFtn (void __cdecl NfcFirstLastFtn(int,int *,int *,unsigned long))
+00000001`81649dac WWLIB!Acc::FtnEdnAccNode::FInitPatterns (private: bool __cdecl Acc::FtnEdnAccNode::FInitPatterns(wchar_t const *))
+00000001`80cd9b90 WWLIB!CchFtnEdnIdPxch (int __cdecl CchFtnEdnIdPxch(int,int,wchar_t *,int))
+00000001`805faa80 WWLIB!FWriteXmlFtnSepHdr (bool __cdecl FWriteXmlFtnSepHdr(struct XOT *,class HeadersDod *,class std::optional<class Model::HeaderFooter> const &))
+00000001`823e18fc WWLIB!WdJscomApiImpl::Utility::HrAdjustFtnEdnCa (public: static long __cdecl WdJscomApiImpl::Utility::HrAdjustFtnEdnCa(struct CA const &,struct CA *,bool))
+00000001`8129d9a8 WWLIB!SetCabftnFromSepSepGray (void __cdecl SetCabftnFromSepSepGray(void * *,struct SEP const *,struct SEP const *,unsigned short))
+00000001`81f463f0 WWLIB!Acc::FtnEdnAccNode::FFetchCa (public: virtual bool __cdecl Acc::FtnEdnAccNode::FFetchCa(struct CA *)const )
+00000001`811ce410 WWLIB!Acc::FtnEdnInCaIterator::SpacnGetCurrent (private: virtual class Mso::TCntPtr<class Acc::AccNode> __cdecl Acc::FtnEdnInCaIterator::SpacnGetCurrent(void))
+00000001`807560f0 WWLIB!BIS_FtnText::ApplyDefaultPap (public: virtual void __cdecl BIS_FtnText::ApplyDefaultPap(struct PAP *,class BuiltInParaStyleContextForPap const &)const )
+00000001`81afa480 WWLIB!CmdFtnOptionsW2 (enum CMD __cdecl CmdFtnOptionsW2(struct CMB *))
+00000001`8049d4c8 WWLIB!HrEndWMetroFtnEdn (long __cdecl HrEndWMetroFtnEdn(class XIN *,int))
+00000001`81f48110 WWLIB!Acc::FtnEdnTextAccNode::SpfetxacnGet (public: static class Mso::TCntPtr<class Acc::FtnEdnTextAccNode> __cdecl Acc::FtnEdnTextAccNode::SpfetxacnGet(class Mso::TCntPtr<class Acc::AccNode> const &,int,bool))
+00000001`809979dc WWLIB!HrEndWFtnEdn (long __cdecl HrEndWFtnEdn(class XIN *,int))
+00000001`81afa2e0 WWLIB!CmdFtnOptions (enum CMD __cdecl CmdFtnOptions(struct CMB *))
+00000001`800d3874 WWLIB!XeLeftNormScroll (int __cdecl XeLeftNormScroll(class WWD *,struct PR *))
+00000001`811cb1b0 WWLIB!Acc::FtnEdnTextAreaAccNode::FFetchCa (public: virtual bool __cdecl Acc::FtnEdnTextAreaAccNode::FFetchCa(struct CA *)const )
+00000001`811e5a40 WWLIB!Acc::FtnEdnTextAreaAccNode::UpdateChildren (protected: virtual void __cdecl Acc::FtnEdnTextAreaAccNode::UpdateChildren(void))
+00000001`81217d70 WWLIB!BIS_FtnRef::ApplyDefaultChpx (public: virtual void __cdecl BIS_FtnRef::ApplyDefaultChpx(class PropertyModifierCollectionFixedCapacity *,enum StyleVersion,int,bool,class Flags<enum LidSettingsForStyles>)const )
+00000001`80d2fa50 WWLIB!HrBeginWFtnEdnCore (long __cdecl HrBeginWFtnEdnCore(class XIN *,struct ISAXAttributes *,int,int,bool))
+00000001`8194de90 WWLIB!StartFtnEdn (void __cdecl StartFtnEdn(struct HIPD *,wchar_t const *,int))
+00000001`80f123d0 WWLIB!BinaryDocumentProperties::SetRncFtn (public: virtual void __cdecl BinaryDocumentProperties::SetRncFtn(unsigned char))
+00000001`817f52c0 WWLIB!BIS_FtnRef::ApplyDefaultChpxLegacy (private: virtual void __cdecl BIS_FtnRef::ApplyDefaultChpxLegacy(class PropertyModifierCollectionFixedCapacity *,int,class Flags<enum LidSettingsForStyles>)const )
+00000001`80f9910c WWLIB!FWriteHtmlFtnEdnRefEnd (int __cdecl FWriteHtmlFtnEdnRefEnd(struct IMsoHTMLExport *,struct HEPD *,class DOD *,long,struct HCTR *))
+00000001`8044c3f0 WWLIB!ftnview_ProcIds (ftnview_ProcIds)
+00000001`8044c3f0 WWLIB!ftnedn_ProcIds (ftnedn_ProcIds)
+00000001`8229e490 WWLIB!Mso::Sdm::SdmProcPtr::invoke<&FDlgFtnEdn> (private: static unsigned __int64 __cdecl Mso::Sdm::SdmProcPtr::invoke<&int __cdecl FDlgFtnEdn(enum DLM,unsigned __int64,unsigned __int64,unsigned __int64,unsigned __int64)>(void))
+00000001`80f57b80 WWLIB!BinaryDocumentProperties::SetFtnLayoutLikeWW8 (public: virtual void __cdecl BinaryDocumentProperties::SetFtnLayoutLikeWW8(bool))
+00000001`80fe4134 WWLIB!FDefFtnEdnProps (bool __cdecl FDefFtnEdnProps(class DOD *))
+00000001`8128ba90 WWLIB!Acc::FtnEdnTextAccNode::`scalar deleting destructor' (public: virtual void * __cdecl Acc::FtnEdnTextAccNode::`scalar deleting destructor'(unsigned int))
+00000001`812d7aa0 WWLIB!Acc::CpGapImplementationFtnEdn (long __cdecl Acc::CpGapImplementationFtnEdn(class DOD *,long,bool,bool,bool))
+00000001`81967650 WWLIB!FApplyPsopFtnEdnOpts (int __cdecl FApplyPsopFtnEdnOpts(struct HIPD *,class PropertyModifierCollectionFixedCapacity *,unsigned short,class PropertyModifierData *,class PropertyModifierData const *,struct PLRC *,int))
+00000001`823aa0cc WWLIB!WdJscomApiImpl::ThreeDimensionalFormat::put_PresetLightingSoftnessInvoke (private: long __cdecl WdJscomApiImpl::ThreeDimensionalFormat::put_PresetLightingSoftnessInvoke(struct tagDISPPARAMS const *,struct tagVARIANT *))
+00000001`813104a0 WWLIB!BIS_FtnText::ApplyDefaultChp (public: virtual void __cdecl BIS_FtnText::ApplyDefaultChp(struct CHP *,class BuiltInParaStyleContext const &)const )
+00000001`8194d890 WWLIB!FFinishFtnEdn (bool __cdecl FFinishFtnEdn(struct HIPD *,int))
+00000001`81377a30 WWLIB!HrBeginOtFtnEdnRef (long __cdecl HrBeginOtFtnEdnRef(class XIN *,struct ISAXAttributes *,int *))
+00000001`81f475e0 WWLIB!Acc::FtnEdnTextAreaAccNode::FHandleFocusChange (public: virtual bool __cdecl Acc::FtnEdnTextAreaAccNode::FHandleFocusChange(struct FastAcc::Abstract::IElement &,bool))
+00000001`80071b00 WWLIB!Acc::FtnEdnTextAccNode::FSupportsHasKeyboardFocus (protected: virtual bool __cdecl Acc::FtnEdnTextAccNode::FSupportsHasKeyboardFocus(void)const )
+00000001`822b4ce0 WWLIB!FDlgViewFtnEdn (int __cdecl FDlgViewFtnEdn(enum DLM,unsigned __int64,unsigned __int64,unsigned __int64,unsigned __int64))
+00000001`8153a104 WWLIB!GrpfWillDirtyDocumentPropertiesHcabFtnEdn (int __cdecl GrpfWillDirtyDocumentPropertiesHcabFtnEdn(struct _SEL const *,void * *))
+00000001`80fa9a90 WWLIB!BinaryDocumentProperties::SetNFtn (public: virtual void __cdecl BinaryDocumentProperties::SetNFtn(unsigned short))
+00000001`8128bac0 WWLIB!Acc::FtnEdnTextAccNode::~FtnEdnTextAccNode (public: virtual __cdecl Acc::FtnEdnTextAccNode::~FtnEdnTextAccNode(void))
+00000001`80071b00 WWLIB!Acc::FtnEdnTextAccNode::FTextPatternRoot (protected: virtual bool __cdecl Acc::FtnEdnTextAccNode::FTextPatternRoot(void))
+00000001`80071b00 WWLIB!Acc::FtnEdnTextAccNode::FShouldSetKeyboardFocusAtThisNode (public: virtual bool __cdecl Acc::FtnEdnTextAccNode::FShouldSetKeyboardFocusAtThisNode(class DOD *,int))
+00000001`82164240 WWLIB!PragueDocumentProperties::SetCpMinRMFtn (public: virtual void __cdecl PragueDocumentProperties::SetCpMinRMFtn(long))
+00000001`80d2f9fc WWLIB!HrBeginWFtnEdn (long __cdecl HrBeginWFtnEdn(class XIN *,struct ISAXAttributes *,int,int))
+00000001`823dfa1c WWLIB!WdJscomApiImpl::Utility::ClearFtnEdnBody (public: static long __cdecl WdJscomApiImpl::Utility::ClearFtnEdnBody(struct CA *))
+00000001`81ca9810 WWLIB!HrOamFtnSetLayoutColumns (long __cdecl HrOamFtnSetLayoutColumns(struct IDispatch *,long))
+00000001`80ee4440 WWLIB!FserrBuildPllrgFtncol (long __cdecl FserrBuildPllrgFtncol(struct FSS *,struct FSQS *,unsigned long,struct PTLS7::tagFSRECT const *,struct PLLRG *,unsigned long,struct PTLS7::fsfootnotecolumndescription const *))
+00000001`809a2580 WWLIB!FOverFtnEdn (int __cdecl FOverFtnEdn(int,struct SCRPT const *,struct SCRNTP *))
+00000001`822b15ac WWLIB!AutoLayoutFtnEdn (void __cdecl AutoLayoutFtnEdn(void))
+00000001`81f471c0 WWLIB!Acc::FtnEdnAccNode::SpfendacnGet (public: static class Mso::TCntPtr<class Acc::FtnEdnAccNode> __cdecl Acc::FtnEdnAccNode::SpfendacnGet(class Mso::TCntPtr<class Acc::AccNode> const &,int,bool))
+00000001`81c84900 WWLIB!OME2O3D::HrGetPresetLightingSoftness (public: virtual long __cdecl OME2O3D::HrGetPresetLightingSoftness(long *))
+00000001`80594e00 WWLIB!Mso::TCntPtr<Acc::FtnEdnTextAreaAccNode>::~TCntPtr<Acc::FtnEdnTextAreaAccNode> (public: __cdecl Mso::TCntPtr<class Acc::FtnEdnTextAreaAccNode>::~TCntPtr<class Acc::FtnEdnTextAreaAccNode>(void))
+00000001`82758278 WWLIB!Acc::FtnEdnInCaIterator::`vftable' = <no type information>
+00000001`8128d28c WWLIB!FFindFtnAcetate (bool __cdecl FFindFtnAcetate(class DOD *,class WWD *,long,bool *,bool *,unsigned int *))
+00000001`81387294 WWLIB!FWriteHtmlFtnEdnRef (bool __cdecl FWriteHtmlFtnEdnRef(struct IMsoHTMLExport *,struct HEPD *,class DOD *,long,class std::optional<class FootEndNote> const &,int,int,struct HCTR *))
+00000001`81ca764c WWLIB!HrFtnEdnGetNumbering (long __cdecl HrFtnEdnGetNumbering(struct IDispatch *,int,unsigned short,unsigned short,long *))
+00000001`80f7f160 WWLIB!HrCreateFtnsFromObd (long __cdecl HrCreateFtnsFromObd(struct IUnknown *,void *,struct IDispatch * *))
+00000001`817f5710 WWLIB!BIS_FtnText::ApplyDefaultPapLegacy (private: virtual void __cdecl BIS_FtnText::ApplyDefaultPapLegacy(struct PAP *,class BuiltInParaStyleContextForPap const &)const )
+00000001`8128ba90 WWLIB!Acc::FtnEdnTextAccNode::`vector deleting destructor' (public: virtual void * __cdecl Acc::FtnEdnTextAccNode::`vector deleting destructor'(unsigned int))
+00000001`821672a0 WWLIB!PragueDocumentProperties::SetNfcFtnRefOld (public: virtual void __cdecl PragueDocumentProperties::SetNfcFtnRefOld(unsigned char))
+00000001`800b65c8 WWLIB!Mso::Details::TCntPtrAddRefStrategyImpl<0>::CheckedAddRefOnNewlyAssignedPtr<Acc::FtnEdnAccNode> (public: static void __cdecl Mso::Details::TCntPtrAddRefStrategyImpl<0>::CheckedAddRefOnNewlyAssignedPtr<class Acc::FtnEdnAccNode>(class Acc::FtnEdnAccNode * *))
+00000001`800b65c8 WWLIB!Mso::Details::TCntPtrAddRefStrategyImpl<0>::CheckedAddRefOnNewlyAssignedPtr<Acc::FtnEdnTextAccNode> (public: static void __cdecl Mso::Details::TCntPtrAddRefStrategyImpl<0>::CheckedAddRefOnNewlyAssignedPtr<class Acc::FtnEdnTextAccNode>(class Acc::FtnEdnTextAccNode * *))
+00000001`80fe6060 WWLIB!Acc::FtnEdnTextAreaAccNode::PdodGet (public: virtual class DOD * __cdecl Acc::FtnEdnTextAreaAccNode::PdodGet(void)const )
+00000001`8008ba70 WWLIB!Mso::TCntPtr<Acc::FtnEdnTextAccNode>::operator-> (public: class Acc::FtnEdnTextAccNode * __cdecl Mso::TCntPtr<class Acc::FtnEdnTextAccNode>::operator->(void)const )
+00000001`813f2480 WWLIB!Acc::FtnEdnInCaIterator::FDone (public: virtual bool __cdecl Acc::FtnEdnInCaIterator::FDone(void)const )
+00000001`8194dda8 WWLIB!FStartFtnEdnRef (bool __cdecl FStartFtnEdnRef(struct HIPD *,wchar_t const *,int))
+00000001`81afab80 WWLIB!CmdMoveFtnEdn (enum CMD __cdecl CmdMoveFtnEdn(struct CMB *))
+00000001`80d2f838 WWLIB!HrBeginWFtnEdnReference (long __cdecl HrBeginWFtnEdnReference(class XIN *,struct ISAXAttributes *,int,int,int *))
+00000001`800a5ba0 WWLIB!Mso::TCntPtr<Acc::FtnEdnTextAreaAccNode>::Clear (public: void __cdecl Mso::TCntPtr<class Acc::FtnEdnTextAreaAccNode>::Clear(void))
+00000001`810ad790 WWLIB!BinaryDocumentProperties::GetNFtn (public: virtual unsigned short __cdecl BinaryDocumentProperties::GetNFtn(void)const )
+00000001`81995ab0 WWLIB!WriteOtFtnSep (void __cdecl WriteOtFtnSep(struct XOT *,class DOD *))
+00000001`822b4a40 WWLIB!AutoLayoutMergeFtnEdn (void __cdecl AutoLayoutMergeFtnEdn(void))
+00000001`81359cec WWLIB!SetDocumentPropertiesFromHcabFtnEdn (void __cdecl SetDocumentPropertiesFromHcabFtnEdn(struct _SEL *,void * *))
+00000001`82632530 WWLIB!Acc::FtnEdnTextAccNode::`vftable' = <no type information>
+00000001`800a5ba0 WWLIB!Mso::TCntPtr<Acc::FtnEdnAccNode>::Clear (public: void __cdecl Mso::TCntPtr<class Acc::FtnEdnAccNode>::Clear(void))
+00000001`819f07b4 WWLIB!CpAdvanceRMFtn (long __cdecl CpAdvanceRMFtn(class DOD *,long,long))
+00000001`8194d754 WWLIB!CpFindFtnEdnLim (long __cdecl CpFindFtnEdnLim(class DOD *,long,class std::optional<class FootEndNote> const &,int,int))
+00000001`8194da6c WWLIB!FFinishFtnEdnRef (bool __cdecl FFinishFtnEdnRef(struct HIPD *,int))
+00000001`8124e918 WWLIB!HrBeginWFtnEdnPos (long __cdecl HrBeginWFtnEdnPos(class XIN *,struct ISAXAttributes *))
+00000001`808b0bd4 WWLIB!FWriteOtFtnEdnDocProps (bool __cdecl FWriteOtFtnEdnDocProps(struct XOT *,class DOD *))
+00000001`80261e90 WWLIB!FFtnsPdod (bool __cdecl FFtnsPdod(class DOD const *))
+00000001`80594e00 WWLIB!Mso::TCntPtr<Acc::FtnEdnAccNode>::~TCntPtr<Acc::FtnEdnAccNode> (public: __cdecl Mso::TCntPtr<class Acc::FtnEdnAccNode>::~TCntPtr<class Acc::FtnEdnAccNode>(void))
+00000001`81f463e0 WWLIB!Acc::FtnEdnAccNode::FEnclosesCa (public: virtual bool __cdecl Acc::FtnEdnAccNode::FEnclosesCa(struct CA const *))
+00000001`8217f71c WWLIB!PragueSectionBridge::GetFirstFtnEdnSeparatorIdFromLastSection (public: class ItemIteratorIdBase<int,struct HeaderFooterIteratorIdInfo> __cdecl PragueSectionBridge::GetFirstFtnEdnSeparatorIdFromLastSection(void)const )
+00000001`811cd858 WWLIB!FValidFtnEdnContent (bool __cdecl FValidFtnEdnContent(class XIN const *))
+00000001`8008ba70 WWLIB!Mso::TCntPtr<Acc::FtnEdnAccNode>::operator-> (public: class Acc::FtnEdnAccNode * __cdecl Mso::TCntPtr<class Acc::FtnEdnAccNode>::operator->(void)const )
+00000001`8129bcf0 WWLIB!Acc::CaFtnEdn (void __cdecl Acc::CaFtnEdn(class DOD *,int,bool,struct CA *))
+00000001`828b2560 WWLIB!BIS_FtnRef::`vftable' = <no type information>
+00000001`80bc20b8 WWLIB!IhdtFtnFromXmltkavW (int __cdecl IhdtFtnFromXmltkavW(int))
+00000001`82f886b0 WWLIB!entblFtnEdnNumSty = <no type information>
+00000001`81c85550 WWLIB!OMT3D::HrGetPresetLightingSoftness (public: virtual long __cdecl OMT3D::HrGetPresetLightingSoftness(long *))
+00000001`817f59d0 WWLIB!BIS_FtnText::ApplyDefaultChpLegacy (private: virtual void __cdecl BIS_FtnText::ApplyDefaultChpLegacy(struct CHP *,class BuiltInParaStyleContext const &)const )
+00000001`81f47460 WWLIB!Acc::FtnEdnTextAccNode::FFetchCa (public: virtual bool __cdecl Acc::FtnEdnTextAccNode::FFetchCa(struct CA *)const )
+00000001`82088b38 WWLIB!InsertFtnEdnSpace (void __cdecl InsertFtnEdnSpace(class DOD *,long,wchar_t const *,struct CHP *))
+00000001`81f46800 WWLIB!Acc::FtnEdnAccNode::InitActivity (private: virtual void __cdecl Acc::FtnEdnAccNode::InitActivity(struct Mso::Telemetry::Activity *))
+00000001`813f1ffc WWLIB!Acc::FtnEdnInCaIterator::~FtnEdnInCaIterator (public: virtual __cdecl Acc::FtnEdnInCaIterator::~FtnEdnInCaIterator(void))
+00000001`82168e00 WWLIB!PragueDocumentProperties::SetRncFtn (public: virtual void __cdecl PragueDocumentProperties::SetRncFtn(unsigned char))
+00000001`81f48b70 WWLIB!Acc::FtnEdnTextAreaAccNode::FInitSpfel (protected: virtual bool __cdecl Acc::FtnEdnTextAreaAccNode::FInitSpfel(void))
+00000001`805faf58 WWLIB!XmltkavWFromIhdtFtn (int __cdecl XmltkavWFromIhdtFtn(int))
+00000001`82086ad8 WWLIB!FInsFtnEdn (bool __cdecl FInsFtnEdn(struct _SEL *,long,unsigned short,wchar_t *,int,enum MSONFC))
+00000001`81c8b3c0 WWLIB!OME2O3D::HrPutPresetLightingSoftness (public: virtual long __cdecl OME2O3D::HrPutPresetLightingSoftness(long))
+00000001`81992240 WWLIB!CchWriteOtFtnEdn (int __cdecl CchWriteOtFtnEdn(struct XOT *,class DOD *,class IStoryPlc const &,int,class std::optional<class FootEndNote>,class std::optional<bool> const &))
+00000001`82086364 WWLIB!FCheckLargeEditFtn (bool __cdecl FCheckLargeEditFtn(struct CA const *,int *))
+00000001`81f483f0 WWLIB!Acc::FtnEdnTextAreaAccNode::EnsureChildren (public: virtual void __cdecl Acc::FtnEdnTextAreaAccNode::EnsureChildren(void))
+00000001`80e56870 WWLIB!HrBeginWFtnEdnNumFmt (long __cdecl HrBeginWFtnEdnNumFmt(class XIN *,struct ISAXAttributes *))
+00000001`81f468d0 WWLIB!Acc::FtnEdnInCaIterator::SpacnEnsureCurrent (private: virtual class Mso::TCntPtr<class Acc::AccNode> __cdecl Acc::FtnEdnInCaIterator::SpacnEnsureCurrent(void))
+00000001`81f468a0 WWLIB!Acc::FtnEdnInCaIterator::MoveToNextCore (private: virtual void __cdecl Acc::FtnEdnInCaIterator::MoveToNextCore(void))
+00000001`8194dfac WWLIB!StartFtnEdnList (void __cdecl StartFtnEdnList(struct HIPD *))
+00000001`811039d0 WWLIB!BinaryDocumentProperties::GetNfcFtnRef (public: virtual short __cdecl BinaryDocumentProperties::GetNfcFtnRef(void)const )
+00000001`80071b00 WWLIB!Acc::FtnEdnTextAccNode::FIsContainerNode (public: virtual bool __cdecl Acc::FtnEdnTextAccNode::FIsContainerNode(void)const )
+00000001`81113d90 WWLIB!Acc::FtnEdnTextAccNode::PdodGet (public: virtual class DOD * __cdecl Acc::FtnEdnTextAccNode::PdodGet(void)const )
+00000001`8041cb34 WWLIB!InvalFtnEdn (void __cdecl InvalFtnEdn(class DOD *,long,enum GRFEF))
+00000001`8123d65c WWLIB!HrBeginWMetroFtnEdn (long __cdecl HrBeginWMetroFtnEdn(class XIN *,struct ISAXAttributes *,int,int *))
+00000001`81f46920 WWLIB!Acc::FtnEdnAccNode::SpfendacnEnsure (public: static class Mso::TCntPtr<class Acc::FtnEdnAccNode> __cdecl Acc::FtnEdnAccNode::SpfendacnEnsure(class Mso::TCntPtr<class Acc::AccNode> const &,unsigned long,int,bool))
+00000001`82088c14 WWLIB!_FInsertFtnEdnRef (bool __cdecl _FInsertFtnEdnRef(class DOD *,long,wchar_t const *,int,struct CHP *,enum MSONFC))
+00000001`816267d4 WWLIB!CpFtnSpecInCa (long __cdecl CpFtnSpecInCa(struct CA *))
+00000001`825a8058 WWLIB!OrapiData::Word::c_msoridWordOptionsVisiFtnRefMarks = <no type information>
+00000001`825aae88 WWLIB!OrapiData::Word::c_msoridWordOptionsVisiFtnRefMarksWordMail = <no type information>
+00000001`81f48d30 WWLIB!Acc::FtnEdnTextAreaAccNode::FShouldSetKeyboardFocusAtThisNode (public: virtual bool __cdecl Acc::FtnEdnTextAreaAccNode::FShouldSetKeyboardFocusAtThisNode(class DOD *,int))
+00000001`8135750c WWLIB!PragueSectionBridge::GetLastFtnEdnSeparatorIdFromLastSection (public: class ItemIteratorIdBase<int,struct HeaderFooterIteratorIdInfo> __cdecl PragueSectionBridge::GetLastFtnEdnSeparatorIdFromLastSection(void)const )
+00000001`813f223c WWLIB!Acc::FtnEdnInCaIterator::FtnEdnInCaIterator (public: __cdecl Acc::FtnEdnInCaIterator::FtnEdnInCaIterator(struct CA const *,class Acc::AccNode *,bool))
+00000001`809a0fa8 WWLIB!NAutoFtnEdnCore (int __cdecl NAutoFtnEdnCore(class DOD *,long,bool))
+00000001`800b5a40 WWLIB!Acc::FtnEdnTextAreaAccNode::FSupportsHasKeyboardFocus (protected: virtual bool __cdecl Acc::FtnEdnTextAreaAccNode::FSupportsHasKeyboardFocus(void)const )
+00000001`80cf6e50 WWLIB!FEodRCOverlapsFtnEdn (bool __cdecl FEodRCOverlapsFtnEdn(struct PR *,struct RC const *))
+00000001`81f49228 WWLIB!Acc::FtnEdnTextAreaAccNode::SpfetxaacnCreate (public: static class Mso::TCntPtr<class Acc::FtnEdnTextAreaAccNode> __cdecl Acc::FtnEdnTextAreaAccNode::SpfetxaacnCreate(class Mso::TCntPtr<class Acc::PageAccNode> const &,unsigned long,bool))
+00000001`80b5bd4c WWLIB!Acc::FFtnEdnTextAreaVisible (bool __cdecl Acc::FFtnEdnTextAreaVisible(class WWD const *,bool))
+00000001`81f463d0 WWLIB!Acc::FtnEdnInCaIterator::Ckica (public: virtual enum Acc::ChildKindInCa __cdecl Acc::FtnEdnInCaIterator::Ckica(void)const )
+00000001`822b4b40 WWLIB!AutoLayoutViewFtnEdn (void __cdecl AutoLayoutViewFtnEdn(void))
+00000001`8049d4dc WWLIB!HeaderFooterFromIhdtFtn (class std::optional<class Model::HeaderFooter> __cdecl HeaderFooterFromIhdtFtn(class DOD const *,int))
+00000001`82f88740 WWLIB!entblFtnEdnNumStyWW = <no type information>
+00000001`81121a80 WWLIB!BinaryDocumentProperties::GetNfcFtnRefOld (public: virtual unsigned char __cdecl BinaryDocumentProperties::GetNfcFtnRefOld(void)const )
+00000001`826326e8 WWLIB!Acc::FtnEdnTextAreaAccNode::`vftable' = <no type information>
+00000001`81053310 WWLIB!BinaryDocumentProperties::SetNfcFtnRefOld (public: virtual void __cdecl BinaryDocumentProperties::SetNfcFtnRefOld(unsigned char))
+00000001`81515880 WWLIB!FcrCalcFltFtnRef (int __cdecl FcrCalcFltFtnRef(class DOD *,int,int,long,long,struct FFB *,class std::shared_ptr<class OpenOperation> const &))
+00000001`8044c080 WWLIB!WdJscomApiImpl::ThreeDimensionalFormat::get_PresetLightingSoftness (public: virtual long __cdecl WdJscomApiImpl::ThreeDimensionalFormat::get_PresetLightingSoftness(enum WdJscomApi::PresetLightingSoftness *))
+00000001`82632378 WWLIB!Acc::FtnEdnAccNode::`vftable' = <no type information>
+00000001`8044c3f0 WWLIB!ftnmerge_ProcIds (ftnmerge_ProcIds)
+00000001`80176490 WWLIB!CFtnColFetchSectFsnm (int __cdecl CFtnColFetchSectFsnm(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *))
+00000001`8118f030 WWLIB!HrBeginWFtnEdnNumRestart (long __cdecl HrBeginWFtnEdnNumRestart(class XIN *,struct ISAXAttributes *))
+00000001`800a5ba0 WWLIB!Mso::TCntPtr<Acc::FtnEdnTextAccNode>::Clear (public: void __cdecl Mso::TCntPtr<class Acc::FtnEdnTextAccNode>::Clear(void))
+00000001`829120b8 WWLIB!xszFtnId = <no type information>
+00000001`81f463a0 WWLIB!Acc::FtnEdnInCaIterator::`scalar deleting destructor' (public: virtual void * __cdecl Acc::FtnEdnInCaIterator::`scalar deleting destructor'(unsigned int))
+00000001`808f7560 WWLIB!Acc::FtnEdnTextAreaAccNode::`vector deleting destructor' (public: virtual void * __cdecl Acc::FtnEdnTextAreaAccNode::`vector deleting destructor'(unsigned int))
+00000001`8114bbd4 WWLIB!InsertFtnEdnOnRunEnd (void __cdecl InsertFtnEdnOnRunEnd(class XIN *))
+00000001`80bc2348 WWLIB!FEnsureFtnSeps (int __cdecl FEnsureFtnSeps(class DOD *,class DOD *))
+00000001`80594e00 WWLIB!Mso::TCntPtr<Acc::FtnEdnTextAccNode>::~TCntPtr<Acc::FtnEdnTextAccNode> (public: __cdecl Mso::TCntPtr<class Acc::FtnEdnTextAccNode>::~TCntPtr<class Acc::FtnEdnTextAccNode>(void))
+00000001`8128ba90 WWLIB!Acc::FtnEdnAccNode::`vector deleting destructor' (public: virtual void * __cdecl Acc::FtnEdnAccNode::`vector deleting destructor'(unsigned int))
+00000001`81bf9120 WWLIB!FDlgMergeFtnEdn (int __cdecl FDlgMergeFtnEdn(enum DLM,unsigned __int64,unsigned __int64,unsigned __int64,unsigned __int64))
+00000001`811cd808 WWLIB!HrEndOtFtnEdnCitation (long __cdecl HrEndOtFtnEdnCitation(class XIN *))
+00000001`81993700 WWLIB!FWriteOtFtnEdnConfigInfo (bool __cdecl FWriteOtFtnEdnConfigInfo(struct XOT *,class DOD *,bool))
+00000001`8229eca0 WWLIB!Mso::Sdm::SdmProcPtr::invoke<&FDlgViewFtnEdn> (private: static unsigned __int64 __cdecl Mso::Sdm::SdmProcPtr::invoke<&int __cdecl FDlgViewFtnEdn(enum DLM,unsigned __int64,unsigned __int64,unsigned __int64,unsigned __int64)>(void))
+00000001`819b53b0 WWLIB!_DcpWriteXmlFtnEdns_deprecated (long __cdecl _DcpWriteXmlFtnEdns_deprecated(struct XOT *,wchar_t,class DOD *,long,long))
+00000001`80df3100 WWLIB!FHandleFtnEdnUndo (bool __cdecl FHandleFtnEdnUndo(struct CMB *))
+00000001`81f47870 WWLIB!Acc::FtnEdnTextAccNode::SpfetxacnEnsure (public: static class Mso::TCntPtr<class Acc::FtnEdnTextAccNode> __cdecl Acc::FtnEdnTextAccNode::SpfetxacnEnsure(class Mso::TCntPtr<class Acc::AccNode> const &,unsigned long,int,bool))
+00000001`81ca7750 WWLIB!HrFtnEdnPutNumbering (long __cdecl HrFtnEdnPutNumbering(struct IDispatch *,int,unsigned short,unsigned short,long))
+00000001`80f4fc00 WWLIB!FIsDttmftNil (bool __cdecl FIsDttmftNil(struct DTTMFT,bool))
+00000001`80722c80 WWLIB!Acc::FtnEdnInCaIterator::CpLocateCurrent (private: virtual long __cdecl Acc::FtnEdnInCaIterator::CpLocateCurrent(void))
+00000001`819b4518 WWLIB!DcpWriteXmlFtnEdns (long __cdecl DcpWriteXmlFtnEdns(struct XOT *,wchar_t,class DOD *,long,long))
+00000001`826269c8 WWLIB!BIS_FtnText::`vftable' = <no type information>
+00000001`82165a80 WWLIB!PragueDocumentProperties::SetFtnLayoutLikeWW8 (public: virtual void __cdecl PragueDocumentProperties::SetFtnLayoutLikeWW8(bool))
+00000001`81c8b480 WWLIB!OMT3D::HrPutPresetLightingSoftness (public: virtual long __cdecl OMT3D::HrPutPresetLightingSoftness(long))
+00000001`800b5a40 WWLIB!Acc::FtnEdnTextAreaAccNode::FTextPatternRoot (protected: virtual bool __cdecl Acc::FtnEdnTextAreaAccNode::FTextPatternRoot(void))
+00000001`822f7fc4 WWLIB!FFinishFtnEdn (bool __cdecl FFinishFtnEdn(struct RIBL *,int))
+00000001`81333b60 WWLIB!FDlgFtnEdn (int __cdecl FDlgFtnEdn(enum DLM,unsigned __int64,unsigned __int64,unsigned __int64,unsigned __int64))
+00000001`81539fcc WWLIB!SetPrbftnFromCabftn (void __cdecl SetPrbftnFromCabftn(struct PRBFTN *,void * *,unsigned short))
+00000001`81937f00 WWLIB!SwapFtnEdnDocumentProperties (void __cdecl SwapFtnEdnDocumentProperties(class IWordDocumentProperties *))
+00000001`815f9c90 WWLIB!HrBeginOtFtnEdnCitation (long __cdecl HrBeginOtFtnEdnCitation(class XIN *,struct ISAXAttributes *))
+00000001`816a065c WWLIB!FWriteHtmlFtnEdnContent (bool __cdecl FWriteHtmlFtnEdnContent(struct IMsoHTMLExport *,struct HEPD *,class DOD *,class std::optional<class FootEndNote> const &,int))
+00000001`80f77bf0 WWLIB!BinaryDocumentProperties::SetCpMinRMFtn (public: virtual void __cdecl BinaryDocumentProperties::SetCpMinRMFtn(long))
+00000001`80d65edc WWLIB!FUselessFtnEdnSelPgvw (bool __cdecl FUselessFtnEdnSelPgvw(struct SELS *))
+00000001`81f463a0 WWLIB!Acc::FtnEdnInCaIterator::`vector deleting destructor' (public: virtual void * __cdecl Acc::FtnEdnInCaIterator::`vector deleting destructor'(unsigned int))
+00000001`808f7560 WWLIB!Acc::FtnEdnTextAreaAccNode::`scalar deleting destructor' (public: virtual void * __cdecl Acc::FtnEdnTextAreaAccNode::`scalar deleting destructor'(unsigned int))
+00000001`819675a0 WWLIB!FApplyPsopFtnEdnId (int __cdecl FApplyPsopFtnEdnId(struct HIPD *,class PropertyModifierCollectionFixedCapacity *,unsigned short,class PropertyModifierData *,class PropertyModifierData const *,struct PLRC *,int))
+00000001`80fe4184 WWLIB!WriteHtmlFtnEdnProps (void __cdecl WriteHtmlFtnEdnProps(struct HEPD *,class DOD const *))
+00000001`80135100 WWLIB!SetGrfcesOffForFtnEdnAtnAD (void __cdecl SetGrfcesOffForFtnEdnAtnAD(struct GRFCES *,struct GRFCES,class DOD const *,struct SELS const *))
+00000001`8129dac4 WWLIB!SetCabftnNfcFromPrbftn (void __cdecl SetCabftnNfcFromPrbftn(void * *,struct PRBFTN const &,unsigned short))
+00000001`82167140 WWLIB!PragueDocumentProperties::SetNFtn (public: virtual void __cdecl PragueDocumentProperties::SetNFtn(unsigned short))
+00000001`81f475e0 WWLIB!Acc::FtnEdnTextAccNode::FHandleFocusChange (public: virtual bool __cdecl Acc::FtnEdnTextAccNode::FHandleFocusChange(struct FastAcc::Abstract::IElement &,bool))
+00000001`8194d6f0 WWLIB!CchFtnEdnHrefNamePxch (int __cdecl CchFtnEdnHrefNamePxch(int,int,int,int,wchar_t *,int))
+00000001`8047fe3c WWLIB!WriteXmlFtnEdnDocProps (void __cdecl WriteXmlFtnEdnDocProps(struct XOT *,class DOD *))
+00000001`81f3d458 WWLIB!Acc::GetFtnEdnAnnotationInCa (class std::vector<struct Acc::AccAnnotationTypes,class std::allocator<struct Acc::AccAnnotationTypes> > __cdecl Acc::GetFtnEdnAnnotationInCa(struct CA const *,bool))
+00000001`8128ba90 WWLIB!Acc::FtnEdnAccNode::`scalar deleting destructor' (public: virtual void * __cdecl Acc::FtnEdnAccNode::`scalar deleting destructor'(unsigned int))
+00000001`81ca7b60 WWLIB!HrOaGenericFciSelectFtnEdnOpts (long __cdecl HrOaGenericFciSelectFtnEdnOpts(struct IAutomation *,long,unsigned long,int,struct tagDISPPARAMS *,struct tagVARIANT *,struct tagEXCEPINFO *,unsigned int *))
+00000001`80df2c34 WWLIB!SetInsFootnoteDefaults (void __cdecl SetInsFootnoteDefaults(struct CMB *,struct _SEL *,long,unsigned short *))
+00000001`8044c080 WWLIB!CDDFOOTNOTE::DyDropdownItem (public: virtual int __cdecl CDDFOOTNOTE::DyDropdownItem(struct IMsoControl *,void * *,int *))
+00000001`813aa82c WWLIB!FLoadFootnotesPlc (bool __cdecl FLoadFootnotesPlc(struct FIB const &,int,class std::unique_ptr<class Plc<struct FRD>,struct std::default_delete<class Plc<struct FRD> > > *,class std::shared_ptr<class OpenOperation> const &))
+00000001`8117f264 WWLIB!UD::GetFootnoteCollection (public: class IFootEndNoteCollection & __cdecl UD::GetFootnoteCollection(void))
+00000001`8013fe28 WWLIB!UD::FHasFootnotes (public: bool __cdecl UD::FHasFootnotes(void))
+00000001`81bf1e44 WWLIB!FDroppingDDFootnoteCore (bool __cdecl FDroppingDDFootnoteCore(struct MWD *,struct STTB *,bool,int *))
+00000001`817ad0b2 WWLIB!_imp_load_?QueryFootnoteColumnDetailsLDYAXPEAUfscontextPTLS7PEBUfsfootnotecolumn (__imp_load_?QueryFootnoteColumnDetails@LD@@YAXPEAUfscontext@PTLS7@@PEBUfsfootnotecolumn@3@PEAUfsfootnotecolumndetails@3@@Z)
+00000001`830688a0 WWLIB!ODF::StylePageLayoutPropertiesElementsChoiceChoices::footnoteSep `RTTI Type Descriptor' = <no type information>
+00000001`83246e70 WWLIB!_imp_?FsFAllFootnotesAllowedPTLS7YAJPEAUfscontext = <no type information>
+00000001`81138270 WWLIB!CDDFOOTNOTE::FCloneUserClient (public: virtual int __cdecl CDDFOOTNOTE::FCloneUserClient(struct IMsoControl *,void *,void * *,struct IMsoControlUser * *))
+00000001`80fe1e60 WWLIB!FserrGetNumberMathFootnotes (long __cdecl FserrGetNumberMathFootnotes(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient *,long,long,long *))
+00000001`81bf2128 WWLIB!PickDDFootnote (void __cdecl PickDDFootnote(struct IMsoDropdownUser *,struct IMsoControl *,void * *,int,int))
+00000001`8246bf20 WWLIB!Prague::Jsi::WordDocument::GetFootnoteText (public: virtual class std::shared_ptr<class Prague::ICollabString> __cdecl Prague::Jsi::WordDocument::GetFootnoteText(void))
+00000001`80c8cc8c WWLIB!WdJscomApiImpl::Paragraph::get_FootnotesInvoke (private: long __cdecl WdJscomApiImpl::Paragraph::get_FootnotesInvoke(struct tagDISPPARAMS const *,struct tagVARIANT *))
+00000001`8044c910 WWLIB!std::shared_ptr<Microsoft::Office::AugLoop::Word::FootnoteSubDocument>::~shared_ptr<Microsoft::Office::AugLoop::Word::FootnoteSubDocument> (public: __cdecl std::shared_ptr<class Microsoft::Office::AugLoop::Word::FootnoteSubDocument>::~shared_ptr<class Microsoft::Office::AugLoop::Word::FootnoteSubDocument>(void))
+00000001`81051c38 WWLIB!FootEndNoteUtils::FCreateFootnoteSubdod (bool __cdecl FootEndNoteUtils::FCreateFootnoteSubdod(class DOD *,class std::unique_ptr<struct DocumentInitializer,struct std::default_delete<struct DocumentInitializer> > const &))
+00000001`83246dc8 WWLIB!_imp_?FsQueryPageFootnoteColumnListPTLS7YAJPEAUfscontext = <no type information>
+00000001`81152030 WWLIB!FserrGetCellFootnoteInfo (long __cdecl FserrGetCellFootnoteInfo(struct PTLS7::fsclient *,struct PTLS7::fspagefmtstate *,struct PTLS7::fstablecell *,unsigned long,long,long,struct PTLS7::fsftninfo *,long *))
+00000001`811fdc00 WWLIB!FserrGetCellFootnoteInfoWord (long __cdecl FserrGetCellFootnoteInfoWord(struct PTLS7::fsclient *,struct PTLS7::fspagefmtstate *,struct PTLS7::fstablecell *,unsigned long,long,long,struct PTLS7::fsftninfoword *,long *))
+00000001`82075c7c WWLIB!CmdInsFootnoteAction (enum CMD __cdecl CmdInsFootnoteAction(struct CMB *,struct _SEL *,long,unsigned short,unsigned __int64))
+00000001`83246de8 WWLIB!_imp_?FsQueryFootnoteColumnDetailsPTLS7YAJPEAUfscontext = <no type information>
+00000001`8049d620 WWLIB!FserrGetFootnoteSeparators (long __cdecl FserrGetFootnoteSeparators(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient * *,struct PTLS7::fsnameclient * *,struct PTLS7::fsnameclient * *))
+00000001`823fa100 WWLIB!WdJscomApiImpl::Range::get_Footnotes (public: virtual long __cdecl WdJscomApiImpl::Range::get_Footnotes(class WdJscomApi::INoteItemCollection * *))
+00000001`8044c080 WWLIB!CDDFOOTNOTE::FUpdate (public: virtual int __cdecl CDDFOOTNOTE::FUpdate(struct IMsoControl *,void * *))
+00000001`812f9d88 WWLIB!CpRefNewInsFootnote (long __cdecl CpRefNewInsFootnote(struct _SEL *,unsigned short))
+00000001`83246d00 WWLIB!_imp_?FsQueryFootnoteColumnTrackListPTLS7YAJPEAUfscontext = <no type information>
+00000001`81ca7350 WWLIB!HrCreateFootnoteOptions (long __cdecl HrCreateFootnoteOptions(struct IUnknown *,void *,struct IDispatch * *))
+00000001`80df37e8 WWLIB!SetMenuInsFootnote (void __cdecl SetMenuInsFootnote(struct CMB *))
+00000001`819e13b0 WWLIB!FSFRAME_Word::GetFootnoteInfoWord (public: virtual long __cdecl FSFRAME_Word::GetFootnoteInfoWord(struct PTLS7::fspagefmtstate *,unsigned long,struct PTLS7::tagFSSHAFT const *,long,long,struct PTLS7::fsftninfoword *,long *))
+00000001`80238048 WWLIB!std::vector<LD::FootnoteColumnDescription,std::allocator<LD::FootnoteColumnDescription> >::~vector<LD::FootnoteColumnDescription,std::allocator<LD::FootnoteColumnDescription> > (public: __cdecl std::vector<struct LD::FootnoteColumnDescription,class std::allocator<struct LD::FootnoteColumnDescription> >::~vector<struct LD::FootnoteColumnDescription,class std::allocator<struct LD::FootnoteColumnDescription> >(void))
+00000001`823b9458 WWLIB!WdJscomApiImpl::Range::InsertFootnoteInvoke (private: long __cdecl WdJscomApiImpl::Range::InsertFootnoteInvoke(struct tagDISPPARAMS const *,struct tagVARIANT *))
+00000001`8044c3f0 WWLIB!Microsoft::Office::AugLoop::Word::FootnoteSubDocument::Deserialize (public: virtual void __cdecl Microsoft::Office::AugLoop::Word::FootnoteSubDocument::Deserialize(struct Microsoft::Office::AugLoop::IDeserializationContext &))
+00000001`80254420 WWLIB!std::make_unique<PTLS7::fsfootnotecolumndescription [0],0> (class std::unique_ptr<struct PTLS7::fsfootnotecolumndescription [0],struct std::default_delete<struct PTLS7::fsfootnotecolumndescription [0]> > __cdecl std::make_unique<struct PTLS7::fsfootnotecolumndescription [0],0>(unsigned __int64))
+00000001`8093d660 WWLIB!Microsoft::Office::AugLoop::Word::FootnoteSubDocument::GetBaseTypes (public: static class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > __cdecl Microsoft::Office::AugLoop::Word::FootnoteSubDocument::GetBaseTypes(void))
+00000001`8009115c WWLIB!DOD::As<FootnotesDod> (public: class FootnotesDod * __cdecl DOD::As<class FootnotesDod>(void))
+00000001`826926c8 WWLIB!CDDFOOTNOTE::`vftable' = <no type information>
+00000001`81bf1dbc WWLIB!DroppingDDFootnote (void __cdecl DroppingDDFootnote(struct IMsoControl *,void * *))
+00000001`817ad196 WWLIB!_imp_load_?QueryPageFootnoteColumnListLDYAXPEAUfscontextPTLS7PEBUfspage (__imp_load_?QueryPageFootnoteColumnList@LD@@YAXPEAUfscontext@PTLS7@@PEBUfspage@3@JPEAUfsfootnotecolumndescription@3@PEAJ@Z)
+00000001`83248500 WWLIB!_imp_?QueryFootnoteColumnTrackListLDYAXPEAUfscontextPTLS7PEBUfsfootnotecolumn = <no type information>
+00000001`81d202c0 WWLIB!CDDFOOTNOTE::Dropping (public: virtual void __cdecl CDDFOOTNOTE::Dropping(struct IMsoControl *,void * *,struct HFONT__ *))
+00000001`823855dc WWLIB!WdJscomApiImpl::Table::get_FootnotesInvoke (private: long __cdecl WdJscomApiImpl::Table::get_FootnotesInvoke(struct tagDISPPARAMS const *,struct tagVARIANT *))
+00000001`81d216b0 WWLIB!CDDFOOTNOTE::GetText (public: virtual void __cdecl CDDFOOTNOTE::GetText(struct IMsoControl *,void * *,wchar_t *))
+00000001`8238ce40 WWLIB!WdJscomApiImpl::Document::GetFootnoteBodyInvoke (private: long __cdecl WdJscomApiImpl::Document::GetFootnoteBodyInvoke(struct tagDISPPARAMS const *,struct tagVARIANT *))
+00000001`81d22500 WWLIB!CDDFOOTNOTE::TbcuOleUsage (public: virtual int __cdecl CDDFOOTNOTE::TbcuOleUsage(struct IMsoControl *,void * *))
+00000001`83246c08 WWLIB!_imp_?FsGetNumberSubpageFootnotesPTLS7YAJPEAUfscontext = <no type information>
+00000001`81d20c30 WWLIB!CDDFOOTNOTE::FGetAlternateControl (public: virtual int __cdecl CDDFOOTNOTE::FGetAlternateControl(struct IMsoControl *,void * *,struct IMsoControl * *))
+00000001`80071b10 WWLIB!std::_Ref_count_obj2<Microsoft::Office::AugLoop::Word::FootnoteSubDocument>::_Delete_this (private: virtual void __cdecl std::_Ref_count_obj2<class Microsoft::Office::AugLoop::Word::FootnoteSubDocument>::_Delete_this(void))
+00000001`817aa124 WWLIB!_imp_load_?FsQueryPageFootnoteColumnListPTLS7YAJPEAUfscontext (__imp_load_?FsQueryPageFootnoteColumnList@PTLS7@@YAJPEAUfscontext@1@PEBUfspage@1@JPEAUfsfootnotecolumndescription@1@PEAJ@Z)
+00000001`8044c080 WWLIB!CDDFOOTNOTE::FGetQuickTip (public: virtual int __cdecl CDDFOOTNOTE::FGetQuickTip(struct IMsoControl *,void * *,wchar_t *,int *))
+00000001`83248530 WWLIB!_imp_?QueryFootnoteColumnDetailsLDYAXPEAUfscontextPTLS7PEBUfsfootnotecolumn = <no type information>
+00000001`8049e2b0 WWLIB!FserrGetFootnoteColumnInfo (long __cdecl FserrGetFootnoteColumnInfo(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,unsigned long,long,unsigned long *,struct PTLS7::fscolumninfo *,long *))
+00000001`82877408 WWLIB!Ofc::TypeInfoImpl<ODF::StylePageLayoutPropertiesElementsChoiceChoices::footnoteSep>::c_typeInfo = <no type information>
+00000001`80df2ef0 WWLIB!CmdInsFootnote (enum CMD __cdecl CmdInsFootnote(struct CMB *))
+00000001`83246e60 WWLIB!_imp_?FsDestroyDummyFootnoteRejectorPTLS7YAJPEAUfscontext = <no type information>
+00000001`81bba160 WWLIB!WbfViewFootnotes (short __cdecl WbfViewFootnotes(short))
+00000001`81d204d0 WWLIB!CDDFOOTNOTE::EnterText (public: virtual void __cdecl CDDFOOTNOTE::EnterText(struct IMsoControl *,void * *,wchar_t *,int))
+00000001`817a9f2c WWLIB!_imp_load_?FsGetSubpageFootnoteInfoPTLS7YAJPEAUfscontext (__imp_load_?FsGetSubpageFootnoteInfo@PTLS7@@YAJPEAUfscontext@1@PEAUfspagefmtstate@1@PEBUfssubpage@1@JJPEAKPEAUfsftninfo@1@PEAJ@Z)
+00000001`8116eec0 WWLIB!CmdViewFootnoteArea (enum CMD __cdecl CmdViewFootnoteArea(struct CMB *))
+00000001`819ed6f0 WWLIB!FserrGetFootnotes (long __cdecl FserrGetFootnotes(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,long,long,long,struct PTLS7::fsnameclient * *,long *,long *))
+00000001`82174d50 WWLIB!PragueHeaderFooterCollection::GetAllFootnoteEndnoteSeparators (public: virtual class BidirectionalIterable<class ItemIterator<class Model::HeaderFooter>,class ReverseStashingIterator<class ItemIterator<class Model::HeaderFooter> > > __cdecl PragueHeaderFooterCollection::GetAllFootnoteEndnoteSeparators(void)const )
+00000001`81f4ee48 WWLIB!Acc::CountOfFootnotesAndEndnotesInCa (void __cdecl Acc::CountOfFootnotesAndEndnotesInCa(struct CA *,int *,int *))
+00000001`82a63938 WWLIB!Prague::xszFootnoteTextCollabStr = <no type information>
+00000001`817aa242 WWLIB!_imp_load_?FsDestroyDummyFootnoteRejectorPTLS7YAJPEAUfscontext (__imp_load_?FsDestroyDummyFootnoteRejector@PTLS7@@YAJPEAUfscontext@1@PEAUfspagefmtstate@1@@Z)
+00000001`817ad18a WWLIB!_imp_load_?QueryFootnoteColumnTrackListLDYAXPEAUfscontextPTLS7PEBUfsfootnotecolumn (__imp_load_?QueryFootnoteColumnTrackList@LD@@YAXPEAUfscontext@PTLS7@@PEBUfsfootnotecolumn@3@JPEAUfstrackdescription@3@PEAJ@Z)
+00000001`83246c18 WWLIB!_imp_?FsGetSubpageFootnoteInfoPTLS7YAJPEAUfscontext = <no type information>
+00000001`801c3850 WWLIB!FserrGetNumberFootnotes (long __cdecl FserrGetNumberFootnotes(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,long,long,long *))
+00000001`823857f8 WWLIB!WdJscomApiImpl::ContentControl::get_FootnotesInvoke (private: long __cdecl WdJscomApiImpl::ContentControl::get_FootnotesInvoke(struct tagDISPPARAMS const *,struct tagVARIANT *))
+00000001`81308870 WWLIB!CDDFOOTNOTE::GetDropItem (public: virtual void __cdecl CDDFOOTNOTE::GetDropItem(struct IMsoControl *,void * *,wchar_t *,int,int *))
+00000001`81d21180 WWLIB!CDDFOOTNOTE::FSaveUserData (public: virtual int __cdecl CDDFOOTNOTE::FSaveUserData(struct IMsoControl *,void * *,struct IStream *))
+00000001`81ccd4c0 WWLIB!FBindInFootnote (int __cdecl FBindInFootnote(int,struct GOAL const *,struct BIND *))
+00000001`817a9ff8 WWLIB!_imp_load_?FsQueryFootnoteColumnTrackListPTLS7YAJPEAUfscontext (__imp_load_?FsQueryFootnoteColumnTrackList@PTLS7@@YAJPEAUfscontext@1@PEBUfsfootnotecolumn@1@JPEAUfstrackdescription@1@PEAJ@Z)
+00000001`8268a540 WWLIB!std::_Ref_count_obj2<Microsoft::Office::AugLoop::Word::FootnoteSubDocument>::`vftable' = <no type information>
+00000001`80acfd8c WWLIB!AssignSlicesFootnoteColumn (void __cdecl AssignSlicesFootnoteColumn(struct FSSLS *,struct PTLS7::fsfootnotecolumn const *,class SlicesForThing *))
+00000001`80176460 WWLIB!FserrFFootnoteBeneathText (long __cdecl FserrFFootnoteBeneathText(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,int *))
+00000001`8123bc60 WWLIB!CDDFOOTNOTE::CItems (public: virtual int __cdecl CDDFOOTNOTE::CItems(struct IMsoControl *,void * *,int *,int *))
+00000001`809a0e9c WWLIB!CchXchFootnote (int __cdecl CchXchFootnote(class DOD *,long,wchar_t *,int,int *,bool))
+00000001`81046d84 WWLIB!Microsoft::Office::AugLoop::Word::FootnoteSubDocumentBuilder::Build (public: class std::shared_ptr<struct Microsoft::Office::AugLoop::Word::IFootnoteSubDocument> __cdecl Microsoft::Office::AugLoop::Word::FootnoteSubDocumentBuilder::Build(void))
+00000001`823fa100 WWLIB!WdJscomApiImpl::TableRow::get_Footnotes (public: virtual long __cdecl WdJscomApiImpl::TableRow::get_Footnotes(class WdJscomApi::INoteItemCollection * *))
+00000001`817aa004 WWLIB!_imp_load_?FsQueryCompositeColumnFootnoteListPTLS7YAJPEAUfscontext (__imp_load_?FsQueryCompositeColumnFootnoteList@PTLS7@@YAJPEAUfscontext@1@PEBUfscompositecolumn@1@JPEAUfstrackdescription@1@PEAJ@Z)
+00000001`800b5a40 WWLIB!Microsoft::Office::AugLoop::Word::FootnoteSubDocument::IsSchemaObject (public: virtual bool __cdecl Microsoft::Office::AugLoop::Word::FootnoteSubDocument::IsSchemaObject(void)const )
+00000001`82076744 WWLIB!FDoDialogForInsFootnoteFci (bool __cdecl FDoDialogForInsFootnoteFci(unsigned short))
+00000001`80fc3510 WWLIB!CDDFOOTNOTE::FChangeLabel (public: virtual int __cdecl CDDFOOTNOTE::FChangeLabel(struct IMsoControl *,void * *,wchar_t const *,wchar_t *))
+00000001`820771ec WWLIB!RerrCheckInsFootnote (int __cdecl RerrCheckInsFootnote(struct CMB *,enum CMD *))
+00000001`819e2ff0 WWLIB!GetNumberFootnoteColumns (void __cdecl GetNumberFootnoteColumns(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,long *))
+00000001`823fa100 WWLIB!WdJscomApiImpl::Table::get_Footnotes (public: virtual long __cdecl WdJscomApiImpl::Table::get_Footnotes(class WdJscomApi::INoteItemCollection * *))
+00000001`81046e1c WWLIB!std::make_shared<Microsoft::Office::AugLoop::Word::FootnoteSubDocument> (class std::shared_ptr<class Microsoft::Office::AugLoop::Word::FootnoteSubDocument> __cdecl std::make_shared<class Microsoft::Office::AugLoop::Word::FootnoteSubDocument>(void))
+00000001`83246d08 WWLIB!_imp_?FsQueryCompositeColumnFootnoteListPTLS7YAJPEAUfscontext = <no type information>
+00000001`80e923d4 WWLIB!FFootnoteMark (bool __cdecl FFootnoteMark(class DOD *,long))
+00000001`8044c080 WWLIB!CDDFOOTNOTE::CDropdownLines (public: virtual int __cdecl CDDFOOTNOTE::CDropdownLines(struct IMsoControl *,void * *))
+00000001`80fcda70 WWLIB!FserrFApplyWidowOrphanControlInFootnoteResolution (long __cdecl FserrFApplyWidowOrphanControlInFootnoteResolution(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,int *))
+00000001`821439ac WWLIB!std::make_shared<PIDM,FootnotesDod * __ptr64 & __ptr64> (class std::shared_ptr<class PIDM> __cdecl std::make_shared<class PIDM,class FootnotesDod * &>(class FootnotesDod * &))
+00000001`81d20380 WWLIB!CDDFOOTNOTE::DxDropdown (public: virtual int __cdecl CDDFOOTNOTE::DxDropdown(struct IMsoControl *,void * *,int))
+00000001`826b8050 WWLIB!IID_IDFootnoteOptions = <no type information>
+00000001`8038bb30 WWLIB!Microsoft::Office::AugLoop::Word::FootnoteSubDocument::Header (public: virtual class std::shared_ptr<class Microsoft::Office::AugLoop::SchemaObjectHeader> __cdecl Microsoft::Office::AugLoop::Word::FootnoteSubDocument::Header(void)const )
+00000001`817a9f44 WWLIB!_imp_load_?FsGetNumberSubpageFootnotesPTLS7YAJPEAUfscontext (__imp_load_?FsGetNumberSubpageFootnotes@PTLS7@@YAJPEAUfscontext@1@PEAUfspagefmtstate@1@PEBUfssubpage@1@PEAJ@Z)
+00000001`817aa154 WWLIB!_imp_load_?FsQueryFootnoteColumnDetailsPTLS7YAJPEAUfscontext (__imp_load_?FsQueryFootnoteColumnDetails@PTLS7@@YAJPEAUfscontext@1@PEBUfsfootnotecolumn@1@PEAUfsfootnotecolumndetails@1@@Z)
+00000001`802bbac0 WWLIB!std::_Ref_count_obj2<Microsoft::Office::AugLoop::Word::FootnoteSubDocument>::_Destroy (private: virtual void __cdecl std::_Ref_count_obj2<class Microsoft::Office::AugLoop::Word::FootnoteSubDocument>::_Destroy(void))
+00000001`823fa100 WWLIB!WdJscomApiImpl::Body::get_Footnotes (public: virtual long __cdecl WdJscomApiImpl::Body::get_Footnotes(class WdJscomApi::INoteItemCollection * *))
+00000001`83246ea8 WWLIB!_imp_?FsCreateDummyFootnoteRejectorPTLS7YAJPEAUfscontext = <no type information>
+00000001`810e29f4 WWLIB!FserrFormatCellForFootnotePurposesOnly (long __cdecl FserrFormatCellForFootnotePurposesOnly(struct PTLS7::fsclient *,struct PTLS7::fspagefmtstate *,struct PTLS7::fsbreakrectablecell const *,struct PTLS7::fsnameclient *,int,int,int,unsigned long,long,int,int,int,int,struct CMNM const *,struct PTLS7::fstablecell *,int *))
+00000001`817a9f74 WWLIB!_imp_load_?FsGetSubpageFootnoteInfoWordPTLS7YAJPEAUfscontext (__imp_load_?FsGetSubpageFootnoteInfoWord@PTLS7@@YAJPEAUfscontext@1@PEAUfspagefmtstate@1@PEBUfssubpage@1@JJPEAKPEAUfsftninfoword@1@PEAJ@Z)
+00000001`81bf207c WWLIB!GetTextDDFootnote (void __cdecl GetTextDDFootnote(struct IMsoControl *,void * *,wchar_t *))
+00000001`80d3ff60 WWLIB!UD::CreateFootnoteCollection (public: class std::unique_ptr<class IFootEndNoteCollection,struct std::default_delete<class IFootEndNoteCollection> > __cdecl UD::CreateFootnoteCollection(struct DocumentInitializer *))
+00000001`82379f20 WWLIB!WdJscomApiImpl::TableRow::get_FootnotesInvoke (private: long __cdecl WdJscomApiImpl::TableRow::get_FootnotesInvoke(struct tagDISPPARAMS const *,struct tagVARIANT *))
+00000001`81d22810 WWLIB!CDDFOOTNOTE::UpdateStatusBar (public: virtual void __cdecl CDDFOOTNOTE::UpdateStatusBar(struct IMsoControl *,void * *,int,wchar_t *))
+00000001`817ad0ee WWLIB!_imp_load_?QueryCompositeColumnFootnoteListLDYAXPEAUfscontextPTLS7PEBUfscompositecolumn (__imp_load_?QueryCompositeColumnFootnoteList@LD@@YAXPEAUfscontext@PTLS7@@PEBUfscompositecolumn@3@JPEAUfstrackdescription@3@PEAJ@Z)
+00000001`81a5e4a0 WWLIB!Am::FImproveFootnoteEndnoteTelemetryFields (bool __cdecl Am::FImproveFootnoteEndnoteTelemetryFields(void))
+00000001`80bb5e0c WWLIB!WdJscomApiImpl::Body::get_FootnotesInvoke (private: long __cdecl WdJscomApiImpl::Body::get_FootnotesInvoke(struct tagDISPPARAMS const *,struct tagVARIANT *))
+00000001`83246d30 WWLIB!_imp_?FsGetSubpageFootnoteInfoWordPTLS7YAJPEAUfscontext = <no type information>
+00000001`80df318c WWLIB!FIsValidInsFootnote (bool __cdecl FIsValidInsFootnote(struct CMB *))
+00000001`8023806c WWLIB!std::vector<LD::FootnoteColumnDescription,std::allocator<LD::FootnoteColumnDescription> >::_Tidy (private: void __cdecl std::vector<struct LD::FootnoteColumnDescription,class std::allocator<struct LD::FootnoteColumnDescription> >::_Tidy(void))
+00000001`82ef1b80 WWLIB!vCDDFOOTNOTE = <no type information>
+00000001`80102de0 WWLIB!CDDFOOTNOTE::FEnabled (public: virtual int __cdecl CDDFOOTNOTE::FEnabled(struct IMsoControl *,void * *))
+00000001`819e1c40 WWLIB!FSFRAME_Word::GetNumberFootnotes (public: virtual long __cdecl FSFRAME_Word::GetNumberFootnotes(struct PTLS7::fspagefmtstate *,long *))
+00000001`817aa25a WWLIB!_imp_load_?FsFAllFootnotesAllowedPTLS7YAJPEAUfscontext (__imp_load_?FsFAllFootnotesAllowed@PTLS7@@YAJPEAUfscontext@1@PEAUfspagefmtstate@1@PEAH@Z)
+00000001`80309410 WWLIB!FserrGetCellNumberFootnotes (long __cdecl FserrGetCellNumberFootnotes(struct PTLS7::fsclient *,struct PTLS7::fspagefmtstate *,struct PTLS7::fstablecell *,long *))
+00000001`8275f810 WWLIB!Microsoft::Office::AugLoop::Word::FootnoteSubDocument::`vftable' = <no type information>
+00000001`814b4328 WWLIB!Ofc::TChoice<ODF::StylePageLayoutPropertiesElementsChoiceChoiceIDsImpl>::Is<ODF::StylePageLayoutPropertiesElementsChoiceChoices::footnoteSep> (public: bool __cdecl Ofc::TChoice<class ODF::StylePageLayoutPropertiesElementsChoiceChoiceIDsImpl>::Is<struct ODF::StylePageLayoutPropertiesElementsChoiceChoices::footnoteSep>(void)const )
+00000001`81bba0e0 WWLIB!WbfViewFootnoteArea (short __cdecl WbfViewFootnoteArea(short))
+00000001`80b5fe80 WWLIB!CDDFOOTNOTE::FNotifyAction (public: virtual int __cdecl CDDFOOTNOTE::FNotifyAction(struct IMsoControl *,void * *,int))
+00000001`8104d050 WWLIB!BinaryHeaderFooterCollection::GetAllFootnoteEndnoteSeparators (public: virtual class BidirectionalIterable<class ItemIterator<class Model::HeaderFooter>,class ReverseStashingIterator<class ItemIterator<class Model::HeaderFooter> > > __cdecl BinaryHeaderFooterCollection::GetAllFootnoteEndnoteSeparators(void)const )
+00000001`80445540 WWLIB!CDDFOOTNOTE::FGetString (public: virtual int __cdecl CDDFOOTNOTE::FGetString(struct IMsoControl *,void * *,int,wchar_t *))
+00000001`82409ce0 WWLIB!WdJscomApiImpl::Document::GetFootnoteBody (public: virtual long __cdecl WdJscomApiImpl::Document::GetFootnoteBody(class WdJscomApi::IBody * *))
+00000001`819ea3d0 WWLIB!FserrGetMathFootnotes (long __cdecl FserrGetMathFootnotes(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient *,long,long,long,struct PTLS7::fsnameclient * *,long *,long *))
+00000001`802bbae0 WWLIB!std::_Ref_count_obj2<Microsoft::Office::AugLoop::Word::FootnoteSubDocument>::`scalar deleting destructor' (public: virtual void * __cdecl std::_Ref_count_obj2<class Microsoft::Office::AugLoop::Word::FootnoteSubDocument>::`scalar deleting destructor'(unsigned int))
+00000001`80d393f0 WWLIB!Prague::CollabDocument::PsCollabStringFootnoteDoc (public: virtual class std::shared_ptr<class Prague::ICollabString> __cdecl Prague::CollabDocument::PsCollabStringFootnoteDoc(void))
+00000001`8153999c WWLIB!CmdInsFootnoteActionInteractive (enum CMD __cdecl CmdInsFootnoteActionInteractive(struct CMB *,struct _SEL *,long *))
+00000001`802866e0 WWLIB!Microsoft::Office::AugLoop::Word::FootnoteSubDocument::`vector deleting destructor' (public: virtual void * __cdecl Microsoft::Office::AugLoop::Word::FootnoteSubDocument::`vector deleting destructor'(unsigned int))
+00000001`80fe4754 WWLIB!FDefaultFootnoteProps (bool __cdecl FDefaultFootnoteProps(class DOD *))
+00000001`823fa100 WWLIB!WdJscomApiImpl::Paragraph::get_Footnotes (public: virtual long __cdecl WdJscomApiImpl::Paragraph::get_Footnotes(class WdJscomApi::INoteItemCollection * *))
+00000001`82077180 WWLIB!RecordInsFootnote (void __cdecl RecordInsFootnote(struct CMB *,unsigned __int64,enum CMD))
+00000001`8241ced0 WWLIB!WdJscomApiImpl::Range::InsertFootnote (public: virtual long __cdecl WdJscomApiImpl::Range::InsertFootnote(wchar_t *,class WdJscomApi::INoteItem * *))
+00000001`823fa100 WWLIB!WdJscomApiImpl::ContentControl::get_Footnotes (public: virtual long __cdecl WdJscomApiImpl::ContentControl::get_Footnotes(class WdJscomApi::INoteItemCollection * *))
+00000001`8080e9e0 WWLIB!FserrGetFootnoteSegment (long __cdecl FserrGetFootnoteSegment(struct PTLS7::fsclient *,struct PTLS7::fsnameclient *,struct PTLS7::fsnameclient * *))
+00000001`81046e88 WWLIB!Microsoft::Office::AugLoop::Word::FootnoteSubDocument::FootnoteSubDocument (public: __cdecl Microsoft::Office::AugLoop::Word::FootnoteSubDocument::FootnoteSubDocument(void))
+00000001`826d4e40 WWLIB!IID_IDFootnotes = <no type information>
+00000001`80fb5880 WWLIB!CDDFOOTNOTE::QueryInterface (public: virtual long __cdecl CDDFOOTNOTE::QueryInterface(struct _GUID const &,void * *))
+00000001`823f92bc WWLIB!WdJscomApiImpl::Base::get_Footnotes (public: long __cdecl WdJscomApiImpl::Base::get_Footnotes(class WdJscomApi::INoteItemCollection * *))
+00000001`813551e4 WWLIB!WdJscomApiImpl::Range::get_FootnotesInvoke (private: long __cdecl WdJscomApiImpl::Range::get_FootnotesInvoke(struct tagDISPPARAMS const *,struct tagVARIANT *))
+00000001`826d0180 WWLIB!IID_IDFootnote = <no type information>
+00000001`802bbae0 WWLIB!std::_Ref_count_obj2<Microsoft::Office::AugLoop::Word::FootnoteSubDocument>::`vector deleting destructor' (public: virtual void * __cdecl std::_Ref_count_obj2<class Microsoft::Office::AugLoop::Word::FootnoteSubDocument>::`vector deleting destructor'(unsigned int))
+00000001`810691d0 WWLIB!Microsoft::Office::AugLoop::Word::FootnoteSubDocument::Serialize (public: virtual void __cdecl Microsoft::Office::AugLoop::Word::FootnoteSubDocument::Serialize(struct Microsoft::Office::AugLoop::ISerializationContext &)const )
+00000001`81afaa08 WWLIB!CmdInsFootnoteDialog (enum CMD __cdecl CmdInsFootnoteDialog(struct CMB *,unsigned __int64 *))
+00000001`802866e0 WWLIB!Microsoft::Office::AugLoop::Word::FootnoteSubDocument::`scalar deleting destructor' (public: virtual void * __cdecl Microsoft::Office::AugLoop::Word::FootnoteSubDocument::`scalar deleting destructor'(unsigned int))
+00000001`80f80a70 WWLIB!UD::SetFootnoteDocument (public: void __cdecl UD::SetFootnoteDocument(class FootnotesDod *))
+00000001`817aa27e WWLIB!_imp_load_?FsCreateDummyFootnoteRejectorPTLS7YAJPEAUfscontext (__imp_load_?FsCreateDummyFootnoteRejector@PTLS7@@YAJPEAUfscontext@1@PEAUfspagefmtstate@1@@Z)
+00000001`80091180 WWLIB!UD::GetFootnoteDocument (public: class FootnotesDod * __cdecl UD::GetFootnoteDocument(void)const )
+00000001`81d20740 WWLIB!CDDFOOTNOTE::FAutoVisible (public: virtual int __cdecl CDDFOOTNOTE::FAutoVisible(struct IMsoControl *,void * *))
+00000001`83248508 WWLIB!_imp_?QueryPageFootnoteColumnListLDYAXPEAUfscontextPTLS7PEBUfspage = <no type information>
+00000001`8044c080 WWLIB!CDDFOOTNOTE::ISelection (public: virtual int __cdecl CDDFOOTNOTE::ISelection(struct IMsoControl *,void * *))
+00000001`81d21b40 WWLIB!CDDFOOTNOTE::Pick (public: virtual void __cdecl CDDFOOTNOTE::Pick(struct IMsoControl *,void * *,int,int))
+00000001`80e90910 WWLIB!CDDFOOTNOTE::NotifyDelete (public: virtual void __cdecl CDDFOOTNOTE::NotifyDelete(struct IMsoControl *,void * *))
+00000001`832486d0 WWLIB!_imp_?QueryCompositeColumnFootnoteListLDYAXPEAUfscontextPTLS7PEBUfscompositecolumn = <no type information>
+00000001`82a6c940 WWLIB!Prague::c_xszFootnote = <no type information>
+00000001`819e1360 WWLIB!FSFRAME_Word::GetFootnoteInfo (public: virtual long __cdecl FSFRAME_Word::GetFootnoteInfo(struct PTLS7::fspagefmtstate *,unsigned long,struct PTLS7::tagFSSHAFT const *,long,long,struct PTLS7::fsftninfo *,long *))
+00000001`805faa80 WWLIB!FWriteXmlFtnSepHdr (bool __cdecl FWriteXmlFtnSepHdr(struct XOT *,class HeadersDod *,class std::optional<class Model::HeaderFooter> const &))
+00000001`81995ab0 WWLIB!WriteOtFtnSep (void __cdecl WriteOtFtnSep(struct XOT *,class DOD *))
+00000001`80bc2348 WWLIB!FEnsureFtnSeps (int __cdecl FEnsureFtnSeps(class DOD *,class DOD *))
+00000001`821b6060 WWLIB!Mso::Details::FunctionObjectWrapper<`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>,WordRTC::FnFReplacerResult,short,DTTMFT const & __ptr64>::Invoke (public: virtual struct WordRTC::FnFReplacerResult __cdecl Mso::Details::FunctionObjectWrapper<class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::InsertSymbolInfo const &)'::`2'::<lambda_1>,struct WordRTC::FnFReplacerResult,short,struct DTTMFT const &>::Invoke(short &&,struct DTTMFT const &))
+00000001`821b59c0 WWLIB!Mso::Functor<WordRTC::FnFReplacerResult __cdecl(short,DTTMFT const & __ptr64)>::Functor<WordRTC::FnFReplacerResult __cdecl(short,DTTMFT const & __ptr64)><`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1> > (public: __cdecl Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)>::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)><class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(wchar_t const *)'::`2'::<lambda_1> >(class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(wchar_t const *)'::`2'::<lambda_1> &&))
+00000001`81541ff0 WWLIB!Mso::Functor<WordRTC::FnFReplacerResult __cdecl(short,DTTMFT const & __ptr64)>::Functor<WordRTC::FnFReplacerResult __cdecl(short,DTTMFT const & __ptr64)><`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1> > (public: __cdecl Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)>::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)><class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::ApplyHLinkInfo const &)'::`2'::<lambda_1> >(class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::ApplyHLinkInfo const &)'::`2'::<lambda_1> &&))
+00000001`80da1590 WWLIB!Mso::Details::FunctionObjectWrapper<`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>,WordRTC::FnFReplacerResult,short,DTTMFT const & __ptr64>::`scalar deleting destructor' (public: virtual void * __cdecl Mso::Details::FunctionObjectWrapper<class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::InsertSymbolInfo const &)'::`2'::<lambda_1>,struct WordRTC::FnFReplacerResult,short,struct DTTMFT const &>::`scalar deleting destructor'(unsigned int))
+00000001`800912b0 WWLIB!Mso::Details::FunctionObjectWrapper<`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>,WordRTC::FnFReplacerResult,short,DTTMFT const & __ptr64>::`vector deleting destructor' (public: virtual void * __cdecl Mso::Details::FunctionObjectWrapper<class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(wchar_t const *)'::`2'::<lambda_1>,struct WordRTC::FnFReplacerResult,short,struct DTTMFT const &>::`vector deleting destructor'(unsigned int))
+00000001`821b5930 WWLIB!Mso::Functor<WordRTC::FnFReplacerResult __cdecl(short,DTTMFT const & __ptr64)>::Functor<WordRTC::FnFReplacerResult __cdecl(short,DTTMFT const & __ptr64)><`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1> > (public: __cdecl Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)>::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)><class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::InsertSymbolInfo const &)'::`2'::<lambda_1> >(class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::InsertSymbolInfo const &)'::`2'::<lambda_1> &&))
+00000001`821b5bf8 WWLIB!std::_Variant_dispatcher<std::integer_sequence<unsigned __int64,2> >::_Dispatch2<Mso::Functor<WordRTC::FnFReplacerResult __cdecl(short,DTTMFT const & __ptr64)>,WordRTC::FnReplacerVisitor,std::variant<wchar_t const * __ptr64,WordRTC::InsertSymbolInfo const ,WordRTC::ApplyHLinkInfo const > const & __ptr64,0> (public: static class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl std::_Variant_dispatcher<struct std::integer_sequence<unsigned __int64,2> >::_Dispatch2<class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)>,struct WordRTC::FnReplacerVisitor,class std::variant<wchar_t const *,struct WordRTC::InsertSymbolInfo const ,struct WordRTC::ApplyHLinkInfo const > const &,0>(struct WordRTC::FnReplacerVisitor &&,class std::variant<wchar_t const *,struct WordRTC::InsertSymbolInfo const ,struct WordRTC::ApplyHLinkInfo const > const &))
+00000001`80da1590 WWLIB!Mso::Details::FunctionObjectWrapper<`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>,WordRTC::FnFReplacerResult,short,DTTMFT const & __ptr64>::`vector deleting destructor' (public: virtual void * __cdecl Mso::Details::FunctionObjectWrapper<class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::InsertSymbolInfo const &)'::`2'::<lambda_1>,struct WordRTC::FnFReplacerResult,short,struct DTTMFT const &>::`vector deleting destructor'(unsigned int))
+00000001`828bc0a0 WWLIB!rgpfnRtfActions = <no type information>
+00000001`825b0f60 WWLIB!Mso::Details::FunctionObjectWrapper<`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>,WordRTC::FnFReplacerResult,short,DTTMFT const & __ptr64>::`vftable' = <no type information>
+00000001`800912b0 WWLIB!Mso::Details::FunctionObjectWrapper<`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>,WordRTC::FnFReplacerResult,short,DTTMFT const & __ptr64>::`scalar deleting destructor' (public: virtual void * __cdecl Mso::Details::FunctionObjectWrapper<class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(wchar_t const *)'::`2'::<lambda_1>,struct WordRTC::FnFReplacerResult,short,struct DTTMFT const &>::`scalar deleting destructor'(unsigned int))
+00000001`80b484c0 WWLIB!Mso::Details::FunctionObjectWrapper<`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>,WordRTC::FnFReplacerResult,short,DTTMFT const & __ptr64>::Invoke (public: virtual struct WordRTC::FnFReplacerResult __cdecl Mso::Details::FunctionObjectWrapper<class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(wchar_t const *)'::`2'::<lambda_1>,struct WordRTC::FnFReplacerResult,short,struct DTTMFT const &>::Invoke(short &&,struct DTTMFT const &))
+00000001`808255dc WWLIB!FnRealPdod (int __cdecl FnRealPdod(class DOD const *))
+00000001`81541f18 WWLIB!WordRTC::FnReplacerVisitor::operator() (public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::ApplyHLinkInfo const &))
+00000001`80f39998 WWLIB!FnRecoverTextFn (int __cdecl FnRecoverTextFn(int))
+00000001`81541fc0 WWLIB!`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>::~<lambda_1> (public: __cdecl `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::ApplyHLinkInfo const &)'::`2'::<lambda_1>::~<lambda_1>(void))
+00000001`825927c0 WWLIB!Mso::Details::FunctionObjectWrapper<`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>,WordRTC::FnFReplacerResult,short,DTTMFT const & __ptr64>::`vftable' = <no type information>
+00000001`821b5c90 WWLIB!Mso::Details::FunctionObjectWrapper<`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>,WordRTC::FnFReplacerResult,short,DTTMFT const & __ptr64>::`vector deleting destructor' (public: virtual void * __cdecl Mso::Details::FunctionObjectWrapper<class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::ApplyHLinkInfo const &)'::`2'::<lambda_1>,struct WordRTC::FnFReplacerResult,short,struct DTTMFT const &>::`vector deleting destructor'(unsigned int))
+00000001`821b5c6c WWLIB!`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>::<lambda_1> (public: __cdecl `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::InsertSymbolInfo const &)'::`2'::<lambda_1>::<lambda_1>(struct WordRTC::InsertSymbolInfo const &,struct CA *,class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> &&))
+00000001`827ed6c8 WWLIB!IID_ITfFnReconversion = <no type information>
+00000001`821b5c90 WWLIB!Mso::Details::FunctionObjectWrapper<`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>,WordRTC::FnFReplacerResult,short,DTTMFT const & __ptr64>::`scalar deleting destructor' (public: virtual void * __cdecl Mso::Details::FunctionObjectWrapper<class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::ApplyHLinkInfo const &)'::`2'::<lambda_1>,struct WordRTC::FnFReplacerResult,short,struct DTTMFT const &>::`scalar deleting destructor'(unsigned int))
+00000001`825927e8 WWLIB!Mso::Details::FunctionObjectWrapper<`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>,WordRTC::FnFReplacerResult,short,DTTMFT const & __ptr64>::`vftable' = <no type information>
+00000001`809e32d0 WWLIB!AppendRgchToFnRtf (void __cdecl AppendRgchToFnRtf(void *,char const *,int))
+00000001`81282ca8 WWLIB!WordRTC::FnReplacerVisitor::operator() (public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(wchar_t const *))
+00000001`815ea8b0 WWLIB!Mso::Details::FunctionObjectWrapper<`WordRTC::FnReplacerVisitor::operator()'::`2'::<lambda_1>,WordRTC::FnFReplacerResult,short,DTTMFT const & __ptr64>::Invoke (public: virtual struct WordRTC::FnFReplacerResult __cdecl Mso::Details::FunctionObjectWrapper<class `public: class Mso::Functor<struct WordRTC::FnFReplacerResult __cdecl(short,struct DTTMFT const &)> __cdecl WordRTC::FnReplacerVisitor::operator()(struct WordRTC::ApplyHLinkInfo const &)'::`2'::<lambda_1>,struct WordRTC::FnFReplacerResult,short,struct DTTMFT const &>::Invoke(short &&,struct DTTMFT const &))
+quit:
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\atlmfc.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\concurrency.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\cpp_rest.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\ObjectiveC.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\stl.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Data.Json.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Media.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\windows.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\winrt.natvis'

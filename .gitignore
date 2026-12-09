@@ -1,0 +1,5 @@
+symcache/
+*.obj
+*.exp
+*.lib
+*.pdb

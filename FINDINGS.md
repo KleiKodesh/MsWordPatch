@@ -1,0 +1,177 @@
+# Word Hebrew numbering bug (stops at 392 / שצב) — research log
+
+Environment: Microsoft 365 Click-to-Run, Word/MSO build 16.0.20625 (WWLIB.DLL 16.0.20625.20174), Windows 11 x64.
+Tools: WinDbg `cdbX64.exe` (installed via winget), Microsoft public symbols (msdl) for WWLIB.pdb and MSO.pdb, Python.
+Scripts are in `tools\`. Status labels: **VERIFIED** = seen in code and confirmed live; **OBSERVED** = seen live only;
+**DEAD END** = tried, did not work.
+
+## 1. Symptom — VERIFIED (tools\gen.py, render.ps1, render2.ps1)
+The docx test files are written directly as XML (gen.py), not by Word. A hidden Word (COM) then updates the fields and
+reads each result directly.
+- `SEQ`, `=` and `PAGE`/`PAGEREF` fields with `\* hebrew1`: 1–392 are correct; from 393 on, the field shows
+  "שגיאה! אין אפשרות לייצג את המספר בתבנית שצוינה." ("Error! Number cannot be represented in specified format").
+- `\* hebrew2` (alphabetic: one ת per full round of 22 letters, then a letter) fails the same way from 393.
+- Footnotes with `numFmt hebrew1` (read through NOTEREF fields): correct up to 392, an **empty** mark from 393.
+- mitmachim.top knows it as "באג שצג" (topic 33221, Dec 2021). It confirms the symptom only; no cause, version, or
+  Microsoft reply is given there.
+
+## 2. Call chain — VERIFIED (static disassembly + live breakpoint logging)
+```
+WWLIB!CchInsertLongNfc(…, n, nfc)          nfc: 45 = hebrew1, 47 = hebrew2, 2 = roman, 0 = arabic
+ └ WWLIB!CchLongToRgxchNfc(n, buf, nfc …)   thin wrapper
+   └ MSO!MsoCchFormatLongNfc(long n, wchar_t* buf, int nfc, int cch, WORD lid, int flags)   export ordinal 12096
+       ├ +0xC4  : checks that nfc has an "NfcMapping" entry (Oleo culture data)
+       └ +0x160 : formatter (RVA 0x4727A0)
+           ├ maps nfc to a numeral tag (Numbers_Hebrew1 / Numbers_Hebrew2)
+           ├ CMsoNumeralManager::HrGetNumeralByTag → CMsoNumeral object
+           ├ +0x89D: n < numeral.min (+0x8)  → return 0
+           ├ +0x8A6: n > numeral.max (+0xC) and (flags & 0x10) == 0 → return 0   ← THE 393 FAILURE
+           ├ hebrew2 (nfc 47) first writes U+200F (RLM)
+           └ CMsoNumeral::HrConvertNumber
+```
+A return of 0 makes Word show the error text in fields and an empty footnote mark.
+
+How it was found:
+1. Static byte scan of WWLIB for 392/393 constants. **DEAD END**: the only `3D 88 01 00 00` was part of a `mov`, not a compare.
+2. Public symbols listed number-format functions (`x wwlib!*Nfc*`). A live logging breakpoint showed
+   `CchInsertLongNfc → CchLongToRgxchNfc` running for both 392 and 393 with nfc 45.
+3. `uf /c` showed that CchLongToRgxchNfc only calls `MSO!MsoCchFormatLongNfc` (delay-load from mso.dll).
+4. Static reading of MsoCchFormatLongNfc: the nfc switch path for 45/47 reaches the min/max check at +0x89D/+0x8A6.
+- `wt` (watch-trace) of the whole field update. **DEAD END**: far too slow. Reading statically and then narrowing with
+  a few live checks is the method to use.
+- Calling MsoCchFormatLongNfc (ordinal 12096) or the inner formatter directly from Python with ctypes.
+  **DEAD END**: it returns 0 for every format, because the Oleo culture data and numeral manager are not set up outside Office.
+
+## 3. Where 392 comes from — VERIFIED (tools\numerals.ps1)
+- `CMsoNumeralManager::m_pnmDefaultInstance` holds the vector of loaded numerals (begin +0x50, end +0x58).
+  CMsoNumeral layout: +0x4 (another value set to max), +0x8 min, +0xC max, +0x60 flag, +0x68 tag pointer, +0x70 tag length.
+- Numerals are built by `CMsoNumeral::HrLoadNmbDataFromOdf`. It reads keyed values (Power, Separator, Sublevel,
+  patterns, dictionary) through `MsoOleoHrGetDataValuesRef`, from Office culture data in
+  `...\Microsoft Shared\Office16\Cultures\OFFICE.ODF`. That file is a resource-only PE with compressed data, so the keys
+  are not visible as text.
+- Live read from a hidden Word (non-invasive attach after formatting a hebrew1 field):
+  ```
+  Numbers_Hebrew1  min=1  max=392
+  Numbers_Hebrew2  min=1  max=392
+  ```
+  **392 is a data value in Office's Hebrew numeral definitions, not a constant in the code.**
+
+## 4. Raising max in memory — OBSERVED (tools\poke.ps1; throwaway hidden Word, no files changed)
+With max set to 999999 in memory:
+- hebrew1: 393–399 are correct (שצג…שצט). 400, 500, 600–1000 and 5000 give the error. 401 → א, 499 → צט, 1393 → שצג,
+  5787 → פז (all wrong).
+- hebrew2: correct to 394, then it starts over after 17 repeated ת.
+
+So the definition itself has no ת (400) and no thousands. Raising the limit is **not** a fix: the conversion for
+nfc 45/47 has to be replaced.
+
+## 5. Patch plan
+Option 1 (chosen, in progress): hook `MSO!MsoCchFormatLongNfc` in the Word process. For nfc 45/47 our code produces the
+gematria (ת…, תק…, thousands, ט״ו/ט״ז, and hebrew2 rules); every other nfc goes to the original function. No Office files
+are changed. Must not slow Word down.
+Option 2 (fallback): rewrite the Hebrew definitions in OFFICE.ODF. This needs its compression decoded, touches a signed
+file, and Office updates would overwrite it.
+
+## Working methods — what worked and what did not
+Worked (in order of payoff):
+- **Public symbols + static reading** (`cdb -z <dll>` with msdl symbols; `x` to list names, `uf /c` for a function's
+  calls, `uf` for its branches). This found the call chain, the MSO function and the min/max check without running Word.
+  It was the biggest win.
+- **Following the code down one level at a time** (wrapper → callee → helper) instead of searching the whole binary.
+- **One quick live check per question**: a hidden Word formats one field, then cdb attaches *non-invasively* (`-pv`),
+  reads or writes memory and detaches. No breakpoints, no waiting. This read max=392 and ran the "raise max" test in seconds.
+- **Test files written directly as docx XML**, with results read straight from Word fields over COM (not PDF text).
+- **Short, single-purpose scripts that print every step live.**
+
+Did not work / wasted time:
+- **Static byte-pattern scans** for constants (392/393, Hebrew letter tables). They gave false positives (a `mov`
+  that looked like `cmp`) and missed data-driven limits.
+- **Brute live tracing**: `wt` (watch-trace) of a whole field update, or a breakpoint on every basic block. Far too
+  slow (minutes with no result), and it got interrupted. Narrow statically first and only then check live.
+- **Breakpoint commands with `gu`** inside cdb event handlers: the debugger skips them ("commands were skipped").
+- **Guessing function roles from names** without confirming in code (the user stopped this: work from traced facts).
+- **Calling Office internals bare from Python** (ctypes): they need Office's culture data and numeral manager set up,
+  so they return 0.
+- **Exporting to PDF and extracting text** to read results: indirect and fragile. Read field results over COM instead.
+- **Process hygiene**: never kill Word/cdb by name (other sessions run their own). Only stop PIDs this work started.
+
+## 6. Hook (option 1) — hook\hebnum.c, inject.py, verify.ps1, timing.ps1
+- hebnum.dll inline-hooks `MsoCchFormatLongNfc`, found by ordinal 12096. It first checks the 15-byte prologue
+  (`48 89 5C 24 20 55 56 57 48 81 EC 40 02 00 00`) and does nothing on any other build.
+  nfc 45/47 are produced by the DLL; all other formats go to the original function.
+- Test-loaded into a hidden Word with CreateRemoteThread(LoadLibraryW). This is for testing only; no permanent loader yet.
+- **Correctness — OBSERVED (verify.ps1):** 1–392 are identical to Word's own output (0 differences, hebrew1 and hebrew2).
+  Above that: 393 שצג, 400 ת, 415 תטו, 500 תק, 900 תתק, 999 תתקצט. roman is unchanged.
+- Open issue: thousands carry no mark (1000 → "א", 5787 → "התשפז"), so 1000 looks the same as 1. A thousands
+  convention has to be chosen. hebrew2 still falls back to Office (the error) when more than ~510 ת would be needed (5787).
+- **Speed — VERIFIED no slowdown** (timing.ps1, re-run on a quiet machine, alternating order, 9 updates of 392 fields):
+  hooked 817 / 922 ms vs plain 866 / 906 ms. The earlier gap (hooked 8692 / 3327 vs plain 6537 / 2222 ms) came from
+  background load on the PC (±2.5× noise within the same mode), not from the hook.
+
+## 7. Who calls the converter — VERIFIED (tools\callers.ps1, one logging breakpoint, nfc 45)
+Every call reaches MSO through `wwlib!CchLongToRgxchNfc+0x73`. One level up, the context shows:
+| Caller of CchLongToRgxchNfc | Context |
+|---|---|
+| `CchInsertLongNfc+0x60` | fields (`=`, SEQ…) |
+| `CchXchFootnote+0xbf` | footnote / endnote marks |
+| `CxchPgnFromDocDocMomCpMom+0x296` | page numbers (PAGE in headers) |
+| `FUpdateStatusBar+0x236` | status bar page display |
+So a separate footnote style is possible, but the hook must look 2 frames up (e.g. RtlCaptureStackBackTrace) and
+recognise CchXchFootnote's return site. Public symbols are not available on users' machines, so this needs a
+per-build offset or a byte-signature check.
+
+## 8. Hebrew numeral conventions — research (agent, main source en.wikipedia.org/wiki/Hebrew_numerals)
+- 15/16 are always ט״ו / ט״ז (in use since the Middle Ages; י״ה / י״ו are obsolete).
+- Marks: gershayim before the last letter (שצ״ג); geresh after a single letter (ה׳); Unicode U+05F3/U+05F4 or ASCII ' ";
+  or no marks (common for chapters, pages and footnotes).
+- Reordering to avoid bad words (customary; no source for a complete list): 270 ער, 272 ערב, 274 עדר, 298 רחצ,
+  304 דש, 344 שדמ, 670 תער, 698 תרחצ, optionally 744 תשדמ. Only ער and דש are applied consistently.
+- 500–999: repeated ת (ת״ק … תתקצ״ט) is standard; final letters ך ם ן ף ץ = 500–900 are rare (kabbalistic).
+- Thousands: letter + geresh (ה׳תשפ״ז, standard); same with a space (ה׳ תשפ״ז); thousands dropped (תשפ״ז, years);
+  the word written out (אלף שצ״ג, ה׳ אלפים); 1,000,000 as a word.
+- Lists: gematria continuation (כ״ג) is most common in seforim; Word's hebrew2 is alphabetic, with one ת per round of 22.
+- Seforim styles to note: brackets (א) [א] א) א., daf/amud ע״א/ע״ב or ב. / ב:.
+
+## 9. Integration into KleiKodesh (KleiKodeshVsto\DocDesign\DocDesignTaskPane\HebrewNumbering\)
+- native\hebnum.c (+ build.cmd, prebuilt hebnum.dll, unittest.py): settings through `HebnumConfigure(enabled, marks,
+  footnoteMarksNone, taboo, thousands, alphabetic)`; a pure `HebnumFormat` export for tests. Footnote marks are recognised
+  by the bytes before CchXchFootnote's call (`44 8B CD 0F 48 CE 66 89 44 24 20 E8`, unique in WWLIB; looked up 2 frames
+  up with RtlCaptureStackBackTrace). Final letters were left out (user's decision).
+- unittest.py: every option passes (0 failures). verify.ps1 with the new DLL: 1–392 match Word exactly.
+- HebrewNumberingFix.cs: `Load()` from ThisAddIn_Startup (64-bit only), LoadLibrary beside the assembly, `Apply()` sends
+  the registry settings (KleiKodesh\DocDesign\HebNum*). HebrewNumberingViewModel + a "מספור עברי" section in
+  DocDesignView: on/off, marks, footnote marks none, thousands, avoided combinations, alphabetic style. Every change
+  saves, applies, updates Hebrew fields in all stories and repaginates.
+- The DocDesignTaskPane library builds; hebnum.dll is copied as content.
+- **Gotcha, VERIFIED:** VSTO shadow-copies add-in assemblies to a cache folder, so `Assembly.Location` has no hebnum.dll
+  beside it and LoadLibrary failed silently. Use `new Uri(Assembly.CodeBase).LocalPath`. After that fix, a hidden Word
+  with the registered add-in (bin\Release) loads hebnum.dll by itself: 393 שצג, 500 תק, 5787 ה׳תשפז (hook\addintest.ps1).
+- **Pane test, VERIFIED (hook\panetest.ps1, UI Automation):** every combo option, on/off and reset change field results live.
+- **Footnote marks were stale, VERIFIED:** a fresh Word with gershayim saved draws footnote marks שצ״ב (hook\fnfresh.ps1),
+  but a live setting change did not redraw them (Repaginate is not enough). Fix: RefreshActiveDocument toggles each
+  section's Hebrew footnote/endnote NumberStyle away and back (one custom undo record). Now redraws live.
+- **"No marks in footnotes" never applied, VERIFIED:** the fixed `RtlCaptureStackBackTrace(2,1)` depth missed
+  CchXchFootnote's return site. Fix: scan the first 5 frames for the signature (hook\fnfresh-none.ps1 now plain שצב).
+- **Screenshots: window-only (hook\shotwin.ps1, PrintWindow).** Never CopyFromScreen: a covered test window captured
+  another window from the user's screen. PrintWindow output of RTL Word is mirrored and the WPF pane is black; fine for checks.
+
+## Log
+- 2026-12-09: sections 1–4 found; option 1 chosen.
+- 2026-12-09: hook built and verified correct; speed comparison inconclusive (section 6). Work paused by user.
+- 2026-12-09: integration; pane test passes; footnote redraw and footnote-context fixes (section 9).
+
+---
+# Case 2: run-in footnotes (הערות ברצף) — research log
+Goal: lay out all of a page's footnotes as one run-in paragraph (notes follow each other on the same line), in 1 or 2
+columns, with an on/off toggle in KleiKodesh (same loader as hebnum).
+Also wanted: a setting for the gap between footnote columns (Word has no option for it).
+Both the toggle and the gap setting go into the KleiKodesh VSTO task pane.
+
+## 1. First symbol survey — OBSERVED (cdb -z WWLIB.DLL, `x wwlib!*Ftn*`)
+- Word already has footnote columns: `HrOamFtnGetLayoutColumns` (Footnote Options → Columns, Word 2013+). So 2 columns
+  may come from Word itself; only the run-in flow is missing.
+- Also present: `BinaryDocumentProperties::GetFtnLayoutLikeWW8` (a compatibility flag for footnote layout).
+- The page/footnote layout itself is probably in the page layout engine, not in functions named *Ftn*. Next: find it.
+
+## Log
+- 2026-12-09: case opened; first symbol survey.
