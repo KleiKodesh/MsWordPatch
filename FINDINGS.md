@@ -312,3 +312,7 @@ typed before each paragraph mark + DefaultTabStop=0 (.docx); fallback = line bre
 - 2026-12-10: the exit 137 in one injected run was the user stopping the process, not a crash. No crash seen.
 - Open: RTL/Hebrew text, tables, multi-column, Distribute paragraphs with one line, speed check, add-in loader + setting.
 - 2026-12-10 VERIFIED (`centerlast\addintest.ps1`): wired into the add-in (DocDesignTaskPane\CenterLastLinePatch). Setting CenterLastLineMode (0 tab hack, default; 1 clean). Clean: registered add-in loads centerlast.dll and the Distribute last line renders centered (addin1.png); mode 0: DLL not loaded, Word unchanged (addin0.png).
+- 2026-12-10 VERIFIED (`centerlast\cases.ps1`, cases0/1.png): Hebrew RTL paragraph, one-line paragraph, table cell and
+  2-column text all get the last line centered with the hook; full lines stay distributed.
+- 2026-12-10 VERIFIED (`centerlast\timing.ps1`): 3000 Distribute paragraphs (251 pages), Repaginate, fresh Word per run,
+  alternating, 5 each: median 4870 ms without hook, 4474 ms with: no measurable cost (noise ~40%).
