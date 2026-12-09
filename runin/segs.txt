@@ -1,0 +1,4 @@
+.reload /f
+uf wwlib!FserrGetFootnoteSegment
+uf wwlib!FserrGetEndnoteSegment
+q

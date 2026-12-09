@@ -289,6 +289,20 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
   page); the pane keeps that step so the screen redraws too.
 - Dead end: Microsoft Print to PDF from a hidden Word hung (dialog); PDF via SaveAs2 is enough (user, 2026-12-10).
 
+## 8. Run-in, "one segment" route: what a segment is — OBSERVED (static uf; runin\limlog.ps1, segs.out)
+- `FserrGetFootnoteSegment(client, nmFtn, out seg)` = `GetNm1(3, [nm+10] doc, CpCmnm(nmFtn), out)`: a segment is only
+  a name (kind 3, footnote subdoc, start cp). `FserrGetEndnoteSegment` builds the same kind of name, but with the
+  endnote subdoc and the cp of the section's FIRST endnote (CpFirstRef / CpAdvanceRMFtn), and reports one per section.
+  So "one segment" only decides where the paragraph walk starts; where it stops is decided while walking.
+- Live, 3 footnotes (texts at cp 2/11/20 in the footnote story): Word asks FserrGetFirstPara for segments with start cp
+  0, 9, 18 (one per footnote, start = the footnote's own paragraph incl. its mark), then FserrGetNextPara once each,
+  which goes through `FserrGetNextPara_FromSegmentInformation` (the newer path) and ends the segment.
+  `FCpLimSeg` (the old "segment ends here" test) was NOT called: DEAD END for footnotes on this build.
+- Next: read `FserrGetNextPara_FromSegmentInformation` / `GetCaFromCmnmseg` (the segment's cp range comes from the
+  segment information). Idea: let footnote N's segment continue into N+1's paragraph and report N+1 as no
+  separate segment; then the style-separator / specVanish join would work as it does for endnotes. Risk: page breaks
+  (N+1's reference may land on the next page).
+
 ## Log
 - 2026-12-09: case opened; first symbol survey.
 - 2026-12-09: column gap mapped (section 2); hidden paragraph marks tried (section 3).
@@ -296,6 +310,7 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
 - 2026-12-09: run-in path mapped to FserrFormatLine (section 5); approach planned, not yet proven.
 - 2026-12-10: endnote VBA hack analysed (section 6); endnotes = one segment per section, footnotes = one each.
 - 2026-12-10: gap put into the VSTO (section 7), verified through the add-in and in saved PDF; live change verified.
+- 2026-12-10: run-in: footnote segments = start cp only; footnotes use the FromSegmentInformation path, not FCpLimSeg (section 8).
 
 # Case 3: Center last line of justified paragraphs (hackless)
 

@@ -1,0 +1,221 @@
+﻿
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.047 seconds
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 46
+
+Microsoft (R) Windows Debugger Version 10.0.29708.1000 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+
+Loading Dump File [C:\Program Files\Microsoft Office\root\Office16\WWLIB.DLL]
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+Symbol search path is: srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols
+Executable search path is: 
+ModLoad: 00000001`80000000 00000001`83aad000   C:\Program Files\Microsoft Office\root\Office16\WWLIB.DLL
+WWLIB!DllMainCRTStartup:
+00000001`80448560 48895c2408      mov     qword ptr [rsp+8],rbx ss:00000000`00000008=????????????????
+0:000> .reload /f
+.
+0:000> uf wwlib!FserrGetFootnoteSegment
+WWLIB!FserrGetFootnoteSegment:
+00000001`8080e9e0 48895c2410      mov     qword ptr [rsp+10h],rbx
+00000001`8080e9e5 4889742418      mov     qword ptr [rsp+18h],rsi
+00000001`8080e9ea 57              push    rdi
+00000001`8080e9eb 4883ec30        sub     rsp,30h
+00000001`8080e9ef 488bf1          mov     rsi,rcx
+00000001`8080e9f2 498bf8          mov     rdi,r8
+00000001`8080e9f5 488bca          mov     rcx,rdx
+00000001`8080e9f8 488bda          mov     rbx,rdx
+00000001`8080e9fb e8f0e083ff      call    WWLIB!CpCmnm (00000001`8004caf0)
+00000001`8080ea00 488b5310        mov     rdx,qword ptr [rbx+10h]
+00000001`8080ea04 448bc0          mov     r8d,eax
+00000001`8080ea07 b903000000      mov     ecx,3
+00000001`8080ea0c 48897c2420      mov     qword ptr [rsp+20h],rdi
+00000001`8080ea11 e8de08a6ff      call    WWLIB!GetNm1 (00000001`8026f2f4)
+00000001`8080ea16 488b4610        mov     rax,qword ptr [rsi+10h]
+00000001`8080ea1a c644244101      mov     byte ptr [rsp+41h],1
+00000001`8080ea1f 448a88c5000000  mov     r9b,byte ptr [rax+0C5h]
+00000001`8080ea26 44884c2440      mov     byte ptr [rsp+40h],r9b
+00000001`8080ea2b 0fb74c2440      movzx   ecx,word ptr [rsp+40h]
+00000001`8080ea30 e87b389cff      call    WWLIB!FWladInval (00000001`801d22b0)
+00000001`8080ea35 84c0            test    al,al
+00000001`8080ea37 7512            jne     WWLIB!FserrGetFootnoteSegment+0x6b (00000001`8080ea4b)
+
+WWLIB!FserrGetFootnoteSegment+0x59:
+00000001`8080ea39 488b5c2448      mov     rbx,qword ptr [rsp+48h]
+00000001`8080ea3e 33c0            xor     eax,eax
+00000001`8080ea40 488b742450      mov     rsi,qword ptr [rsp+50h]
+00000001`8080ea45 4883c430        add     rsp,30h
+00000001`8080ea49 5f              pop     rdi
+00000001`8080ea4a c3              ret
+
+WWLIB!FserrGetFootnoteSegment+0x6b:
+00000001`8080ea4b 488b4e10        mov     rcx,qword ptr [rsi+10h]
+00000001`8080ea4f 488bd3          mov     rdx,rbx
+00000001`8080ea52 4c8b07          mov     r8,qword ptr [rdi]
+00000001`8080ea55 4881c130020000  add     rcx,230h
+00000001`8080ea5c ff151e9ca302    call    qword ptr [WWLIB!_imp_?AssignParentChildLinkLexiconLDQEAAXPEAUfsnameclientPTLS7 (00000001`83248680)]
+00000001`8080ea62 ebd5            jmp     WWLIB!FserrGetFootnoteSegment+0x59 (00000001`8080ea39)
+0:000> uf wwlib!FserrGetEndnoteSegment
+WWLIB!FserrGetEndnoteSegment:
+00000001`8035ca00 4053            push    rbx
+00000001`8035ca02 55              push    rbp
+00000001`8035ca03 56              push    rsi
+00000001`8035ca04 57              push    rdi
+00000001`8035ca05 4156            push    r14
+00000001`8035ca07 4157            push    r15
+00000001`8035ca09 4883ec48        sub     rsp,48h
+00000001`8035ca0d 488bf9          mov     rdi,rcx
+00000001`8035ca10 4d8bf9          mov     r15,r9
+00000001`8035ca13 488bca          mov     rcx,rdx
+00000001`8035ca16 4d8bf0          mov     r14,r8
+00000001`8035ca19 488bda          mov     rbx,rdx
+00000001`8035ca1c e8cf00cfff      call    WWLIB!CpCmnm (00000001`8004caf0)
+00000001`8035ca21 41c70600000000  mov     dword ptr [r14],0
+00000001`8035ca28 8bf0            mov     esi,eax
+00000001`8035ca2a 488b4b10        mov     rcx,qword ptr [rbx+10h]
+00000001`8035ca2e c784248800000000000000 mov dword ptr [rsp+88h],0
+00000001`8035ca39 e86a010000      call    WWLIB!FEdnsPdod (00000001`8035cba8)
+00000001`8035ca3e 84c0            test    al,al
+00000001`8035ca40 0f8452010000    je      WWLIB!FserrGetEndnoteSegment+0x198 (00000001`8035cb98)
+
+WWLIB!FserrGetEndnoteSegment+0x46:
+00000001`8035ca46 488b4710        mov     rax,qword ptr [rdi+10h]
+00000001`8035ca4a 80785000        cmp     byte ptr [rax+50h],0
+00000001`8035ca4e 0f8544010000    jne     WWLIB!FserrGetEndnoteSegment+0x198 (00000001`8035cb98)
+
+WWLIB!FserrGetEndnoteSegment+0x54:
+00000001`8035ca54 4c8b4310        mov     r8,qword ptr [rbx+10h]
+00000001`8035ca58 488d4c2430      lea     rcx,[rsp+30h]
+00000001`8035ca5d 448bce          mov     r9d,esi
+00000001`8035ca60 488bd7          mov     rdx,rdi
+00000001`8035ca63 e800959c00      call    WWLIB!PcaEndnoteSection (00000001`80d25f68)
+00000001`8035ca68 488b5310        mov     rdx,qword ptr [rbx+10h]
+00000001`8035ca6c 448bc6          mov     r8d,esi
+00000001`8035ca6f 488b8f30010000  mov     rcx,qword ptr [rdi+130h]
+00000001`8035ca76 e8e5aef1ff      call    WWLIB!CpLimSectL (00000001`80277960)
+00000001`8035ca7b 8b742434        mov     esi,dword ptr [rsp+34h]
+00000001`8035ca7f 3bc6            cmp     eax,esi
+00000001`8035ca81 0f8c11010000    jl      WWLIB!FserrGetEndnoteSegment+0x198 (00000001`8035cb98)
+
+WWLIB!FserrGetEndnoteSegment+0x87:
+00000001`8035ca87 8b542430        mov     edx,dword ptr [rsp+30h]
+00000001`8035ca8b 4c8d842488000000 lea     r8,[rsp+88h]
+00000001`8035ca93 488b4b10        mov     rcx,qword ptr [rbx+10h]
+00000001`8035ca97 41b958070000    mov     r9d,758h
+00000001`8035ca9d e8620d0a00      call    WWLIB!CpFirstRef (00000001`803fd804)
+00000001`8035caa2 8be8            mov     ebp,eax
+00000001`8035caa4 8b842488000000  mov     eax,dword ptr [rsp+88h]
+00000001`8035caab 3b442430        cmp     eax,dword ptr [rsp+30h]
+00000001`8035caaf 0f8ce3000000    jl      WWLIB!FserrGetEndnoteSegment+0x198 (00000001`8035cb98)
+
+WWLIB!FserrGetEndnoteSegment+0xb5:
+00000001`8035cab5 3bc6            cmp     eax,esi
+00000001`8035cab7 0f8ddb000000    jge     WWLIB!FserrGetEndnoteSegment+0x198 (00000001`8035cb98)
+
+WWLIB!FserrGetEndnoteSegment+0xbd:
+00000001`8035cabd 488b4b10        mov     rcx,qword ptr [rbx+10h]
+00000001`8035cac1 4c8d842488000000 lea     r8,[rsp+88h]
+00000001`8035cac9 41b958070000    mov     r9d,758h
+00000001`8035cacf 8bd6            mov     edx,esi
+00000001`8035cad1 e82e0d0a00      call    WWLIB!CpFirstRef (00000001`803fd804)
+00000001`8035cad6 803dbb6dbe0200  cmp     byte ptr [WWLIB!`Model::Comment2ThreadCollection::Comment2ThreadDefiningLim::SetThreadForRange'::`2'::fAvoidUnsafeMove+0x140 (00000001`82f43898)],0
+00000001`8035cadd 8bf0            mov     esi,eax
+00000001`8035cadf 7d0d            jge     WWLIB!FserrGetEndnoteSegment+0xee (00000001`8035caee)
+
+WWLIB!FserrGetEndnoteSegment+0xe1:
+00000001`8035cae1 488d0db06dbe02  lea     rcx,[WWLIB!`Model::Comment2ThreadCollection::Comment2ThreadDefiningLim::SetThreadForRange'::`2'::fAvoidUnsafeMove+0x140 (00000001`82f43898)]
+00000001`8035cae8 ff159295ee02    call    qword ptr [WWLIB!_imp_?EvaluateChangeGateOptimizedABMsoAEBA_NXZ (00000001`83246080)]
+
+WWLIB!FserrGetEndnoteSegment+0xee:
+00000001`8035caee 488b4b10        mov     rcx,qword ptr [rbx+10h]
+00000001`8035caf2 488b89c0040000  mov     rcx,qword ptr [rcx+4C0h]
+00000001`8035caf9 e85628d3ff      call    WWLIB!UD::GetEndnoteDocument (00000001`8008f354)
+00000001`8035cafe 488bc8          mov     rcx,rax
+00000001`8035cb01 448bc6          mov     r8d,esi
+00000001`8035cb04 8bd5            mov     edx,ebp
+00000001`8035cb06 e8a93c6901      call    WWLIB!CpAdvanceRMFtn (00000001`819f07b4)
+00000001`8035cb0b 8be8            mov     ebp,eax
+00000001`8035cb0d 3bc6            cmp     eax,esi
+00000001`8035cb0f 0f8483000000    je      WWLIB!FserrGetEndnoteSegment+0x198 (00000001`8035cb98)
+
+WWLIB!FserrGetEndnoteSegment+0x115:
+00000001`8035cb15 41c70601000000  mov     dword ptr [r14],1
+00000001`8035cb1c 803d756dbe0200  cmp     byte ptr [WWLIB!`Model::Comment2ThreadCollection::Comment2ThreadDefiningLim::SetThreadForRange'::`2'::fAvoidUnsafeMove+0x140 (00000001`82f43898)],0
+00000001`8035cb23 7d0d            jge     WWLIB!FserrGetEndnoteSegment+0x132 (00000001`8035cb32)
+
+WWLIB!FserrGetEndnoteSegment+0x125:
+00000001`8035cb25 488d0d6c6dbe02  lea     rcx,[WWLIB!`Model::Comment2ThreadCollection::Comment2ThreadDefiningLim::SetThreadForRange'::`2'::fAvoidUnsafeMove+0x140 (00000001`82f43898)]
+00000001`8035cb2c ff154e95ee02    call    qword ptr [WWLIB!_imp_?EvaluateChangeGateOptimizedABMsoAEBA_NXZ (00000001`83246080)]
+
+WWLIB!FserrGetEndnoteSegment+0x132:
+00000001`8035cb32 488b4b10        mov     rcx,qword ptr [rbx+10h]
+00000001`8035cb36 488b89c0040000  mov     rcx,qword ptr [rcx+4C0h]
+00000001`8035cb3d e81228d3ff      call    WWLIB!UD::GetEndnoteDocument (00000001`8008f354)
+00000001`8035cb42 488bd0          mov     rdx,rax
+00000001`8035cb45 4c897c2420      mov     qword ptr [rsp+20h],r15
+00000001`8035cb4a 448bc5          mov     r8d,ebp
+00000001`8035cb4d b903000000      mov     ecx,3
+00000001`8035cb52 e89d27f1ff      call    WWLIB!GetNm1 (00000001`8026f2f4)
+00000001`8035cb57 488b4710        mov     rax,qword ptr [rdi+10h]
+00000001`8035cb5b c684248900000001 mov     byte ptr [rsp+89h],1
+00000001`8035cb63 8a88c5000000    mov     cl,byte ptr [rax+0C5h]
+00000001`8035cb69 888c2488000000  mov     byte ptr [rsp+88h],cl
+00000001`8035cb70 0fb78c2488000000 movzx   ecx,word ptr [rsp+88h]
+00000001`8035cb78 e83357e7ff      call    WWLIB!FWladInval (00000001`801d22b0)
+00000001`8035cb7d 84c0            test    al,al
+00000001`8035cb7f 7417            je      WWLIB!FserrGetEndnoteSegment+0x198 (00000001`8035cb98)
+
+WWLIB!FserrGetEndnoteSegment+0x181:
+00000001`8035cb81 488b4f10        mov     rcx,qword ptr [rdi+10h]
+00000001`8035cb85 488bd3          mov     rdx,rbx
+00000001`8035cb88 4d8b07          mov     r8,qword ptr [r15]
+00000001`8035cb8b 4881c130020000  add     rcx,230h
+00000001`8035cb92 ff15e8baee02    call    qword ptr [WWLIB!_imp_?AssignParentChildLinkLexiconLDQEAAXPEAUfsnameclientPTLS7 (00000001`83248680)]
+
+WWLIB!FserrGetEndnoteSegment+0x198:
+00000001`8035cb98 33c0            xor     eax,eax
+00000001`8035cb9a 4883c448        add     rsp,48h
+00000001`8035cb9e 415f            pop     r15
+00000001`8035cba0 415e            pop     r14
+00000001`8035cba2 5f              pop     rdi
+00000001`8035cba3 5e              pop     rsi
+00000001`8035cba4 5d              pop     rbp
+00000001`8035cba5 5b              pop     rbx
+00000001`8035cba6 c3              ret
+0:000> q
+quit:
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\atlmfc.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\concurrency.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\cpp_rest.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\ObjectiveC.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\stl.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Data.Json.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\Windows.Media.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\windows.natvis'
+NatVis script unloaded from 'C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2612.1001.0_x64__8wekyb3d8bbwe\amd64\Visualizers\winrt.natvis'
