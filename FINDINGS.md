@@ -274,6 +274,9 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
   A change re-lays the active document by switching each section's footnote LayoutColumns away and back (one undo record).
 - Test through the registered add-in (no injection), 2 footnote columns, gap between column starts (COM / PDF via
   SaveAs2): Word's own 225.75 / 225.7 pt; gap 0 → 207.8 / 207.7; 1" → 243.8 / 243.7. Saved PDF = screen.
+- Live change in an open document (runin\livegap.ps1): new gap sent to the loaded DLL → second-column x 320.9 →
+  302.9 (gap 0) → 338.9 (1"), already before the LayoutColumns away-and-back step (COM position reads re-lay the
+  page); the pane keeps that step so the screen redraws too.
 - Dead end: Microsoft Print to PDF from a hidden Word hung (dialog); PDF via SaveAs2 is enough (user, 2026-12-10).
 
 ## Log
@@ -282,7 +285,7 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
 - 2026-12-09: gap hook built and verified live (section 4).
 - 2026-12-09: run-in path mapped to FserrFormatLine (section 5); approach planned, not yet proven.
 - 2026-12-10: endnote VBA hack analysed (section 6); endnotes = one segment per section, footnotes = one each.
-- 2026-12-10: gap put into the VSTO (section 7), verified through the add-in and in saved PDF.
+- 2026-12-10: gap put into the VSTO (section 7), verified through the add-in and in saved PDF; live change verified.
 
 # Case 3: Center last line of justified paragraphs (hackless)
 
