@@ -506,3 +506,22 @@ width from paragraph start to the end of the first space, for the window lines o
   marker); measured only in page-unit passes. Window table now keyed by first-line cp + k (indents differ once W is
   applied). FLILS::CpMin and LserrQueryLineCpPpointCore are called directly: their first bytes are checked too.
   Without the DLL, the file shows the add-in's last measured W.
+- VERIFIED (exact key, `hangwin.c`): the paragraph's first-line cp = what ApplyPapToLine compares with:
+  `Am::FUseParaClientExtraProp` (RVA 0x67800) ? `ParaClientExtraProperty::CpFirstLineTemp`(`ParaClientExtrapropGetOrCreate`(pc))
+  (0x55350 / 0x67820) : `lsparaclient::CpFirstLineTemp_Deprecated`(pc) (0x1489350). Table keyed by document
+  (DOD* = [[pc+8]+0xf0]) + that cp. Earlier "nearest owner" lookup fell back to the previous paragraph after edits
+  (stale entry, window one line too long) - replaced.
+- VERIFIED (`hangfirst\stress.ps1` + `checkpdf.py`: N docs x M paragraphs, Hebrew/English, k 1-2, stored W x0.6-1.4,
+  PDF per round, letters inserted/deleted between rounds; pixel check of every paragraph's line starts via Ghostscript):
+  3x30 x2 rounds all pass. 3x120 and 4x200: 1-3 "line 4" failures per doc - DEAD END as a DLL bug: they were checker
+  artifacts, 1-2 px specks (a letter's dot alone in a pixel row band) read as a line; the rendered pages are right.
+  Also a short last line split into two bands (ascender tops 1px above the body). Checker now drops bands < 5px wide
+  and < 6px tall, and merges bands <= 2px apart. Final: 4 docs x 200 paragraphs x 3 layouts (2 edit rounds), seed 11:
+  1956 window-paragraph checks, 0 failures. Separately the window table was a 256-slot ring, too small for a
+  book (or several docs): evicted paragraphs would lose line count and W. Replaced by a 65536-slot hash table
+  (doc, cp), linear probe 64. Checker note: COM Information(5) is unreliable for RTL / line ends - used only as a hint,
+  snapped to the line-1 gap end (gap >= 6px).
+- VERIFIED speed (`hangfirst\timing.ps1`, 300 window paragraphs, fresh hidden Word per run, DLL on/off alternating, median
+  of 5): layout 898 vs 901 ms, PDF export 56.6 vs 56.7 s. No measurable cost.
+- Skip settings (style list, minimum lines): applied by the add-in before either mode (`ValidParagraphs`); a skipped
+  paragraph gets no marker, and the DLL acts only on marker indents.
