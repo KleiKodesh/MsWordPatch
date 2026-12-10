@@ -328,6 +328,14 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
 - `FVanishRun` (single exit +0x144, cp in r14d) is NOT called for an ordinary (not hidden) paragraph mark: forcing
   its answer at footnote 1's mark did nothing (bp never hit). FVanishRun is only asked about runs already flagged
   vanish. DEAD END as the join point.
+- Layout paragraph end: `FserrGetCpLimPara(client, CMNM* para, cp, long* outCpLim, …)`, single exit `+0x49`
+  (rbx = out, rsi = para CMNM; doc kind at [[rsi+10]+0x90]). Poke (with the segment poke): footnote 1's paragraph
+  end 15 → 29 took effect (PL lim=29), but the PDF is unchanged: the line still breaks at footnote 1's mark. The
+  line fetcher ends a line on any visible paragraph mark. OBSERVED.
+- Hidden runs reach `FVanishRun` only through `LSPlus::Staging::FetchVanishRun+0x13d` (after
+  SyncWordChpFromRunProp) or `LserrFetchUntilVisibleCompatClient+0x1de`; the choice that a run is hidden is made
+  before, in the run fetch (`LSPlus::Callbacks::LserrFetchRunWithoutSpans`), from the run's CHP. Next target: make
+  footnote N's mark run come out as hidden there (in memory), with the segment + paragraph-end pokes.
 - Next for the join: (1) where the layout paragraph's limit is set (`FserrGetCpLimParaNew`, called from the next-para
   path) so footnote 1's paragraph does not end at its mark; (2) the mark's CHP at fetch (LSPlus::Staging fetch) so it
   is seen as vanish in memory. Then (3) drop the joined footnote's own segment (FserrGetFootnotes) and (4) keep
@@ -343,6 +351,7 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
 - 2026-12-10: run-in: footnote segments = start cp only; footnotes use the FromSegmentInformation path, not FCpLimSeg (section 8).
 - 2026-12-10: join mechanism found: FVanishRun / FUnvanishEOP inside one segment (section 9).
 - 2026-12-10: poke: one segment can hold two footnotes (VERIFIED); FVanishRun not the join point (section 10).
+- 2026-12-10: paragraph-end poke works but line still breaks at the mark; next: run fetch CHP (section 10).
 
 # Case 3: Center last line of justified paragraphs (hackless)
 

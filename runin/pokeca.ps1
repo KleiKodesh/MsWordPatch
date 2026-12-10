@@ -1,13 +1,13 @@
 # pokeca.ps1 : poke test (throwaway hidden Word + cdb). At wwlib!GetCaFromCmnmseg's return, footnote segment ranges
 # (doc kind 0x800) starting at 0 get cpLim widened to the end of footnote 2, so footnote 1's segment walks on into
 # footnote 2's text. Then saves a PDF and prints its text, to see where footnote 2's text is drawn.
-param([switch]$NoPoke, [switch]$Join)
+param([switch]$NoPoke, [switch]$Join, [switch]$Para)
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $s = $PSScriptRoot
 $cdb = "$env:LOCALAPPDATA\Microsoft\WindowsApps\cdbX64.exe"
 $sym = "srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols"
 $log = "$s\pokeca.log"; Remove-Item $log -ErrorAction SilentlyContinue
-$tag = if ($NoPoke) { 'nopoke' } elseif ($Join) { 'join' } else { 'poke' }
+$tag = if ($NoPoke) { 'nopoke' } elseif ($Para) { 'para' } elseif ($Join) { 'join' } else { 'poke' }
 $pdf = "$s\pdfout\pokeca-$tag.pdf"; Remove-Item $pdf -ErrorAction SilentlyContinue
 $before = @(Get-Process WINWORD -ErrorAction SilentlyContinue | ForEach-Object Id)
 Write-Host "starting hidden Word..."
@@ -26,7 +26,8 @@ try {
   $mark = $d.Footnotes.Item(1).Range.End + 1   # footnote 1's paragraph mark after the 'y' edit (segment lim - 1)
   $jb = if ($Join) { "bp wwlib!FVanishRun+0x144 "".if (@r14d == 0n$mark) { r al=1; .printf \""VPOKE\\n\"" }; gc""" } else { '' }
   Write-Host "join poke at cp $mark : $Join"
-  @($bp, $jb, '.printf "BREAKPOINTS SET\n"', 'g') | Set-Content "$s\pokeca.txt" -Encoding ascii
+  $pb = if ($Para) { "bp wwlib!FserrGetCpLimPara+0x49 "".if ((dwo(poi(@rsi+10)+90) == 0x800) & (dwo(@rbx) == 0n$($mark + 1))) { ed @rbx 0n$lim; .printf \""PPOKE\\n\"" }; .printf \""PL lim=%d\\n\"", dwo(@rbx); gc""" } else { '' }
+  @($bp, $jb, $pb, '.printf "BREAKPOINTS SET\n"', 'g') | Set-Content "$s\pokeca.txt" -Encoding ascii
   $p = Start-Process $cdb -ArgumentList "-p $wpid -y `"$sym`" -logo `"$log`" -cf `"$s\pokeca.txt`"" -WindowStyle Hidden -PassThru
   Write-Host "Word $wpid, cdb $($p.Id); waiting..."
   for ($i = 0; $i -lt 240; $i++) { Start-Sleep -Milliseconds 500; if ((Test-Path $log) -and (Select-String -Path $log -Pattern 'BREAKPOINTS SET' -Quiet)) { break } }
@@ -40,4 +41,4 @@ try {
   if ($p) { Stop-Process -Id $p.Id -Force -Confirm:$false -ErrorAction SilentlyContinue }
   Stop-Process -Id $wpid -Force -Confirm:$false -ErrorAction SilentlyContinue; Write-Host "stopped Word $wpid"
 }
-Get-Content $log | Where-Object { $_ -match '^(CA|POKED|VPOKE)' } | Group-Object | ForEach-Object { "{0,4} {1}" -f $_.Count, $_.Name }
+Get-Content $log | Where-Object { $_ -match '^(CA|POKED|VPOKE|PPOKE|PL)' } | Group-Object | ForEach-Object { "{0,4} {1}" -f $_.Count, $_.Name }

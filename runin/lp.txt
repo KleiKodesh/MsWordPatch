@@ -1,0 +1,4 @@
+.reload /f
+uf wwlib!FserrGetCpLimPara
+uf wwlib!FserrGetCpLimParaNew
+q
