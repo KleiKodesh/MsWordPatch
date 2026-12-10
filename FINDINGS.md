@@ -742,3 +742,7 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
 - Typesetting standard (researched 2026-12-10): LaTeX manyfoot `para` = `\footglue = 1em plus.3em minus.3em` in the
   footnote size, inserted after each run-in note; bigfoot uses `1em minus 0.5em`. No Hebrew-specific source found.
   Add-in gap set to 1 em of the note's font size (was 0.9). The old macro's single space (~0.25 em) is narrower.
+- VERIFIED (`hangfirst\closetest.ps1`, 2026-12-10): the window table frees a closed document's entries. Hook on
+  `DOD::~DOD` (RVA 0xf2ec80, prologue `40 53 55 56 57 41 56 48 83 EC 20 48 8B D9`; rcx = the DOD*, the same key the
+  table uses). The table grows without limit (doubles at 3/4) and is rebuilt smaller after a close. Live: 2 docs x 300
+  paragraphs -> 600 entries; close one -> 300; close both -> 0, table freed. Stress 2x150 x2 layouts after: 0 failures.
