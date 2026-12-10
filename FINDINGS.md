@@ -454,3 +454,15 @@ width from paragraph start to the end of the first space, for the window lines o
   paragraph by FSetParaInLsFormatter). So W must be in the paragraph indent: written by the add-in, or (native idea, not
   tried) patched into the formatter's copy after line 1 is formatted - line 1 does not depend on W (its indent is only
   the 2k-twip marker) - with W from an LS position query on line 1 (MSLS70 export `LsQueryLineCpPpoint`).
+- 2026-12-10 DEAD END (crash): ApplyPapToLine's args 5/6 are not set by its caller (symbol signature stale); reading
+  arg6 as an lspap crashed Word in the add-in run.
+- 2026-12-10 DEAD END (`hangwin.c` with fetch hooks, ring log): k from LserrFetchPap / LserrFetchPapLegacy keyed by
+  paraclient. The page path (204.8/twip) sees the marker, but Word's other passes get the lspap in device units
+  (~140/inch: W 41.15pt -> 80) where 2 twips round away, use a fresh paraclient per line from a pool of ~5, and some
+  page fetches read 0/0. Result: window lines broken at one width and drawn at another (squeezed lines).
+- 2026-12-10 VERIFIED (scan of paraclient memory, `addintest.ps1`, addin1.png): **paraclient = [FLILS+0x1d0]; +0x1ac =
+  paragraph left indent, +0x1b0 = first-line indent, exact twips (int32)**, in every pass. hangwin.dll now hooks only
+  ApplyPapToLine + ApplyPapToLineLegacy, reads the marker there, and keeps a global table (SRW lock) of window paragraphs
+  keyed by first-line cp + indents (line with bit 7 = first line; other lines -> entry with same indents and largest
+  first-line cp below). Through the registered add-in: Hebrew k=1, English k=2 correct, plain hanging untouched.
+  Mode 0 (hack): DLL not loaded.
