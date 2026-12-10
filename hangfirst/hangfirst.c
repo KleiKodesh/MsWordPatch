@@ -38,12 +38,25 @@ __declspec(dllexport) int HangFirstDecide(int window, int isFirst, int hanging, 
     return cp > cps[*n - 1];                                            // after the window: full width
 }
 
+// Marker: left = W + 2k twips, first = -W (k = window lines, 1..3). Returns k, 0 = not a window paragraph.
+// lspap units differ per path: page layout 204.8 per twip; the other path ~0.097 per twip (marker rounds away there).
+__declspec(dllexport) int HangFirstWindowOf(LONG left, LONG first) {
+    if (first >= 0) return 0;
+    LONG extra = left + first;                       // = 2k twips in lspap units
+    if (extra <= 0) return 0;
+    double perTwip = left > 5000 ? 204.8 : 140.0 / 1440.0;
+    double twips = extra / perTwip;
+    int k = (int)(twips / 2.0 + 0.5);
+    if (k < 1 || k > 3 || twips > 2.0 * k + 0.6 || twips < 2.0 * k - 0.6) return 0;
+    return k;
+}
+
 static void After(Q restr, Q pap, LONG cp) {
     InterlockedIncrement(&g_calls);
     if (!restr || !pap) return;
     DWORD* flags = (DWORD*)(restr + 0x20);
-    int hanging = *(LONG*)(pap + 0x20) < 0;
-    if (HangFirstDecide((int)g_window, (*flags & FIRSTLINE_BIT) != 0, hanging, cp, &t_first, &t_n, t_cps)) {
+    int k = g_window ? HangFirstWindowOf(*(LONG*)(pap + 0x24), *(LONG*)(pap + 0x20)) : 0;
+    if (HangFirstDecide(k, (*flags & FIRSTLINE_BIT) != 0, k > 0, cp, &t_first, &t_n, t_cps)) {
         *flags |= FIRSTLINE_BIT;
         InterlockedIncrement(&g_flagged);
     }

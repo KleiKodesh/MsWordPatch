@@ -444,3 +444,8 @@ width from paragraph start to the end of the first space, for the window lines o
   same file is a normal hanging indent. 223 calls, 36 flagged.
   Open: a marker (now: any hanging paragraph), W = first word + space (add-in measures via COM, or native), k=2, edits /
   re-layout of a single line (per-thread line tracking), lists/numbering with hanging, tables, speed, add-in wiring.
+- 2026-12-10 VERIFIED (`hangfirst.c` v4, `test2.ps1`, test2_1.png): marker = left W + 2k twips, first -W (0.1pt per line
+  of window, invisible, kept in .docx). `HangFirstWindowOf` decodes k from lspap +0x24/+0x20 (page path 204.8/twip).
+  3 paragraphs: 40.1/-40 -> window 1 line, 40.2/-40 -> 2 lines, 40/-40 (plain hanging) -> untouched. RTL and LTR.
+  User (2026-12-10): W measured by the VSTO is fine, but better if the indent end is bound natively to the end of the
+  first space (follows edits). Next: get that x from Line Services after line 1 is formatted.
