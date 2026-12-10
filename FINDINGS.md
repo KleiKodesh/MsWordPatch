@@ -551,3 +551,16 @@ width from paragraph start to the end of the first space, for the window lines o
   of 5): layout 898 vs 901 ms, PDF export 56.6 vs 56.7 s. No measurable cost.
 - Skip settings (style list, minimum lines): applied by the add-in before either mode (`ValidParagraphs`); a skipped
   paragraph gets no marker, and the DLL acts only on marker indents.
+
+# Case 5: Vertical alignment "Justified" + 2 columns + footnotes: body runs into the footnotes
+
+Test doc: `vjust\bug.docx` (user's file; A4, 2 columns, `<w:vAlign w:val="both"/>`, 10 footnotes, 6 pages). Only with 2 columns (user).
+Tools: `vjust\pos.ps1` / `vjust\lines.ps1` (COM line tops), `vjust\pdf.ps1` + Ghostscript to PNG (`vjust\p4.png`).
+
+## Log
+- 2026-12-10 REPRODUCED (OBSERVED, PDF page 4): the right (first, RTL) column's last paragraph is pushed down onto the
+  footnote separator and footnote text. The left column ends above its footnotes. The footnotes are laid out per column.
+- 2026-12-10 OBSERVED: COM `Information(wdVerticalPositionRelativeToPage)` puts that paragraph at 681-713pt, above the footnote (746pt).
+  So COM reports the layout before the vertical stretch; it can't measure the bug. Use the rendered page.
+- 2026-12-10 Hypothesis (unverified): the stretch for every column uses the footnote height of one column (the last one), not each column's own.
+- Note: `Range.GoTo(wdGoToLine)` loop never reaches the next page here (it hangs); kill by PID.
