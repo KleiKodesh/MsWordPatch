@@ -571,3 +571,16 @@ Tools: `vjust\pos.ps1` / `vjust\lines.ps1` (COM line tops), `vjust\pdf.ps1` + Gh
 - 2026-12-10 OBSERVED: RTL section + Hebrew letters mapped to Latin (`variant.py ... 0 1`): hidden Word stops responding
   during PDF export, at 0% CPU (probably a hidden dialog). Not followed up.
 - Withdrawn: the "footnote height of the last column" guess above was not based on any trace.
+- 2026-12-10 OBSERVED: no KleiKodesh hook is involved. `vjust\hookoff.ps1` exported with neither ftnlay.dll nor hebnum.dll
+  loaded (module list checked after export), and page 4 still overlaps. (Note: the add-in loads those DLLs only sometimes in
+  hidden Word; check the module list in every test.)
+- 2026-12-10 VERIFIED (static): `wwlib!FserrGetJustificationProperties` maps the cached section vjc byte (TLS block +0x8ED7;
+  TLS index = dwo(wwlib!dwTlsGT)) to PTLS: 0 top -> 0; 1 center -> 1; 2 justified -> kalign 0 + justify flag (out ptr = 1);
+  3 bottom -> 2. `FskalignAndJustifyFromVa` is for table cells only (its only caller is near FExtendCaVertMergeCellInFirstCol): DEAD END.
+- 2026-12-10 OBSERVED (`vjust\jcalls.ps1`, logging bps attached before open, then open + export): on bug.docx NONE of the
+  PTLS vertical functions run (FsJustifySubpage[Core], FsGetObstacleRectanglesForJustificationCore, FsAdjust*Vertical,
+  FsShift*Vertical, FsGet/FlushJustificationInfo), and neither does FserrGetJustificationProperties. Sanity bps did hit
+  (FserrFormatLine 2600x, FserrGetSectionColumnInfo 119x). So the page stretch is not done by PTLS's justify path.
+- 2026-12-10 OBSERVED (`vjust\vjread.ps1`, hardware read bp on TLS+0x8ED7, main thread): readers during open+export are
+  FillCmSepFromSep, CpLimSectL, GetPageInfoCso, GetPageInfoItap(Cso), ApplyPropertyModifiers..., and once FinalizeDrs+0x508.
+  Other copies of the SEP may also be read; this bp only covers the TLS copy.
