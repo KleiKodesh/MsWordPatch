@@ -697,3 +697,18 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
   middle of paragraph 1 does not split it; the paragraph moves as one block. The shift list (K = append {rect, shift}) is applied
   per paragraph, not per line. Shortening a band (leaving part of the column uncovered) makes the page fail to lay out
   (1 page, export fails). So line spacing cannot come from E's bands; it has to come from line formatting.
+- 2026-12-10 VERIFIED (`vjust\bpdump.ps1`; natural line positions from `top.docx` = bug.docx without vAlign): the shipped v1
+  fix spreads each column's slack over the OTHER column's paragraph gaps. E's break-point query (call at E+0xd8) and F
+  (E+0xa5) use left-to-right geometry (col 0 = left), so in RTL col 0 (logical right column, slack from bottoms[0]) gets
+  the left column's gaps (114/139/259/396/517pt vs the right column's 192/329/451/587pt). Mirroring u for those two calls
+  too is wrong: the mirrored left column (width includes the column gap) touches the right column and returns both lists.
+- 2026-12-10 OBSERVED (`vjust\vjfix_v2.c`, research only): reversing info.bottoms[] once (at E's first F call) instead of
+  mirroring gives each column its own gaps; bug.docx no overlap, ltrheb unchanged, cols3 no overlap, but mixA (LTR heading +
+  RTL body) overlaps on pages 3 and 5 (v1: none). `vjust\ecalls.ps1`: E runs once per page per pass, so it is not a double
+  reversal; cause open. Not shipped; the add-in keeps v1.
+- 2026-12-10 OBSERVED: even in LTR, Word's justify leaves columns ending 0-24pt apart: bottoms[i] of a column that ends with
+  a paragraph end includes that paragraph's space-after (top.docx: right col bottom = last baseline + 4.4 descent; left =
+  + 4.4 + 8 space-after), so that column is under-filled. `wwlib!FserrGetDvrSuppressibleBottomSpace` (the client's
+  "space-after may hang below the column" value) is called once per line from mspts70+0x947f (line-fit walk), never by E.
+  To fix inside E, each column's last-line bottom is needed: next step is decoding the paragraph/line objects E's
+  break-point query walks.
