@@ -732,3 +732,10 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
   bands even here (left column: registered 3.9pt per gap -> cumulative 7.9/11.8/15.8/19.7; actual 16/18/20/22). So the
   shift lookups are not a plain "paragraph top -> band" map; the band model is incomplete. Status: v2 not shippable,
   v1 stays. Mapping the lookup callers (which point each one passes) is the next step if this route continues.
+
+### 2026-12-10: gap between joined notes (runin\gapcompare.ps1) - OBSERVED
+- Old VBA macro (`הערות_ברצף`, replayed over COM): between a note's last letter and the next number there is ONE
+  normal space (U+0020; `^p`->" " then double spaces removed). In RTL text the period of "סוף." lands after the next
+  number ("סוףⁱⁱⁱ .") - a bidi glitch of that space + style separator.
+- Add-in (hidden final mark + last letter widened 0.9 em): a gap of about one letter, period stays in place.
+- No single standard; one normal space ~ 0.25 em at David 10.
