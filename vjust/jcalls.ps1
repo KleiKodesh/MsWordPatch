@@ -4,9 +4,9 @@ param($f,$tag)
 $s=$PSScriptRoot; $cdb="$env:LOCALAPPDATA\Microsoft\WindowsApps\cdbX64.exe"
 $sym="srv*C:\Users\Admin\AppData\Local\Temp\claude\s\097807677793\scratchpad\sym*https://msdl.microsoft.com/download/symbols"
 $log="$s\jcalls_$tag.log"; Remove-Item $log -ErrorAction SilentlyContinue
-$fns2='wwlib!FserrGetJustificationProperties','wwlib!FserrGetSectionColumnInfo','wwlib!FserrFormatLine'
+$fns2='mspts70+0xbd297'
 $fns='FsJustifySubpage','FsFlushJustificationInfo','FsJustifySubpageCore','FsGetObstacleRectanglesForJustificationCore','FsAdjustSubpageVertical','FsAdjustPageVertical','FsGetJustificationInfo','FsShiftTrackVertical','FsShiftSubtrackVertical','FsShiftPageBodyVertical','FsShiftWordSectionVertical','FsShiftCompositeColumnVerticalCore'
-$c = (($fns|%{"msptls!Ptls6::$_"})+$fns2 | % { "bp $_ `".printf \`"CALL $_ <- %y\\n\`", poi(@rsp); gc`"" }) -join "`n"
+$c = ($fns2 | % { "bp $_ `".printf \`"CALL $_\\n\`"; k 10; gc`"" }) -join "`n"
 "$c`nbl`n.printf `"BREAKPOINTS SET\n`"`ng" | Set-Content "$s\jcalls.txt" -Encoding ascii
 $before=@(Get-Process WINWORD -ErrorAction SilentlyContinue | % Id)
 $w=New-Object -ComObject Word.Application; $w.Visible=$false; $w.DisplayAlerts=0

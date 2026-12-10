@@ -602,3 +602,19 @@ Tools: `vjust\pos.ps1` / `vjust\lines.ps1` (COM line tops), `vjust\pdf.ps1` + Gh
 - 2026-12-10 OBSERVED (`vjust\vjread.ps1`, hardware read bp on TLS+0x8ED7, main thread): readers during open+export are
   FillCmSepFromSep, CpLimSectL, GetPageInfoCso, GetPageInfoItap(Cso), ApplyPropertyModifiers..., and once FinalizeDrs+0x508.
   Other copies of the SEP may also be read; this bp only covers the TLS copy.
+- 2026-12-10 CORRECTION (VERIFIED, `vjust\vjread2.ps1` stacks): Word lays pages out with **PAGELAYOUT.DLL + MSPTS70.DLL
+  (PTLS7, Office16 folder)**, not MSPTLS.DLL (Ptls6, older copy, still loaded). Every Ptls6 breakpoint above was in the wrong DLL.
+  MSPTS70 has export names only (163); internal functions show as "<export>+0x..." and are not that export.
+  PAGELAYOUT (`LD::*`, `CM::*`) is the client glue (CM::GetSection -> wwlib!NativeWladClient::GetSection -> FillCmSepFromSep).
+- 2026-12-10 VERIFIED (static + live): section -> PTLS7:
+  - `wwlib!FillCmSepFromSep` stores the mapped vjc at cmsep+0x3C (0 top->0, 1 center->2, 2 justified->3, 3 bottom->1).
+  - `wwlib!GetSectionProperties(out, ctx, nm)` (PTLS7 callback) returns: out+0 = fswdir (xor 4 when the section is RTL,
+    byte [cm+0x3FA]); out+0x18 = kalign; out+0x1C = 1 for vertical Justified (cm field [rdi+0x410] == 3).
+  - In bug.docx it is called 117x from mspts70+0x537e3 and 18x from mspts70+0xbd297 (the "justification properties"
+    loop: reads out+0x1C / +0x18, sets fJustify/kalign).
+- 2026-12-10 VERIFIED live (`vjust\jcalls.ps1`, k 10 at mspts70+0xbd297), call chain per page:
+  wwlib!LbcFormatPage -> FserrBuildPllrgParaTxt -> mspts70!FsCreatePageFinite -> page formatter (mspts70+0x4a360)
+  -> A (mspts70+0x491f0) -> B (mspts70+0x497dc) -> C (mspts70+0xbd3bc) -> justification-props loop -> GetSectionProperties.
+  B calls FsQuerySectionDetails, FsQuerySectionBasicColumnList, FsQuerySectionCompositeColumnList and the internal rect
+  transform (export TransformFigures+0x380): B is the vertical-justify computation over composite columns (columns with
+  their own footnotes). The RTL fault is most likely in B or below it. Not confirmed yet.
