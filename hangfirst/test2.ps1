@@ -8,7 +8,7 @@ $w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAler
 $wpid = (Get-Process WINWORD | Where-Object { $before -notcontains $_.Id } | Select-Object -First 1).Id
 try {
   Write-Host "Word $wpid, window $window"
-  if ($window) { python "$s\..\runin\call.py" $wpid "$s\hangfirst.dll" HangFirstConfigure $window }
+  if ($window) { python "$s\..\runin\call.py" $wpid "$s\hangfirst.dll" HangFirstConfigure $window; if ($env:HF_PROBE) { python "$s\..\runin\call.py" $wpid "$s\hangfirst.dll" HangFirstProbe $env:HF_PROBE } }
   $d = $w.Documents.Add()
   $heb = ((([string][char]0x05E9 + [char]0x05DC + [char]0x05D5 + [char]0x05DD + ' ') * 60)).Trim()
   $eng = ('word ' * 60).Trim()
@@ -26,11 +26,12 @@ try {
   $bmp = New-Object Drawing.Bitmap 1700, 900; $g = [Drawing.Graphics]::FromImage($bmp); $g.Clear([Drawing.Color]::White)
   $g.DrawImage($mf, (New-Object Drawing.Rectangle 0, 0, 1700, 2200))
   if ($window) { python "$s\..\runin\call.py" $wpid "$s\hangfirst.dll" HangFirstCount 0; python "$s\..\runin\call.py" $wpid "$s\hangfirst.dll" HangFirstCount 1 }
-  $out = "$s\test2_$window.png"; $bmp.Save($out); Write-Host "saved $out"
+  $out = "$s\test2_$window$env:HF_PROBE.png"; $bmp.Save($out); Write-Host "saved $out"
 } finally {
   try { $w.Quit([ref]0) } catch {}
   Start-Sleep 1; Stop-Process -Id $wpid -Force -Confirm:$false -ErrorAction SilentlyContinue
 }
+
 
 
 

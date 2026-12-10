@@ -449,3 +449,8 @@ width from paragraph start to the end of the first space, for the window lines o
   3 paragraphs: 40.1/-40 -> window 1 line, 40.2/-40 -> 2 lines, 40/-40 (plain hanging) -> untouched. RTL and LTR.
   User (2026-12-10): W measured by the VSTO is fine, but better if the indent end is bound natively to the end of the
   first space (follows edits). Next: get that x from Line Services after line 1 is formatted.
+- 2026-12-10 DEAD END (`HangFirstProbe`, test2_181920.png): adding 20pt to the per-line lspap copy passed to
+  ApplyPapToLine* (before the original) changes nothing: Line Services keeps its own copy (formatter obj+0x10, set once per
+  paragraph by FSetParaInLsFormatter). So W must be in the paragraph indent: written by the add-in, or (native idea, not
+  tried) patched into the formatter's copy after line 1 is formatted - line 1 does not depend on W (its indent is only
+  the 2k-twip marker) - with W from an LS position query on line 1 (MSLS70 export `LsQueryLineCpPpoint`).

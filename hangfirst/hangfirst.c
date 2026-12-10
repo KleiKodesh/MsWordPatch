@@ -51,24 +51,35 @@ __declspec(dllexport) int HangFirstWindowOf(LONG left, LONG first) {
     return k;
 }
 
-static void After(Q restr, Q pap, LONG cp) {
+static void After(Q restr, Q pap, LONG cp, int kPre) {
     InterlockedIncrement(&g_calls);
     if (!restr || !pap) return;
     DWORD* flags = (DWORD*)(restr + 0x20);
-    int k = g_window ? HangFirstWindowOf(*(LONG*)(pap + 0x24), *(LONG*)(pap + 0x20)) : 0;
+    int k = g_window ? kPre : 0; (void)pap;
     if (HangFirstDecide(k, (*flags & FIRSTLINE_BIT) != 0, k > 0, cp, &t_first, &t_n, t_cps)) {
         *flags |= FIRSTLINE_BIT;
         InterlockedIncrement(&g_flagged);
     }
 }
 
+static volatile LONG g_probe;   // research: add this (lspap units) to the per-line lspap copy's left indent, non-first lines
+__declspec(dllexport) int WINAPI HangFirstProbe(int v) { InterlockedExchange(&g_probe, v); return 1; }
+static void Probe(Q pap, LONG cp) {
+    if (g_probe && pap && HangFirstWindowOf(*(LONG*)(pap + 0x24), *(LONG*)(pap + 0x20)) && cp > t_first && t_first >= 0)
+        *(LONG*)(pap + 0x24) += g_probe;
+}
+
 static void Hook(Q a1, Q a2, Q a3, Q a4, Q a5, Q a6, Q a7) {
+    int k = a6 ? HangFirstWindowOf(*(LONG*)(a6 + 0x24), *(LONG*)(a6 + 0x20)) : 0;
+    Probe(a6, (LONG)a4);
     g_orig(a1, a2, a3, a4, a5, a6, a7);
-    After(a3, a6, (LONG)a4);
+    After(a3, a6, (LONG)a4, k);
 }
 static void HookLeg(Q a1, Q a2, Q a3, Q a4, Q a5, Q a6, Q a7, Q a8, Q a9) {
+    int k = a8 ? HangFirstWindowOf(*(LONG*)(a8 + 0x24), *(LONG*)(a8 + 0x20)) : 0;
+    Probe(a8, (LONG)a4);
     g_origLeg(a1, a2, a3, a4, a5, a6, a7, a8, a9);
-    After(a3, a8, (LONG)a4);
+    After(a3, a8, (LONG)a4, k);
 }
 
 __declspec(dllexport) int WINAPI HangFirstConfigure(int window) { InterlockedExchange(&g_window, window); return g_orig != NULL; }
@@ -110,3 +121,4 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID reserved) {
     if (reason == DLL_PROCESS_ATTACH) { DisableThreadLibraryCalls(h); Install(); }
     return TRUE;
 }
+
