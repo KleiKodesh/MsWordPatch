@@ -712,3 +712,12 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
   "space-after may hang below the column" value) is called once per line from mspts70+0x947f (line-fit walk), never by E.
   To fix inside E, each column's last-line bottom is needed: next step is decoding the paragraph/line objects E's
   break-point query walks.
+- 2026-12-10 VERIFIED (`vjust\kdump.ps1` = every K call + E entry; `vjust\zeroslack.ps1` = slack forced 0, the pre-stretch
+  layout): mixA page 3 with v2: all 3 passes register correct bands (left col u=0 total 7pt at its own gaps; right col
+  u=1145446 total 32pt at its own gaps). The output still differs: right column moves +12/+24/+10/+12 at its gaps (+58),
+  left column moves +3/-4/-9/-4/-4 (-18); sum ~ registered total. So on that page the band consumer (E+0xa54 ->
+  FsQueryTrackPara+0x1cc) does not just shift each paragraph by its band; it seems to move space along the text flow
+  between the two columns. bug.docx (RTL from the first section) is fine with v2; mixA starts with an LTR section.
+  Next: read the consumer (mspts70+0xae27c) for how band shifts become paragraph offsets. v1 stays shipped.
+- 2026-12-10 v3 (v2 + v1 band mirror) is wrong on both bug.docx and mixA: DEAD END.
+- Tooling note: bin\Debug\vjfix.dll is held by other sessions' hidden Word; rename the locked file aside, then copy.
