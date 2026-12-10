@@ -2,7 +2,7 @@
 # restored after). Checks the add-in loaded hangwin.dll, then does what FirstWordHanging.ApplyClean does over COM
 # (W = start of paragraph -> after the first space; first = -W, left = W + 0.1pt * k) and renders page 1.
 # P1 Hebrew RTL k=1, P2 English LTR k=2, P3 plain hanging (must stay a normal hanging indent).
-param([int]$mode = 1)
+param([int]$mode = 1, [double]$wscale = 1)
 $s = $PSScriptRoot
 $key = 'HKCU:\Software\VB and VBA Program Settings\KleiKodesh\DocDesign'
 $old = (Get-ItemProperty $key -Name HangingWindowMode -ErrorAction SilentlyContinue).HangingWindowMode
@@ -33,7 +33,7 @@ try {
     $x0 = [single]$a.Information(5); $x1 = [single]$b.Information(5)
     $wpt = [math]::Round([math]::Abs($x1 - $x0) * 20) / 20
     Write-Host ("P{0}: x0={1} x1={2} W={3}pt k={4}" -f $i, $x0, $x1, $wpt, $ks[$i-1])
-    $p.FirstLineIndent = -$wpt; $p.LeftIndent = [single]($wpt + 0.1 * $ks[$i-1])
+    $wpt = [math]::Round($wpt * $wscale * 20) / 20; $p.FirstLineIndent = -$wpt; $p.LeftIndent = [single]($wpt + 0.1 * $ks[$i-1])
   }
   $d.Paragraphs(3).FirstLineIndent = -40; $d.Paragraphs(3).LeftIndent = 40
   $d.Repaginate()

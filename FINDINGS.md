@@ -466,3 +466,21 @@ width from paragraph start to the end of the first space, for the window lines o
   keyed by first-line cp + indents (line with bit 7 = first line; other lines -> entry with same indents and largest
   first-line cp below). Through the registered add-in: Hebrew k=1, English k=2 correct, plain hanging untouched.
   Mode 0 (hack): DLL not loaded.
+- 2026-12-10 VERIFIED: PDF export (ExportAsFixedFormat) renders the window the same as the screen (`addintest.ps1`
+  exports + Ghostscript, addin1_pdf.png).
+
+### Native W (bind the window to the end of the first space) - research, 2026-12-10
+- VERIFIED (`hangwin.c` HANGWIN_RESEARCH, `addintest.ps1 -wscale`, probe.txt): text of a line comes through
+  `LserrFetchRun` (RVA 0x55860, prologue `40 53 55 56 57 48 83 EC 68 49 8B F1 49 8B E8`): arg5 low dword = cp, arg10 =
+  result: +0 WCHAR* text, +8 cch. First space cp found while line 1 is fetched.
+- VERIFIED: after `FormatLineCore` (RVA 0x6c120, prologue `48 8B C4 55 53 56 57 41 54 41 55 41 56 41 57`, 16 args, arg16 =
+  TCntPtr<FLILS>* out, arg14 = ILsFormatter*) returns for line 1, calling `LserrQueryLineCpPpointCore` (RVA 0x4bff0;
+  FLILS*, cp, 1, 16, lsqsubinfo[16], &depth, lscell*) at cp = space+1 gives lscell+8 = u of that cp: Hebrew 169410
+  (page units, = 827 twips incl. the 2-twip line-1 marker), English 217788 (1063 twips). Matches the add-in's COM
+  measurement within ~2 twips, after justification. Device-unit passes give 80 / 102 (~140/inch).
+  `FLILS::CpMin` = RVA 0x67188. ILsFormatter+0x30 / +0x34 = the formatter's lspap first / left (page units).
+- DEAD END: writing u into ILsFormatter+0x34 (and first = sum - u) after line 1 changes nothing in the PDF/EMF render
+  (stored W was set to half; window lines stayed at half). The copy is rebuilt per session, and the render's line
+  positions come from other passes (device-unit FLILS with no formatter, or lines already broken by a paragraph breaking
+  session). Next options: (a) feed W through the paraclient twips (pc+0x1ac/+0x1b0) before the paragraph is fetched,
+  from a per-paragraph cache filled by the query (converges on the next layout); (b) add-in re-measures on edit.
