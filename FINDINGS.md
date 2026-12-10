@@ -746,3 +746,11 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
   `DOD::~DOD` (RVA 0xf2ec80, prologue `40 53 55 56 57 41 56 48 83 EC 20 48 8B D9`; rcx = the DOD*, the same key the
   table uses). The table grows without limit (doubles at 3/4) and is rebuilt smaller after a close. Live: 2 docs x 300
   paragraphs -> 600 entries; close one -> 300; close both -> 0, table freed. Stress 2x150 x2 layouts after: 0 failures.
+- 2026-12-10 Route B (line-level stretch) research. UI first: align-columns mode selector shipped (KleiKodesh ad67d7a52).
+  OBSERVED (`vjust\fmtargs.ps1`): wwlib!FserrFormatLine inputs per line = para, dcp in para (0,35,68,...), fswdir 4,
+  column ur/dur (368640/776806 = left column; 1292903 = right), and an "available" value of 1073741823 (unbounded).
+  No vertical position: lines are formatted position-free and PTLS stacks them; outputs include ascent/descent/advance.
+  So a per-column line stretch needs a table keyed by (para, dcp) filled from a previous layout of that page
+  (two-pass), plus a way to make Word lay the page out again. Candidates for that loop: PTLS's own column-balancing
+  callbacks (FserrFPerformColumnBalancing / FserrCalculateColumnBalancingStep: PTLS re-lays out a section with a
+  different column height). Not yet traced.
