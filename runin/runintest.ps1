@@ -1,7 +1,7 @@
 # runintest.ps1 : run-in footnotes through ftnlay.dll (no debugger). Hidden Word, 4 footnotes, the final marks of the
 # notes listed in -Hide made hidden; ftnlay.dll injected (copy in runin\test, with ftnlay.log = hook log) and set with
 # FtnLayRemote(-Arg). Then PDF + its text. -Arg: bit 16 = run-in on; bits 20-24 = vanish bit + 1; bits 25-30 = dword.
-param([int]$Arg = 0x10000, [int[]]$Hide = @(1), [string]$Tag = 'test', [int]$Notes = 4, [switch]$Dbg, [switch]$ShowAll, [switch]$Lines)
+param([int]$Arg = 0x10000, [int[]]$Hide = @(1), [string]$Tag = 'test', [int]$Notes = 4, [switch]$Dbg, [switch]$ShowAll, [switch]$Lines, [switch]$Early)
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $s = $PSScriptRoot
 $t = "$s\test"; New-Item -ItemType Directory -Force $t | Out-Null
@@ -13,6 +13,7 @@ Write-Host "starting hidden Word..."
 $w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0
 $wpid = (Get-Process WINWORD | Where-Object { $before -notcontains $_.Id } | Select-Object -First 1).Id
 try {
+  if ($Early) { $r = python -I "$s\call.py" $wpid $dll FtnLayRemote $Arg; Write-Host "  early FtnLayRemote -> $r" }
   $d = $w.Documents.Add()
   $d.Content.Text = "Main text."
   for ($i = 1; $i -le $Notes; $i++) { if ($Lines) { $d.Content.InsertParagraphAfter(); $d.Paragraphs.Last.Range.InsertAfter("Line $i.") }; $e = $d.Content.End - 1; $f = $d.Footnotes.Add($d.Range($e, $e)); $f.Range.Text = "Note$i text." }

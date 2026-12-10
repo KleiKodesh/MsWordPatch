@@ -379,6 +379,24 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
   (6 `w:vanish` in footnotes.xml); one Undo after typing removes the typing. 30 long notes / 3 pages: one paragraph per page, no note on the wrong page (3 page-edge pairs
   left apart). Column gap unchanged (addingap.ps1: 320.9 / 302.9 / 338.9).
 
+## 13. Live page tracking — research, 2026-12-10 (not shipped)
+- Order of segment requests (bin\Debug\ftnlay.log with the add-in's DLL; an injected copy finds the functions
+  already hooked by the add-in's DLL and installs nothing — FtnLayRemote returned 0): for each page Word asks
+  GetCaFromCmnmseg for ALL footnotes of the page in order, from the page's first footnote, once per trial; trials
+  shrink from the end (0->396, 0->381, ... 0->246) until the footnotes fit. So at footnote N the hook cannot know
+  which later footnotes stay on the page. OBSERVED.
+- DLL break list (FtnLaySetBreaks: footnote starts + "starts a page" flags from the add-in, matched to the DOD by
+  sampling the chars before 3 starts) + add-in timer (reference pages read over COM, no edit) + refresh by switching
+  ShowAll away and back: FAILED (`runin\addinrunin2.ps1`). Pages read from a layout that already uses the joins
+  are circular (run-in frees room, references move back): notes duplicated up to 15 times and on wrong pages.
+  The PDF export lays out with another DOD (list not matched) and Word CRASHED in SaveAs2(...,17): the timer
+  ticked inside the export and toggled ShowAll. DEAD END as built; reverted (add-in back to the save/print version).
+- `LserrFetchHiddenRun` decides a run is hidden right after `SyncWordChpFromRunProp(CHP*, run, ...)`:
+  `test dword [chp], 70000h` (fVanish = bit 16, as in section 12) or [r13+3Ch] or bit 22. Setting bit 16 there for
+  a footnote's final mark would join notes with NO document change (no Undo, nothing in the file). Missing: the DOD
+  from the lsparaclient (paraclient+0x288 is the WWD) and whether the final mark is its own run. Not built yet.
+- `GetCaFromCmnmseg` must not be paired with a dropped FserrGetFootnotes entry (section 12).
+
 ## Log
 - 2026-12-10 VERIFIED (`runin\\addinrunin.ps1`): run-in footnotes end-to-end through the add-in. See section 12.
 - 2026-12-10 VERIFIED (`runin\pokeca.ps1 -Mark hide -NoPoke`): hidden final mark of footnote 1 alone joins footnote 2

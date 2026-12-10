@@ -1,0 +1,132 @@
+0:000> x wwlib!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden
+00000001`80336198 WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden (long __cdecl LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden(class LSPlus::Callbacks::lsparaclient const *,struct PTLS7::lschp *,struct PTL
+0:000> uf /c wwlib!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden (00000001`80336198)
+  WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x26 (00000001`803361be):
+    call to WWLIB!_castguard_slow_path_check_user_handled (00000001`8044d2e0)
+  WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x2f (00000001`803361c7):
+    call to WWLIB!Am::FUseParaClientExtraProp (00000001`80067800)
+  WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x3b (00000001`803361d3):
+    call to WWLIB!LSPlus::Staging::FSimplePara (00000001`8005b4b0)
+  WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x42 (00000001`803361da):
+    call to WWLIB!PTLS7::lsparaclient::FSimplePara_Deprecated (00000001`819f6ec0)
+  WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x5f (00000001`803361f7):
+    call to WWLIB!_castguard_slow_path_check_user_handled (00000001`8044d2e0)
+  WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x79 (00000001`80336211):
+    call to WWLIB!operator new (00000001`8008f90c)
+  WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x95 (00000001`8033622d):
+    call to WWLIB!operator new (00000001`8008f90c)
+0:000> uf wwlib!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden:
+00000001`80336198 4053            push    rbx
+00000001`8033619a 56              push    rsi
+00000001`8033619b 57              push    rdi
+00000001`8033619c 4156            push    r14
+00000001`8033619e 4883ec28        sub     rsp,28h
+00000001`803361a2 498bd9          mov     rbx,r9
+00000001`803361a5 4d8bf0          mov     r14,r8
+00000001`803361a8 488bf2          mov     rsi,rdx
+00000001`803361ab 488bf9          mov     rdi,rcx
+00000001`803361ae 4885c9          test    rcx,rcx
+00000001`803361b1 7412            je      WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x2d (00000001`803361c5)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x1b:
+00000001`803361b3 488b09          mov     rcx,qword ptr [rcx]
+00000001`803361b6 4533c0          xor     r8d,r8d
+00000001`803361b9 bad0bb0000      mov     edx,0BBD0h
+00000001`803361be e81d711100      call    WWLIB!_castguard_slow_path_check_user_handled (00000001`8044d2e0)
+00000001`803361c3 eb02            jmp     WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x2f (00000001`803361c7)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x2d:
+00000001`803361c5 33ff            xor     edi,edi
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x2f:
+00000001`803361c7 e83416d3ff      call    WWLIB!Am::FUseParaClientExtraProp (00000001`80067800)
+00000001`803361cc 488bcf          mov     rcx,rdi
+00000001`803361cf 84c0            test    al,al
+00000001`803361d1 7407            je      WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x42 (00000001`803361da)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x3b:
+00000001`803361d3 e8d852d2ff      call    WWLIB!LSPlus::Staging::FSimplePara (00000001`8005b4b0)
+00000001`803361d8 eb05            jmp     WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x47 (00000001`803361df)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x42:
+00000001`803361da e8e10c6c01      call    WWLIB!PTLS7::lsparaclient::FSimplePara_Deprecated (00000001`819f6ec0)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x47:
+00000001`803361df 84c0            test    al,al
+00000001`803361e1 0f85af000000    jne     WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0xfe (00000001`80336296)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x4f:
+00000001`803361e7 4885db          test    rbx,rbx
+00000001`803361ea 7410            je      WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x64 (00000001`803361fc)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x54:
+00000001`803361ec 488b0b          mov     rcx,qword ptr [rbx]
+00000001`803361ef 4533c0          xor     r8d,r8d
+00000001`803361f2 ba68f40000      mov     edx,0F468h
+00000001`803361f7 e8e4701100      call    WWLIB!_castguard_slow_path_check_user_handled (00000001`8044d2e0)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x64:
+00000001`803361fc 488b83c0000000  mov     rax,qword ptr [rbx+0C0h]
+00000001`80336203 483983b8000000  cmp     qword ptr [rbx+0B8h],rax
+00000001`8033620a 747f            je      WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0xf3 (00000001`8033628b)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x74:
+00000001`8033620c b908000000      mov     ecx,8
+00000001`80336211 e8f696d5ff      call    WWLIB!operator new (00000001`8008f90c)
+00000001`80336216 33c9            xor     ecx,ecx
+00000001`80336218 488908          mov     qword ptr [rax],rcx
+00000001`8033621b 498906          mov     qword ptr [r14],rax
+00000001`8033621e 4885c0          test    rax,rax
+00000001`80336221 7505            jne     WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x90 (00000001`80336228)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x8b:
+00000001`80336223 8d41fe          lea     eax,[rcx-2]
+00000001`80336226 eb70            jmp     WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x100 (00000001`80336298)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x90:
+00000001`80336228 b918000000      mov     ecx,18h
+00000001`8033622d e8da96d5ff      call    WWLIB!operator new (00000001`8008f90c)
+00000001`80336232 4c8bc8          mov     r9,rax
+00000001`80336235 4885c0          test    rax,rax
+00000001`80336238 7443            je      WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0xe5 (00000001`8033627d)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0xa2:
+00000001`8033623a 4c8b83c8000000  mov     r8,qword ptr [rbx+0C8h]
+00000001`80336241 488b93c0000000  mov     rdx,qword ptr [rbx+0C0h]
+00000001`80336248 488b8bb8000000  mov     rcx,qword ptr [rbx+0B8h]
+00000001`8033624f 48c783c800000000000000 mov qword ptr [rbx+0C8h],0
+00000001`8033625a 48c783c000000000000000 mov qword ptr [rbx+0C0h],0
+00000001`80336265 48c783b800000000000000 mov qword ptr [rbx+0B8h],0
+00000001`80336270 488908          mov     qword ptr [rax],rcx
+00000001`80336273 48895008        mov     qword ptr [rax+8],rdx
+00000001`80336277 4c894010        mov     qword ptr [rax+10h],r8
+00000001`8033627b eb03            jmp     WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0xe8 (00000001`80336280)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0xe5:
+00000001`8033627d 4533c9          xor     r9d,r9d
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0xe8:
+00000001`80336280 498b06          mov     rax,qword ptr [r14]
+00000001`80336283 4c8908          mov     qword ptr [rax],r9
+00000001`80336286 0fba6e040e      bts     dword ptr [rsi+4],0Eh
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0xf3:
+00000001`8033628b 807b3300        cmp     byte ptr [rbx+33h],0
+00000001`8033628f 7405            je      WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0xfe (00000001`80336296)
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0xf9:
+00000001`80336291 0fba6e040f      bts     dword ptr [rsi+4],0Fh
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0xfe:
+00000001`80336296 33c0            xor     eax,eax
+
+WWLIB!LSPlus::Staging::LserrFetchRunWithoutSpans_ProcessHidden+0x100:
+00000001`80336298 4883c428        add     rsp,28h
+00000001`8033629c 415e            pop     r14
+00000001`8033629e 5f              pop     rdi
+00000001`8033629f 5e              pop     rsi
+00000001`803362a0 5b              pop     rbx
+00000001`803362a1 c3              ret
+0:000> q

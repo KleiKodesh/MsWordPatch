@@ -101,15 +101,55 @@ static void LogLine(const char* fmt, long a, long b, long c, long d) {
     char b2[160]; int n = wsprintfA(b2, fmt, a, b, c, d); DWORD w; WriteFile(f, b2, n, &w, NULL); CloseHandle(f);
 }
 
+// Chain breaks from the add-in, for one document (the active one): the first cps of its footnotes (sorted, from
+// COM: footnote k starts at footnote k-1's Range.End + 1) and which of them start a new page's paragraph. The DOD
+// they belong to is found by its hidden marks: the chars before 3 sampled starts must be hidden paragraph marks.
+// Set and read on Word's UI thread only.
+#define MAX_NOTES 65536
+static long g_starts[MAX_NOTES];
+static BYTE g_break[MAX_NOTES];
+static int g_nStarts;
+static void* g_breakDod;      // DOD the list was matched to (NULL = not yet)
+static void* g_otherDod;      // last DOD that did not match
+static int FindStart(long cp) {
+    int lo = 0, hi = g_nStarts - 1;
+    while (lo <= hi) { int m = (lo + hi) / 2; if (g_starts[m] == cp) return m; if (g_starts[m] < cp) lo = m + 1; else hi = m - 1; }
+    return -1;
+}
+static int ListIsFor(void* dod) {
+    if (!g_nStarts) return 0;
+    if (dod == g_breakDod) return 1;
+    if (dod == g_otherDod) return 0;
+    int probe[3] = { 1, g_nStarts / 2, g_nStarts - 1 };
+    for (int i = 0; i < 3; i++) {
+        int k = probe[i];
+        if (k < 1 || k >= g_nStarts) continue;
+        static __declspec(thread) DWORD chp[0x800 / 4];
+        unsigned short ch = g_xch(dod, g_starts[k] - 1, 0, chp);
+        if (ch != 13) { g_otherDod = dod; return 0; }
+    }
+    g_breakDod = dod;
+    return 1;
+}
+// A footnote starting at cp runs on from the previous one.
+static void LogLine(const char* fmt, long a, long b, long c, long d);
+static int Joined(void* dod, long cp) {
+    if (cp <= 0 || !HiddenMarkBefore(dod, cp)) return 0;
+    int lf = ListIsFor(dod), k = lf ? FindStart(cp) : -2;
+    LogLine("J cp=%ld list=%ld k=%ld brk=%ld\r\n", cp, lf, k, k >= 0 ? g_break[k] : -1);
+    if (k >= 0 && g_break[k]) return 0;
+    return 1;
+}
+
 static void* HookCa(long* out, void* client, void* seg) {
     void* r = g_origCa(out, client, seg);
     if (!g_runIn || !out || out[1] <= out[0]) return r;
     BYTE* dod = *(BYTE**)(out + 2);
     if (!dod || *(DWORD*)(dod + 0x90) != 0x800) return r;
-    if (out[0] > 0 && HiddenMarkBefore(dod, out[0])) { out[0] = out[1]; return r; }   // drawn by the note before
+    if (Joined(dod, out[0])) { out[0] = out[1]; return r; }   // drawn by the note before
     // First note of a chain: its block runs on through every following note joined by a hidden final mark.
     long lim = out[1];
-    for (int k = 0; k < MAX_CHAIN && HiddenMarkBefore(dod, lim); k++) {
+    for (int k = 0; k < MAX_CHAIN && Joined(dod, lim); k++) {
         void* nm = NULL;
         g_nm(3, dod, lim, 0, &nm);
         if (!nm) break;
@@ -124,6 +164,17 @@ static void* HookCa(long* out, void* client, void* seg) {
     return r;
 }
 
+
+// The add-in's footnote starts (ascending) and break flags for the active document; n = 0 clears.
+__declspec(dllexport) int WINAPI FtnLaySetBreaks(const long* starts, const BYTE* breaks, int n) {
+    if (!starts || !breaks || n < 0) n = 0;
+    if (n > MAX_NOTES) n = MAX_NOTES;
+    memcpy(g_starts, starts, n * sizeof(long));
+    memcpy(g_break, breaks, n);
+    g_nStarts = n; g_breakDod = g_otherDod = NULL;
+    { int nb = 0; for (int i = 0; i < n; i++) nb += g_break[i]; LogLine("SETBREAKS n=%ld breaks=%ld last=%ld %ld\r\n", n, nb, n ? starts[n - 1] : -1, 0); }
+    return n;
+}
 
 // Settings from the add-in. gapTwips < 0 = Word's own gap. Returns a bit mask of installed hooks (1 = columns, 2 = run-in).
 __declspec(dllexport) int WINAPI FtnLayConfigure(int gapTwips, int runIn) {

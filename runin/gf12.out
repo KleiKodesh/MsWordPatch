@@ -1,0 +1,292 @@
+0:000> uf wwlib!LSPlus::Callbacks::LserrFetchRunCore
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore:
+00000001`80063520 48895c2410      mov     qword ptr [rsp+10h],rbx
+00000001`80063525 4c89442418      mov     qword ptr [rsp+18h],r8
+00000001`8006352a 48894c2408      mov     qword ptr [rsp+8],rcx
+00000001`8006352f 55              push    rbp
+00000001`80063530 56              push    rsi
+00000001`80063531 57              push    rdi
+00000001`80063532 4154            push    r12
+00000001`80063534 4155            push    r13
+00000001`80063536 4156            push    r14
+00000001`80063538 4157            push    r15
+00000001`8006353a 4881ec80000000  sub     rsp,80h
+00000001`80063541 4c8bb42410010000 mov     r14,qword ptr [rsp+110h]
+00000001`80063549 488d3530705d02  lea     rsi,[WWLIB!`string' (00000001`8263a580)]
+00000001`80063550 33db            xor     ebx,ebx
+00000001`80063552 458bf9          mov     r15d,r9d
+00000001`80063555 488bfa          mov     rdi,rdx
+00000001`80063558 41385e21        cmp     byte ptr [r14+21h],bl
+00000001`8006355c 0f8593030000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x3d5 (00000001`800638f5)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x42:
+00000001`80063562 41395e24        cmp     dword ptr [r14+24h],ebx
+00000001`80063566 0f85a9030000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x3f5 (00000001`80063915)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x4c:
+00000001`8006356c 488bb42418010000 mov     rsi,qword ptr [rsp+118h]
+00000001`80063574 488bcf          mov     rcx,rdi
+00000001`80063577 488bd6          mov     rdx,rsi
+00000001`8006357a e811140000      call    WWLIB!LSPlus::Staging::FetchRunCore_AssertionsOnStart (00000001`80064990)
+00000001`8006357f 399c24e0000000  cmp     dword ptr [rsp+0E0h],ebx
+00000001`80063586 458bcf          mov     r9d,r15d
+00000001`80063589 488b8c24e8000000 mov     rcx,qword ptr [rsp+0E8h]
+00000001`80063591 488bd7          mov     rdx,rdi
+00000001`80063594 488bac2430010000 mov     rbp,qword ptr [rsp+130h]
+00000001`8006359c 0f95c0          setne   al
+00000001`8006359f 488b9c2400010000 mov     rbx,qword ptr [rsp+100h]
+00000001`800635a7 4c8bac24f8000000 mov     r13,qword ptr [rsp+0F8h]
+00000001`800635af 4c8ba424f0000000 mov     r12,qword ptr [rsp+0F0h]
+00000001`800635b7 4c8b8424d0000000 mov     r8,qword ptr [rsp+0D0h]
+00000001`800635bf 48896c2458      mov     qword ptr [rsp+58h],rbp
+00000001`800635c4 4889742450      mov     qword ptr [rsp+50h],rsi
+00000001`800635c9 4c89742448      mov     qword ptr [rsp+48h],r14
+00000001`800635ce 48895c2440      mov     qword ptr [rsp+40h],rbx
+00000001`800635d3 4c896c2438      mov     qword ptr [rsp+38h],r13
+00000001`800635d8 4c89642430      mov     qword ptr [rsp+30h],r12
+00000001`800635dd 48894c2428      mov     qword ptr [rsp+28h],rcx
+00000001`800635e2 488b8c24c0000000 mov     rcx,qword ptr [rsp+0C0h]
+00000001`800635ea 88442420        mov     byte ptr [rsp+20h],al
+00000001`800635ee e8b12d0000      call    WWLIB!LSPlus::Staging::FetchRunCore_AssertionsOnStart+0x88 (00000001`800663a4)
+00000001`800635f3 85c0            test    eax,eax
+00000001`800635f5 0f8593020000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0xdb:
+00000001`800635fb 3903            cmp     dword ptr [rbx],eax
+00000001`800635fd 0f858b020000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0xe3:
+00000001`80063603 4c8bcd          mov     r9,rbp
+00000001`80063606 4c8bc6          mov     r8,rsi
+00000001`80063609 418bd7          mov     edx,r15d
+00000001`8006360c 488bcf          mov     rcx,rdi
+00000001`8006360f e83c230000      call    WWLIB!LSPlus::Staging::RestrictRunByHyperlink (00000001`80065950)
+00000001`80063614 488bd6          mov     rdx,rsi
+00000001`80063617 488bcf          mov     rcx,rdi
+00000001`8006361a e895240000      call    WWLIB!LSPlus::Staging::ModifyRunIfOutlineView (00000001`80065ab4)
+00000001`8006361f 4d8bce          mov     r9,r14
+00000001`80063622 48896c2428      mov     qword ptr [rsp+28h],rbp
+00000001`80063627 4d8bc5          mov     r8,r13
+00000001`8006362a 418bd7          mov     edx,r15d
+00000001`8006362d 488bcf          mov     rcx,rdi
+00000001`80063630 e8cf210000      call    WWLIB!LSPlus::Staging::LserrPreFetchRunShade (00000001`80065804)
+00000001`80063635 85c0            test    eax,eax
+00000001`80063637 0f8551020000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x11d:
+00000001`8006363d 3903            cmp     dword ptr [rbx],eax
+00000001`8006363f 0f8549020000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x125:
+00000001`80063645 48896c2430      mov     qword ptr [rsp+30h],rbp
+00000001`8006364a 4d8bcd          mov     r9,r13
+00000001`8006364d 4889742428      mov     qword ptr [rsp+28h],rsi
+00000001`80063652 4d8bc4          mov     r8,r12
+00000001`80063655 418bd7          mov     edx,r15d
+00000001`80063658 48895c2420      mov     qword ptr [rsp+20h],rbx
+00000001`8006365d 488bcf          mov     rcx,rdi
+00000001`80063660 e877250000      call    WWLIB!LSPlus::Staging::LserrFetchHiddenRun (00000001`80065bdc)
+00000001`80063665 448be0          mov     r12d,eax
+00000001`80063668 85c0            test    eax,eax
+00000001`8006366a 0f851e020000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x150:
+00000001`80063670 3903            cmp     dword ptr [rbx],eax
+00000001`80063672 0f8516020000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x158:
+00000001`80063678 38450b          cmp     byte ptr [rbp+0Bh],al
+00000001`8006367b 0f8528020000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x389 (00000001`800638a9)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x161:
+00000001`80063681 488b8424f0000000 mov     rax,qword ptr [rsp+0F0h]
+00000001`80063689 488d0d9c095202  lea     rcx,[WWLIB!Mso::Details::FunctionObjectWrapper<`PragueDocumentModelComponent::OnDodCreated'::`2'::<lambda_2>,void,CharacterRange
+00000001`80063690 4c8b08          mov     r9,qword ptr [rax]
+00000001`80063693 4c3bc9          cmp     r9,rcx
+00000001`80063696 744a            je      WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x1c2 (00000001`800636e2)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x178:
+00000001`80063698 488b8c24c0000000 mov     rcx,qword ptr [rsp+0C0h]
+00000001`800636a0 458bc7          mov     r8d,r15d
+00000001`800636a3 48896c2440      mov     qword ptr [rsp+40h],rbp
+00000001`800636a8 488bd7          mov     rdx,rdi
+00000001`800636ab 4889742438      mov     qword ptr [rsp+38h],rsi
+00000001`800636b0 4c89742430      mov     qword ptr [rsp+30h],r14
+00000001`800636b5 48895c2428      mov     qword ptr [rsp+28h],rbx
+00000001`800636ba 4c896c2420      mov     qword ptr [rsp+20h],r13
+00000001`800636bf e87c080000      call    WWLIB!LSPlus::Staging::LserrRestrictRunByRevMarks (00000001`80063f40)
+00000001`800636c4 448be0          mov     r12d,eax
+00000001`800636c7 85c0            test    eax,eax
+00000001`800636c9 0f8521020000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x3d0 (00000001`800638f0)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x1af:
+00000001`800636cf 0fb78690000000  movzx   eax,word ptr [rsi+90h]
+00000001`800636d6 6689453e        mov     word ptr [rbp+3Eh],ax
+00000001`800636da 488b8424f0000000 mov     rax,qword ptr [rsp+0F0h]
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x1c2:
+00000001`800636e2 833b00          cmp     dword ptr [rbx],0
+00000001`800636e5 0f85cb010000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x396 (00000001`800638b6)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x1cb:
+00000001`800636eb 4c8ba424f0000000 mov     r12,qword ptr [rsp+0F0h]
+00000001`800636f3 458bc7          mov     r8d,r15d
+00000001`800636f6 488b8c24c0000000 mov     rcx,qword ptr [rsp+0C0h]
+00000001`800636fe 4d8bcc          mov     r9,r12
+00000001`80063701 48896c2440      mov     qword ptr [rsp+40h],rbp
+00000001`80063706 488bd7          mov     rdx,rdi
+00000001`80063709 4889742438      mov     qword ptr [rsp+38h],rsi
+00000001`8006370e 4c89742430      mov     qword ptr [rsp+30h],r14
+00000001`80063713 48895c2428      mov     qword ptr [rsp+28h],rbx
+00000001`80063718 4c896c2420      mov     qword ptr [rsp+20h],r13
+00000001`8006371d e89a0b0000      call    WWLIB!LSPlus::Staging::LserrHandleSpecRun (00000001`800642bc)
+00000001`80063722 85c0            test    eax,eax
+00000001`80063724 0f8564010000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x20a:
+00000001`8006372a 3903            cmp     dword ptr [rbx],eax
+00000001`8006372c 0f855c010000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x212:
+00000001`80063732 488b842428010000 mov     rax,qword ptr [rsp+128h]
+00000001`8006373a 458bcf          mov     r9d,r15d
+00000001`8006373d 4c8b8424d0000000 mov     r8,qword ptr [rsp+0D0h]
+00000001`80063745 488bd7          mov     rdx,rdi
+00000001`80063748 488b8c24c0000000 mov     rcx,qword ptr [rsp+0C0h]
+00000001`80063750 48896c2460      mov     qword ptr [rsp+60h],rbp
+00000001`80063755 4889442458      mov     qword ptr [rsp+58h],rax
+00000001`8006375a 488b842420010000 mov     rax,qword ptr [rsp+120h]
+00000001`80063762 4889442450      mov     qword ptr [rsp+50h],rax
+00000001`80063767 488b842408010000 mov     rax,qword ptr [rsp+108h]
+00000001`8006376f 4889742448      mov     qword ptr [rsp+48h],rsi
+00000001`80063774 4c89742440      mov     qword ptr [rsp+40h],r14
+00000001`80063779 4889442438      mov     qword ptr [rsp+38h],rax
+00000001`8006377e 48895c2430      mov     qword ptr [rsp+30h],rbx
+00000001`80063783 4c896c2428      mov     qword ptr [rsp+28h],r13
+00000001`80063788 4c89642420      mov     qword ptr [rsp+20h],r12
+00000001`8006378d e8a6010000      call    WWLIB!LSPlus::Callbacks::LserrGetGlyphs+0x128 (00000001`80063938)
+00000001`80063792 85c0            test    eax,eax
+00000001`80063794 0f85f4000000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x27a:
+00000001`8006379a 3903            cmp     dword ptr [rbx],eax
+00000001`8006379c 0f85ec000000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x282:
+00000001`800637a2 488b842408010000 mov     rax,qword ptr [rsp+108h]
+00000001`800637aa 4d8bcd          mov     r9,r13
+00000001`800637ad 488b9424d0000000 mov     rdx,qword ptr [rsp+0D0h]
+00000001`800637b5 458bc7          mov     r8d,r15d
+00000001`800637b8 48896c2438      mov     qword ptr [rsp+38h],rbp
+00000001`800637bd 488bcf          mov     rcx,rdi
+00000001`800637c0 4889742430      mov     qword ptr [rsp+30h],rsi
+00000001`800637c5 4c89742428      mov     qword ptr [rsp+28h],r14
+00000001`800637ca 4889442420      mov     qword ptr [rsp+20h],rax
+00000001`800637cf e848e5ffff      call    WWLIB!LSPlus::Staging::LserrPostFetchRunShade (00000001`80061d1c)
+00000001`800637d4 85c0            test    eax,eax
+00000001`800637d6 0f85b2000000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x2bc:
+00000001`800637dc 3903            cmp     dword ptr [rbx],eax
+00000001`800637de 0f85aa000000    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x2c4:
+00000001`800637e4 488b842408010000 mov     rax,qword ptr [rsp+108h]
+00000001`800637ec 488bd7          mov     rdx,rdi
+00000001`800637ef 4c8b8424d0000000 mov     r8,qword ptr [rsp+0D0h]
+00000001`800637f7 48896c2468      mov     qword ptr [rsp+68h],rbp
+00000001`800637fc 4889742460      mov     qword ptr [rsp+60h],rsi
+00000001`80063801 4c89742458      mov     qword ptr [rsp+58h],r14
+00000001`80063806 4889442450      mov     qword ptr [rsp+50h],rax
+00000001`8006380b 488b8424e8000000 mov     rax,qword ptr [rsp+0E8h]
+00000001`80063813 48895c2448      mov     qword ptr [rsp+48h],rbx
+00000001`80063818 4c896c2440      mov     qword ptr [rsp+40h],r13
+00000001`8006381d 4c89642438      mov     qword ptr [rsp+38h],r12
+00000001`80063822 4889442430      mov     qword ptr [rsp+30h],rax
+00000001`80063827 8b8424e0000000  mov     eax,dword ptr [rsp+0E0h]
+00000001`8006382e 89442428        mov     dword ptr [rsp+28h],eax
+00000001`80063832 488b842420010000 mov     rax,qword ptr [rsp+120h]
+00000001`8006383a 44897c2420      mov     dword ptr [rsp+20h],r15d
+00000001`8006383f 4c8b08          mov     r9,qword ptr [rax]
+00000001`80063842 e839e0ffff      call    WWLIB!LSPlus::Callbacks::LserrFetchApplyProps (00000001`80061880)
+00000001`80063847 85c0            test    eax,eax
+00000001`80063849 7543            jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x32b:
+00000001`8006384b 3903            cmp     dword ptr [rbx],eax
+00000001`8006384d 753f            jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x32f:
+00000001`8006384f 418bd7          mov     edx,r15d
+00000001`80063852 488bcf          mov     rcx,rdi
+00000001`80063855 e846dfffff      call    WWLIB!LSPlus::Staging::FetchRunCore_CheckParaCache (00000001`800617a0)
+00000001`8006385a 488b842408010000 mov     rax,qword ptr [rsp+108h]
+00000001`80063862 4d8bcd          mov     r9,r13
+00000001`80063865 48896c2440      mov     qword ptr [rsp+40h],rbp
+00000001`8006386a 4d8bc4          mov     r8,r12
+00000001`8006386d 4889742438      mov     qword ptr [rsp+38h],rsi
+00000001`80063872 418bd7          mov     edx,r15d
+00000001`80063875 4c89742430      mov     qword ptr [rsp+30h],r14
+00000001`8006387a 488bcf          mov     rcx,rdi
+00000001`8006387d 4889442428      mov     qword ptr [rsp+28h],rax
+00000001`80063882 48895c2420      mov     qword ptr [rsp+20h],rbx
+00000001`80063887 e878e9ffff      call    WWLIB!LSPlus::Staging::LserrRestrictRunByRevMarks+0x37c (00000001`80062204)
+00000001`8006388c 33c0            xor     eax,eax
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e:
+00000001`8006388e 488b9c24c8000000 mov     rbx,qword ptr [rsp+0C8h]
+00000001`80063896 4881c480000000  add     rsp,80h
+00000001`8006389d 415f            pop     r15
+00000001`8006389f 415e            pop     r14
+00000001`800638a1 415d            pop     r13
+00000001`800638a3 415c            pop     r12
+00000001`800638a5 5f              pop     rdi
+00000001`800638a6 5e              pop     rsi
+00000001`800638a7 5d              pop     rbp
+00000001`800638a8 c3              ret
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x389:
+00000001`800638a9 4c8ba424f0000000 mov     r12,qword ptr [rsp+0F0h]
+00000001`800638b1 e97cfeffff      jmp     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x212 (00000001`80063732)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x396:
+00000001`800638b6 807e1c00        cmp     byte ptr [rsi+1Ch],0
+00000001`800638ba 7434            je      WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x3d0 (00000001`800638f0)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x39c:
+00000001`800638bc 488b00          mov     rax,qword ptr [rax]
+00000001`800638bf 0fb708          movzx   ecx,word ptr [rax]
+00000001`800638c2 66898c2410010000 mov     word ptr [rsp+110h],cx
+00000001`800638ca 488bcf          mov     rcx,rdi
+00000001`800638cd e86e300000      call    WWLIB!LSPlus::Staging::FetchRunCore_AssertionsOnStart+0x480 (00000001`80066940)
+00000001`800638d2 84c0            test    al,al
+00000001`800638d4 0f8511feffff    jne     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x1cb (00000001`800636eb)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x3ba:
+00000001`800638da 0fb7842410010000 movzx   eax,word ptr [rsp+110h]
+00000001`800638e2 6683e813        sub     ax,13h
+00000001`800638e6 6683f802        cmp     ax,2
+00000001`800638ea 0f86fbfdffff    jbe     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x1cb (00000001`800636eb)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x3d0:
+00000001`800638f0 418bc4          mov     eax,r12d
+00000001`800638f3 eb99            jmp     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x36e (00000001`8006388e)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x3d5:
+00000001`800638f5 4c8d442470      lea     r8,[rsp+70h]
+00000001`800638fa 4889742470      mov     qword ptr [rsp+70h],rsi
+00000001`800638ff ba0330081e      mov     edx,1E083003h
+00000001`80063904 48895c2478      mov     qword ptr [rsp+78h],rbx
+00000001`80063909 33c9            xor     ecx,ecx
+00000001`8006390b e85cce8d00      call    WWLIB!LSPlus::SendTrace (00000001`8094076c)
+00000001`80063910 e94dfcffff      jmp     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x42 (00000001`80063562)
+
+WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x3f5:
+00000001`80063915 4c8d442470      lea     r8,[rsp+70h]
+00000001`8006391a 4889742470      mov     qword ptr [rsp+70h],rsi
+00000001`8006391f ba0230081e      mov     edx,1E083002h
+00000001`80063924 48895c2478      mov     qword ptr [rsp+78h],rbx
+00000001`80063929 33c9            xor     ecx,ecx
+00000001`8006392b e83cce8d00      call    WWLIB!LSPlus::SendTrace (00000001`8094076c)
+00000001`80063930 e937fcffff      jmp     WWLIB!LSPlus::Callbacks::LserrFetchRunCore+0x4c (00000001`8006356c)
+0:000> q

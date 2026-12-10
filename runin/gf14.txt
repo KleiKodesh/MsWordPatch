@@ -1,0 +1,4 @@
+.reload /f
+u wwlib!FVanishRun L40
+u wwlib!SyncWordChpFromRunProp L20
+q

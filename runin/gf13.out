@@ -1,0 +1,449 @@
+lus::Staging::LserrFetchHiddenRun
+WWLIB!LSPlus::Staging::LserrFetchHiddenRun (long __cdecl LSPlus::Staging::LserrFetchHiddenRun(class LSPlus::Callbacks::lsparaclient const *,long,wchar_t const * *,long *,int *,struct
+Plus::Staging::LserrFetchHiddenRun
+ing::LserrFetchHiddenRun:
+48895c2418      mov     qword ptr [rsp+18h],rbx
+55              push    rbp
+56              push    rsi
+57              push    rdi
+4154            push    r12
+4155            push    r13
+4156            push    r14
+4157            push    r15
+4881ecc0030000  sub     rsp,3C0h
+488b0546baea02  mov     rax,qword ptr [WWLIB!_security_cookie (00000001`82f11640)]
+4833c4          xor     rax,rsp
+48898424b0030000 mov     qword ptr [rsp+3B0h],rax
+4c894c2468      mov     qword ptr [rsp+68h],r9
+4c89442470      mov     qword ptr [rsp+70h],r8
+448be2          mov     r12d,edx
+488bd9          mov     rbx,rcx
+48894c2478      mov     qword ptr [rsp+78h],rcx
+488b842420040000 mov     rax,qword ptr [rsp+420h]
+4889442448      mov     qword ptr [rsp+48h],rax
+4c8bb42428040000 mov     r14,qword ptr [rsp+428h]
+4c8bac2430040000 mov     r13,qword ptr [rsp+430h]
+4885c9          test    rcx,rcx
+7415            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x75 (00000001`80065c51)
+
+ing::LserrFetchHiddenRun+0x60:
+4533c0          xor     r8d,r8d
+bad0bb0000      mov     edx,0BBD0h
+488b09          mov     rcx,qword ptr [rcx]
+e894763e00      call    WWLIB!_castguard_slow_path_check_user_handled (00000001`8044d2e0)
+488bf3          mov     rsi,rbx
+eb02            jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x77 (00000001`80065c53)
+
+ing::LserrFetchHiddenRun+0x75:
+33f6            xor     esi,esi
+
+ing::LserrFetchHiddenRun+0x77:
+e8a81b0000      call    WWLIB!Am::FUseParaClientExtraProp (00000001`80067800)
+84c0            test    al,al
+7411            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x91 (00000001`80065c6d)
+
+ing::LserrFetchHiddenRun+0x80:
+488bce          mov     rcx,rsi
+e8bc1b0000      call    WWLIB!LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+488ba8f0000000  mov     rbp,qword ptr [rax+0F0h]
+eb07            jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x98 (00000001`80065c74)
+
+ing::LserrFetchHiddenRun+0x91:
+488bae80020000  mov     rbp,qword ptr [rsi+280h]
+
+ing::LserrFetchHiddenRun+0x98:
+498bce          mov     rcx,r14
+e884e2ffff      call    WWLIB!LSPlus::Staging::RunExtrapropGetOrCreate (00000001`80063f00)
+488d7808        lea     rdi,[rax+8]
+48897c2460      mov     qword ptr [rsp+60h],rdi
+4c8bc5          mov     r8,rbp
+498bd6          mov     rdx,r14
+488bcf          mov     rcx,rdi
+e89de0ffff      call    WWLIB!SyncWordChpFromRunProp (00000001`80063d30)
+4d85ed          test    r13,r13
+7418            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0xd4 (00000001`80065cb0)
+
+ing::LserrFetchHiddenRun+0xbc:
+4533c0          xor     r8d,r8d
+ba68f40000      mov     edx,0F468h
+498b4d00        mov     rcx,qword ptr [r13]
+e837763e00      call    WWLIB!_castguard_slow_path_check_user_handled (00000001`8044d2e0)
+4c896c2458      mov     qword ptr [rsp+58h],r13
+eb09            jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0xdd (00000001`80065cb9)
+
+ing::LserrFetchHiddenRun+0xd4:
+48c744245800000000 mov   qword ptr [rsp+58h],0
+
+ing::LserrFetchHiddenRun+0xdd:
+41bf01000000    mov     r15d,1
+f70700000700    test    dword ptr [rdi],70000h
+7513            jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0xfe (00000001`80065cda)
+
+ing::LserrFetchHiddenRun+0xeb:
+41807d3c00      cmp     byte ptr [r13+3Ch],0
+750c            jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0xfe (00000001`80065cda)
+
+ing::LserrFetchHiddenRun+0xf2:
+f70700004000    test    dword ptr [rdi],400000h
+7504            jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0xfe (00000001`80065cda)
+
+ing::LserrFetchHiddenRun+0xfa:
+32db            xor     bl,bl
+eb03            jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x101 (00000001`80065cdd)
+
+ing::LserrFetchHiddenRun+0xfe:
+418adf          mov     bl,r15b
+
+ing::LserrFetchHiddenRun+0x101:
+885c2440        mov     byte ptr [rsp+40h],bl
+e81a1b0000      call    WWLIB!Am::FUseParaClientExtraProp (00000001`80067800)
+488bce          mov     rcx,rsi
+84c0            test    al,al
+7407            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x118 (00000001`80065cf4)
+
+ing::LserrFetchHiddenRun+0x111:
+e8be57ffff      call    WWLIB!LSPlus::Staging::FSimplePara (00000001`8005b4b0)
+eb05            jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x11d (00000001`80065cf9)
+
+ing::LserrFetchHiddenRun+0x118:
+e8c7119901      call    WWLIB!PTLS7::lsparaclient::FSimplePara_Deprecated (00000001`819f6ec0)
+
+ing::LserrFetchHiddenRun+0x11d:
+84c0            test    al,al
+740d            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x12e (00000001`80065d0a)
+
+ing::LserrFetchHiddenRun+0x121:
+84db            test    bl,bl
+0f8513030000    jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x43c (00000001`80066018)
+
+ing::LserrFetchHiddenRun+0x129:
+e9d1020000      jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x3ff (00000001`80065fdb)
+
+ing::LserrFetchHiddenRun+0x12e:
+4585e4          test    r12d,r12d
+7861            js      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x194 (00000001`80065d70)
+
+ing::LserrFetchHiddenRun+0x133:
+e8ec1a0000      call    WWLIB!Am::FUseParaClientExtraProp (00000001`80067800)
+488bce          mov     rcx,rsi
+84c0            test    al,al
+740f            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x14e (00000001`80065d2a)
+
+ing::LserrFetchHiddenRun+0x13f:
+e8001b0000      call    WWLIB!LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+488bc8          mov     rcx,rax
+e8783effff      call    WWLIB!LSPlus::Staging::ParaClientExtraProperty::FPrefetch (00000001`80059ba0)
+eb05            jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x153 (00000001`80065d2f)
+
+ing::LserrFetchHiddenRun+0x14e:
+e8b1db9701      call    WWLIB!PTLS7::lsparaclient::FPrefetch_Deprecated (00000001`819e38e0)
+
+ing::LserrFetchHiddenRun+0x153:
+84c0            test    al,al
+743d            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x194 (00000001`80065d70)
+
+ing::LserrFetchHiddenRun+0x157:
+e8c81a0000      call    WWLIB!Am::FUseParaClientExtraProp (00000001`80067800)
+84c0            test    al,al
+740d            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x16d (00000001`80065d49)
+
+ing::LserrFetchHiddenRun+0x160:
+488bce          mov     rcx,rsi
+e8dc1a0000      call    WWLIB!LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+8b5860          mov     ebx,dword ptr [rax+60h]
+eb06            jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x173 (00000001`80065d4f)
+
+ing::LserrFetchHiddenRun+0x16d:
+8b9e24020000    mov     ebx,dword ptr [rsi+224h]
+
+ing::LserrFetchHiddenRun+0x173:
+8b0d9bbbea02    mov     ecx,dword ptr [WWLIB!dwTlsGT (00000001`82f118f0)]
+ff15756d5102    call    qword ptr [WWLIB!_imp_TlsGetValue (00000001`8257cad0)]
+488d90b04d0000  lea     rdx,[rax+4DB0h]
+448bcb          mov     r9d,ebx
+458bc4          mov     r8d,r12d
+488bcd          mov     rcx,rbp
+e86ca70d00      call    WWLIB!FetchCpAndPara (00000001`801404dc)
+
+ing::LserrFetchHiddenRun+0x194:
+8b0d7abbea02    mov     ecx,dword ptr [WWLIB!dwTlsGT (00000001`82f118f0)]
+ff15546d5102    call    qword ptr [WWLIB!_imp_TlsGetValue (00000001`8257cad0)]
+488bd8          mov     rbx,rax
+4889442450      mov     qword ptr [rsp+50h],rax
+c78424a000000000000000 mov dword ptr [rsp+0A0h],0
+4533c0          xor     r8d,r8d
+418d5003        lea     edx,[r8+3]
+488d8c24a0000000 lea     rcx,[rsp+0A0h]
+e8699f0100      call    WWLIB!SaveCaches (00000001`8007fd0c)
+f7859000000000480000 test dword ptr [rbp+90h],4800h
+0f8438010000    je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x30f (00000001`80065eeb)
+
+ing::LserrFetchHiddenRun+0x1d7:
+4585e4          test    r12d,r12d
+0f8e2f010000    jle     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x30f (00000001`80065eeb)
+
+ing::LserrFetchHiddenRun+0x1e0:
+e83f1a0000      call    WWLIB!Am::FUseParaClientExtraProp (00000001`80067800)
+84c0            test    al,al
+740d            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x1f6 (00000001`80065dd2)
+
+ing::LserrFetchHiddenRun+0x1e9:
+488bce          mov     rcx,rsi
+e8531a0000      call    WWLIB!LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+8a4846          mov     cl,byte ptr [rax+46h]
+eb06            jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x1fc (00000001`80065dd8)
+
+ing::LserrFetchHiddenRun+0x1f6:
+8a8e51020000    mov     cl,byte ptr [rsi+251h]
+
+ing::LserrFetchHiddenRun+0x1fc:
+84c9            test    cl,cl
+0f850b010000    jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x30f (00000001`80065eeb)
+
+ing::LserrFetchHiddenRun+0x204:
+e81b1a0000      call    WWLIB!Am::FUseParaClientExtraProp (00000001`80067800)
+488bce          mov     rcx,rsi
+84c0            test    al,al
+7407            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x217 (00000001`80065df3)
+
+ing::LserrFetchHiddenRun+0x210:
+e8bf56ffff      call    WWLIB!LSPlus::Staging::FSimplePara (00000001`8005b4b0)
+eb05            jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x21c (00000001`80065df8)
+
+ing::LserrFetchHiddenRun+0x217:
+e8c8109901      call    WWLIB!PTLS7::lsparaclient::FSimplePara_Deprecated (00000001`819f6ec0)
+
+ing::LserrFetchHiddenRun+0x21c:
+84c0            test    al,al
+0f8526020000    jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x44a (00000001`80066026)
+
+ing::LserrFetchHiddenRun+0x224:
+e8fb190000      call    WWLIB!Am::FUseParaClientExtraProp (00000001`80067800)
+84c0            test    al,al
+7411            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x23e (00000001`80065e1a)
+
+ing::LserrFetchHiddenRun+0x22d:
+488bce          mov     rcx,rsi
+e80f1a0000      call    WWLIB!LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+488b98f8000000  mov     rbx,qword ptr [rax+0F8h]
+eb07            jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x245 (00000001`80065e21)
+
+ing::LserrFetchHiddenRun+0x23e:
+488b9e88020000  mov     rbx,qword ptr [rsi+288h]
+
+ing::LserrFetchHiddenRun+0x245:
+8b9b64060000    mov     ebx,dword ptr [rbx+664h]
+8b8d90000000    mov     ecx,dword ptr [rbp+90h]
+e86a28ef00      call    WWLIB!EdcDrpFromDk (00000001`80f5869c)
+448bc0          mov     r8d,eax
+418bd4          mov     edx,r12d
+488bcd          mov     rcx,rbp
+e834b99300      call    WWLIB!CpRefFromCpSub (00000001`809a1774)
+8bf8            mov     edi,eax
+8b0da8baea02    mov     ecx,dword ptr [WWLIB!dwTlsGT (00000001`82f118f0)]
+ff15826c5102    call    qword ptr [WWLIB!_imp_TlsGetValue (00000001`8257cad0)]
+488d90b04d0000  lea     rdx,[rax+4DB0h]
+488bcd          mov     rcx,rbp
+e897653e00      call    WWLIB!PdodMain (00000001`8044c3f4)
+41b980000000    mov     r9d,80h
+448bc7          mov     r8d,edi
+488bc8          mov     rcx,rax
+e86ea60d00      call    WWLIB!FetchCpAndPara (00000001`801404dc)
+488b4c2450      mov     rcx,qword ptr [rsp+50h]
+8b81c84d0000    mov     eax,dword ptr [rcx+4DC8h]
+0fbae00c        bt      eax,0Ch
+7305            jae     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x2a8 (00000001`80065e84)
+
+ing::LserrFetchHiddenRun+0x2a3:
+f6c302          test    bl,2
+753b            jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x2e3 (00000001`80065ebf)
+
+ing::LserrFetchHiddenRun+0x2a8:
+0fbae00d        bt      eax,0Dh
+7305            jae     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x2b3 (00000001`80065e8f)
+
+ing::LserrFetchHiddenRun+0x2ae:
+4184df          test    r15b,bl
+7530            jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x2e3 (00000001`80065ebf)
+
+ing::LserrFetchHiddenRun+0x2b3:
+8a816c540000    mov     al,byte ptr [rcx+546Ch]
+4184c7          test    r15b,al
+7405            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x2c3 (00000001`80065e9f)
+
+ing::LserrFetchHiddenRun+0x2be:
+f6c304          test    bl,4
+7520            jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x2e3 (00000001`80065ebf)
+
+ing::LserrFetchHiddenRun+0x2c3:
+a802            test    al,2
+7405            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x2cc (00000001`80065ea8)
+
+ing::LserrFetchHiddenRun+0x2c7:
+f6c308          test    bl,8
+7517            jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x2e3 (00000001`80065ebf)
+
+ing::LserrFetchHiddenRun+0x2cc:
+a810            test    al,10h
+7406            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x2d6 (00000001`80065eb2)
+
+ing::LserrFetchHiddenRun+0x2d0:
+0fbae311        bt      ebx,11h
+720d            jb      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x2e3 (00000001`80065ebf)
+
+ing::LserrFetchHiddenRun+0x2d6:
+a820            test    al,20h
+7406            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x2e0 (00000001`80065ebc)
+
+ing::LserrFetchHiddenRun+0x2da:
+0fbae312        bt      ebx,12h
+7203            jb      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x2e3 (00000001`80065ebf)
+
+ing::LserrFetchHiddenRun+0x2e0:
+4533ff          xor     r15d,r15d
+
+ing::LserrFetchHiddenRun+0x2e3:
+488b6c2448      mov     rbp,qword ptr [rsp+48h]
+44897d00        mov     dword ptr [rbp],r15d
+488d8c24a0000000 lea     rcx,[rsp+0A0h]
+e82b870100      call    WWLIB!RestoreCaches (00000001`8007e600)
+837d0000        cmp     dword ptr [rbp],0
+0f85fc000000    jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x3ff (00000001`80065fdb)
+
+ing::LserrFetchHiddenRun+0x303:
+488b7c2460      mov     rdi,qword ptr [rsp+60h]
+488b5c2450      mov     rbx,qword ptr [rsp+50h]
+eb05            jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x314 (00000001`80065ef0)
+
+ing::LserrFetchHiddenRun+0x30f:
+488b6c2448      mov     rbp,qword ptr [rsp+48h]
+
+ing::LserrFetchHiddenRun+0x314:
+4c8b7c2458      mov     r15,qword ptr [rsp+58h]
+458a4f3a        mov     r9b,byte ptr [r15+3Ah]
+4533c0          xor     r8d,r8d
+488bd7          mov     rdx,rdi
+488bce          mov     rcx,rsi
+e8a125ffff      call    WWLIB!FShouldCollectAbdsDuringFetchHidden (00000001`800584a8)
+84c0            test    al,al
+7457            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x386 (00000001`80065f62)
+
+ing::LserrFetchHiddenRun+0x32f:
+e8f0180000      call    WWLIB!Am::FUseParaClientExtraProp (00000001`80067800)
+488bce          mov     rcx,rsi
+84c0            test    al,al
+7407            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x342 (00000001`80065f1e)
+
+ing::LserrFetchHiddenRun+0x33b:
+e89455ffff      call    WWLIB!LSPlus::Staging::FSimplePara (00000001`8005b4b0)
+eb05            jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x347 (00000001`80065f23)
+
+ing::LserrFetchHiddenRun+0x342:
+e89d0f9901      call    WWLIB!PTLS7::lsparaclient::FSimplePara_Deprecated (00000001`819f6ec0)
+
+ing::LserrFetchHiddenRun+0x347:
+84c0            test    al,al
+0f8509010000    jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x458 (00000001`80066034)
+
+ing::LserrFetchHiddenRun+0x34f:
+4585e4          test    r12d,r12d
+0f88d4000000    js      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x42c (00000001`80066008)
+
+ing::LserrFetchHiddenRun+0x358:
+4d8bcf          mov     r9,r15
+4c8d8424a0000000 lea     r8,[rsp+0A0h]
+488bd3          mov     rdx,rbx
+488bce          mov     rcx,rsi
+e8da439e01      call    WWLIB!LSPlus::Staging::CollectAbdsDuringFetchHidden (00000001`81a4a324)
+498bce          mov     rcx,r14
+e8aedfffff      call    WWLIB!LSPlus::Staging::RunExtrapropGetOrCreate (00000001`80063f00)
+440fb783b8540000 movzx   r8d,word ptr [rbx+54B8h]
+66448980f8060000 mov     word ptr [rax+6F8h],r8w
+
+ing::LserrFetchHiddenRun+0x386:
+33db            xor     ebx,ebx
+385c2440        cmp     byte ptr [rsp+40h],bl
+7471            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x3ff (00000001`80065fdb)
+
+ing::LserrFetchHiddenRun+0x38e:
+4c89742430      mov     qword ptr [rsp+30h],r14
+4c896c2428      mov     qword ptr [rsp+28h],r13
+48896c2420      mov     qword ptr [rsp+20h],rbp
+4c8b4c2468      mov     r9,qword ptr [rsp+68h]
+4c8b442470      mov     r8,qword ptr [rsp+70h]
+4d8b00          mov     r8,qword ptr [r8]
+418bd4          mov     edx,r12d
+488b4c2478      mov     rcx,qword ptr [rsp+78h]
+e8ed499e01      call    WWLIB!LSPlus::Staging::FetchVanishRun (00000001`81a4a980)
+395d00          cmp     dword ptr [rbp],ebx
+7543            jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x3ff (00000001`80065fdb)
+
+ing::LserrFetchHiddenRun+0x3bc:
+391d3afce002    cmp     dword ptr [WWLIB!vlm (00000001`82e75bd8)],ebx
+753b            jne     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x3ff (00000001`80065fdb)
+
+ing::LserrFetchHiddenRun+0x3c4:
+f70700000300    test    dword ptr [rdi],30000h
+7433            je      WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x3ff (00000001`80065fdb)
+
+ing::LserrFetchHiddenRun+0x3cc:
+498bce          mov     rcx,r14
+e850dfffff      call    WWLIB!LSPlus::Staging::RunExtrapropGetOrCreate (00000001`80063f00)
+4883c008        add     rax,8
+4889842480000000 mov     qword ptr [rsp+80h],rax
+4c89b42488000000 mov     qword ptr [rsp+88h],r14
+4889842490000000 mov     qword ptr [rsp+90h],rax
+b205            mov     dl,5
+488d8c2480000000 lea     rcx,[rsp+80h]
+e81d1f2b00      call    WWLIB!LSPlus::Staging::ChpsSetter::SetKul (00000001`80317ef8)
+
+ing::LserrFetchHiddenRun+0x3ff:
+33c0            xor     eax,eax
+488b8c24b0030000 mov     rcx,qword ptr [rsp+3B0h]
+4833cc          xor     rcx,rsp
+e8d3723e00      call    WWLIB!_security_check_cookie (00000001`8044d2c0)
+488b9c2410040000 mov     rbx,qword ptr [rsp+410h]
+4881c4c0030000  add     rsp,3C0h
+415f            pop     r15
+415e            pop     r14
+415d            pop     r13
+415c            pop     r12
+5f              pop     rdi
+5e              pop     rsi
+5d              pop     rbp
+c3              ret
+
+ing::LserrFetchHiddenRun+0x42c:
+b90a212e1e      mov     ecx,1E2E210Ah
+ff150dff1d03    call    qword ptr [WWLIB!_imp_MsoShipAssertTagProc (00000001`83245f20)]
+e91cffffff      jmp     WWLIB!LSPlus::Staging::LserrFetchHiddenRun+0x358 (00000001`80065f34)
+
+ing::LserrFetchHiddenRun+0x43c:
+33d2            xor     edx,edx
+b9e148281e      mov     ecx,1E2848E1h
+ff154b001e03    call    qword ptr [WWLIB!_imp_?CrashWithRecoveryYAXIPEAUCrashContextZ (00000001`83246070)]
+cc              int     3
+
+ing::LserrFetchHiddenRun+0x44a:
+33d2            xor     edx,edx
+b9e1b62d1e      mov     ecx,1E2DB6E1h
+ff153d001e03    call    qword ptr [WWLIB!_imp_?CrashWithRecoveryYAXIPEAUCrashContextZ (00000001`83246070)]
+cc              int     3
+
+ing::LserrFetchHiddenRun+0x458:
+33d2            xor     edx,edx
+b90b212e1e      mov     ecx,1E2E210Bh
+ff152f001e03    call    qword ptr [WWLIB!_imp_?CrashWithRecoveryYAXIPEAUCrashContextZ (00000001`83246070)]
+cc              int     3
+90              nop
+90              nop
+4883ec38        sub     rsp,38h
+488d05e1df5102  lea     rax,[WWLIB!`string' (00000001`82584030)]
+48c744242810000000 mov   qword ptr [rsp+28h],10h
+488d542420      lea     rdx,[rsp+20h]
+4889442420      mov     qword ptr [rsp+20h],rax
+488d0d6da3df02  lea     rcx,[WWLIB!Ofc::TSingleton<WordDr::WordDocumentTXIDMap>::s_pInstance+0x1ee (00000001`82e603d6)]
+e8da1e0000      call    WWLIB!LSPlus::Gates::ResolveChangeGateFromCache (00000001`80067f48)
+4883c438        add     rsp,38h
+c3              ret
+
