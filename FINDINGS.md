@@ -618,3 +618,22 @@ Tools: `vjust\pos.ps1` / `vjust\lines.ps1` (COM line tops), `vjust\pdf.ps1` + Gh
   B calls FsQuerySectionDetails, FsQuerySectionBasicColumnList, FsQuerySectionCompositeColumnList and the internal rect
   transform (export TransformFigures+0x380): B is the vertical-justify computation over composite columns (columns with
   their own footnotes). The RTL fault is most likely in B or below it. Not confirmed yet.
+- 2026-12-10 VERIFIED (PDF line positions, `vjust\lines.py`, `vjust\gap.py`; COM gives pre-stretch positions only):
+  Top vs Justified, last body baseline per column on page 4: LTR first column +12 / second +27; RTL first column +44
+  (into the footnotes) / second ~0. The per-column slack PTLS7 computes is IDENTICAL for RTL and LTR (logged at
+  mspts70+0x4871b: page 4 col0 47989, col1 109427 units, 4096/pt), so the computation is right and the
+  application is wrong. Page 3 of the original shows the swap directly: gaps R 21 / L 45 become R 45 / L 21 after the fix.
+- 2026-12-10 VERIFIED (static + live) - THE BUG: E = mspts70+0x4861c (justify apply; arg r8 = info {sect u,v,du,dv;
+  n@+0x10; widths*@+0x18; bottoms*@+0x20; flag@+0x28; limit@+0x2C}, built by B). Per column i it calls
+  F (mspts70+0x48a90, content bottom in a horizontal band) and then K (mspts70+0xbd174) with
+  rect {u = sect.u + sum(width[0..i-1]), v, du = width[i], dv} plus the shift. The bands run left to right in list order,
+  but in an RTL section column 0 is the right-hand column, so each column's shift is applied to the other column's lines.
+  Section direction: FsQuerySectionDetails (export, mspts70+0x68f70) out+4 = fswdir (4 RTL, 0 LTR; dumped live at B+0x360).
+- 2026-12-10 VERIFIED (poke, `vjust\pokeband.ps1`): mirroring each band at the 5 K call sites in E
+  (u' = 2*sect.u + sect.du - u - du) makes page 4 correct (no overlap; same layout as the LTR copy, mirrored).
+- 2026-12-10 VERIFIED (patch, `vjust\vjfix.c`, `build.cmd`, `fixtest.ps1`, `unittest.py` 6/6): vjfix.dll redirects B's
+  "call FsQuerySectionDetails" (B+0x35b, records fswdir per thread) and E's 5 "call K" (E+0x223/0x284/0x2c4/0x300/0x374)
+  to thunks in a near block. The K thunk calls FixBand(r9 rect, rdi info) and mirrors only when fswdir == 4. All found by
+  unique signatures (E, B, K, FsQuerySectionDetails prologues) and verified; inert otherwise. Results: RTL bug.docx output
+  is identical to the poke on all 6 pages, with no overlap on any page (gap.py); LTR copy output unchanged on all 6 pages
+  (0 bands mirrored). Not yet tested: mixed-direction sections on one page, 3+ columns, Word UI (screen rendering), shipping.
