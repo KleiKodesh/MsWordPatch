@@ -1,13 +1,15 @@
-# pokeca.ps1 : poke test (throwaway hidden Word + cdb). At wwlib!GetCaFromCmnmseg's return, footnote segment ranges
+﻿# pokeca.ps1 : poke test (throwaway hidden Word + cdb). At wwlib!GetCaFromCmnmseg's return, footnote segment ranges
 # (doc kind 0x800) starting at 0 get cpLim widened to the end of footnote 2, so footnote 1's segment walks on into
 # footnote 2's text. Then saves a PDF and prints its text, to see where footnote 2's text is drawn.
-param([switch]$NoPoke, [switch]$Join, [switch]$Para, [string]$Mark = '')  # Mark: sep = style separator at end of note 1, hide = note 1's mark hidden
+param([switch]$NoPoke, [switch]$Join, [switch]$Para, [string]$Mark = '', [int]$Drop = -1, [int]$Empty = -1)  # Drop: story cp of a footnote to leave out of FserrGetFootnotes  # Mark: sep = style separator at end of note 1, hide = note 1's mark hidden
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $s = $PSScriptRoot
 $cdb = "$env:LOCALAPPDATA\Microsoft\WindowsApps\cdbX64.exe"
 $sym = "srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols"
 $log = "$s\pokeca.log"; Remove-Item $log -ErrorAction SilentlyContinue
 $tag = if ($NoPoke) { 'nopoke' } elseif ($Para) { 'para' } elseif ($Join) { 'join' } else { 'poke' }
+if ($Drop -ge 0) { $tag += '-drop' }
+if ($Empty -ge 0) { $tag += "-empty" }
 if ($Mark) { $tag += "-$Mark" }
 $pdf = "$s\pdfout\pokeca-$tag.pdf"; Remove-Item $pdf -ErrorAction SilentlyContinue
 $before = @(Get-Process WINWORD -ErrorAction SilentlyContinue | ForEach-Object Id)
@@ -38,7 +40,9 @@ try {
   $jb = if ($Join) { "bp wwlib!FVanishRun+0x144 "".if (@r14d == 0n$mark) { r al=1; .printf \""VPOKE\\n\"" }; gc""" } else { '' }
   Write-Host "join poke at cp $mark : $Join"
   $pb = if ($Para) { "bp wwlib!FserrGetCpLimPara+0x49 "".if ((dwo(poi(@rsi+10)+90) == 0x800) & (dwo(@rbx) == 0n$($mark + 1))) { ed @rbx 0n$lim; .printf \""PPOKE\\n\"" }; .printf \""PL lim=%d\\n\"", dwo(@rbx); gc""" } else { '' }
-  @($bp, $jb, $pb, '.printf "BREAKPOINTS SET\n"', 'g') | Set-Content "$s\pokeca.txt" -Encoding ascii
+  $db = if ($Drop -ge 0) { "bp wwlib!FserrGetFootnotes+0x26a "".printf \""GF story=%d ref=%d\\n\"", dwo(@rbp+1e8), @r15d; .if (dwo(@rbp+1e8) == 0n$Drop) { r rip=wwlib!FserrGetFootnotes+0x2fe; .printf \""DROPPED\\n\"" }; gc""" } else { '' }
+  if ($Empty -ge 0) { $bp = "bp wwlib!GetCaFromCmnmseg+0xf1 "".if ((dwo(poi(@rdi+8)+90) == 0x800) & (dwo(@rdi) == 0n$Empty)) { ed @rdi dwo(@rdi+4); .printf \""EMPTIED\\n\"" }; .printf \""CA first=%d lim=%d kind=%x\\n\"", dwo(@rdi), dwo(@rdi+4), dwo(poi(@rdi+8)+90); gc""" }
+  @("sxd av", $bp, $jb, $pb, $db, '.printf "BREAKPOINTS SET\n"', 'g') | Set-Content "$s\pokeca.txt" -Encoding ascii
   $p = Start-Process $cdb -ArgumentList "-p $wpid -y `"$sym`" -logo `"$log`" -cf `"$s\pokeca.txt`"" -WindowStyle Hidden -PassThru
   Write-Host "Word $wpid, cdb $($p.Id); waiting..."
   for ($i = 0; $i -lt 240; $i++) { Start-Sleep -Milliseconds 500; if ((Test-Path $log) -and (Select-String -Path $log -Pattern 'BREAKPOINTS SET' -Quiet)) { break } }
@@ -52,4 +56,4 @@ try {
   if ($p) { Stop-Process -Id $p.Id -Force -Confirm:$false -ErrorAction SilentlyContinue }
   Stop-Process -Id $wpid -Force -Confirm:$false -ErrorAction SilentlyContinue; Write-Host "stopped Word $wpid"
 }
-Get-Content $log | Where-Object { $_ -match '^(CA|POKED|VPOKE|PPOKE|PL)' } | Group-Object | ForEach-Object { "{0,4} {1}" -f $_.Count, $_.Name }
+Get-Content $log | Where-Object { $_ -match '^(CA|POKED|VPOKE|PPOKE|PL|GF|DROPPED|EMPTIED)' } | Group-Object | ForEach-Object { "{0,4} {1}" -f $_.Count, $_.Name }

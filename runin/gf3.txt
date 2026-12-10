@@ -1,0 +1,4 @@
+.reload /f
+uf /c wwlib!XchSafeFetchPdodCp
+uf wwlib!XchSafeFetchPdodCp
+q

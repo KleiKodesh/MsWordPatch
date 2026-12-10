@@ -353,7 +353,33 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
 - `-Mark sep` (InsertStyleSeparator at the end of footnote 1): same join, but COM showed note 2's text with a leading
   space and the 'y' edit lost; messier than `hide`. Use `hide`.
 
+## 12. Run-in footnotes shipped: hidden marks (add-in) + segment hook (ftnlay.dll) — VERIFIED
+- Dropping a footnote from `FserrGetFootnotes`' list (poke at +0x26a → +0x2fe, then the same in a C mid-function
+  stub) makes Repaginate fail ("command failed"), no exception: the page formatter needs every referenced footnote.
+  A cdb bp at FserrGetFootnotes+0x26a alone also broke Repaginate. DEAD END.
+- Emptying the joined footnote's own segment works: at GetCaFromCmnmseg's return, cpFirst = cpLim - 1 leaves a
+  blank line (its hidden mark); cpFirst = cpLim leaves nothing (pdfout\empty0.png). VERIFIED.
+- The native join (section 11) happens only when the notes are formatted in one batch (references on one line).
+  With references on separate lines nothing joins, so the hook also widens the chain's first segment: cpLim runs
+  on while the char before cpLim is a hidden mark, using `GetNm1(3, ftnDOD, cp, 0, &nm)` (the segment name, as
+  FserrGetFootnoteSegment gets it) + the original GetCaFromCmnmseg for the next note's range. VERIFIED (log).
+- Hidden test inside the hook: `XchSafeFetchPdodCp(DOD*, cp, 0, CHP*)` (local CPO, no global fetch state; copies 0x7D8
+  bytes of CHP). fVanish = CHP dword 0 bit 16 (hidden mark 0x40018000, plain 0x40008000). VERIFIED (live log).
+- ftnlay.dll: inline hook on GetCaFromCmnmseg (60-byte signature, 16-byte prologue), GetNm1 and XchSafeFetchPdodCp by
+  signature; all three must match or run-in stays off. Test log only if `ftnlay.log` exists beside the DLL.
+- Add-in (DocDesignTaskPane\FootnoteLayout\RunInFootnotes.cs), per document (doc variable KleiKodeshRunInFootnotes):
+  a 1.5 s timer hides footnote N's final mark iff N+1's reference is on the same page and section (repeats; after 4
+  passes only un-joins, so nothing is joined across pages); all marks shown while ¶/hidden text is displayed; a plain
+  save (no dialog, file has a path) shows the marks first (the file holds ordinary footnotes) and the next tick puts
+  them back with doc.Saved kept. A Save As dialog keeps them (the user may be making a PDF; Word does not tell the
+  format in DocumentBeforeSave — SaveAs2(...,17) from COM also fires it).
+- Tests (`runin\addinrunin.ps1`, through the registered add-in): 8 notes / 2 pages: page 1 "1 Note1 text. 2Note2
+  text. 3Note3 text. 4Note4 text.", page 2 same; saved docx has 0 `w:vanish` in footnotes.xml; ¶ on → normal notes,
+  off → run-in again. 30 long notes / 3 pages: one paragraph per page, no note on the wrong page (3 page-edge pairs
+  left apart). Column gap unchanged (addingap.ps1: 320.9 / 302.9 / 338.9).
+
 ## Log
+- 2026-12-10 VERIFIED (`runin\\addinrunin.ps1`): run-in footnotes end-to-end through the add-in. See section 12.
 - 2026-12-10 VERIFIED (`runin\pokeca.ps1 -Mark hide -NoPoke`): hidden final mark of footnote 1 alone joins footnote 2
   onto its line; footnote 2 still also drawn as its own block. See section 11.
 - 2026-12-09: case opened; first symbol survey.

@@ -1,0 +1,7 @@
+.reload /f
+x wwlib!GetNm1
+x wwlib!CpCmnm
+u wwlib!CpCmnm L6
+db wwlib!GetNm1 L40
+uf /c wwlib!GetNm1
+q

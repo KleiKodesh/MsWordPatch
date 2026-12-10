@@ -1,0 +1,5 @@
+.reload /f
+db wwlib!FserrGetFootnotes+0x250 L40
+db wwlib!XchSafeFetchPdodCp L30
+u wwlib!UD::GetFootnoteDocument L8
+q

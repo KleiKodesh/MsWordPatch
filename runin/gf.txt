@@ -1,0 +1,5 @@
+.reload /f
+x wwlib!*GetFootnotes*
+x wwlib!*FootnoteRejector*
+uf wwlib!FserrGetFootnotes
+q
