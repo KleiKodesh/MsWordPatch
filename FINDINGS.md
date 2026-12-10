@@ -484,3 +484,11 @@ width from paragraph start to the end of the first space, for the window lines o
   positions come from other passes (device-unit FLILS with no formatter, or lines already broken by a paragraph breaking
   session). Next options: (a) feed W through the paraclient twips (pc+0x1ac/+0x1b0) before the paragraph is fetched,
   from a per-paragraph cache filled by the query (converges on the next layout); (b) add-in re-measures on edit.
+- VERIFIED (option a, shipping `hangwin.c`, `addintest.ps1 -wscale 0.5 -edit`, addin1_pdf.png / addin1_edit.png):
+  `LserrFetchPap` arg5 (CPOS&) +0 = paragraph cp; `LserrFetchPapLegacy` arg3 = cp. Before the original runs, write the
+  cached native W into the paraclient twips (left W + 2k, first -W: k unchanged). Stored at half width -> the PDF shows the
+  full first-word width; after inserting "Extra" before the English first word, the window follows "ExtraBeginning ".
+  Word's stored indents stay as saved (COM reads the half values). W = round(u / 204.8) - 2k (line 1 starts at the
+  marker); measured only in page-unit passes. Window table now keyed by first-line cp + k (indents differ once W is
+  applied). FLILS::CpMin and LserrQueryLineCpPpointCore are called directly: their first bytes are checked too.
+  Without the DLL, the file shows the add-in's last measured W.
