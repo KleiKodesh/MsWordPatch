@@ -38,6 +38,9 @@ try {
   $d.Paragraphs(3).FirstLineIndent = -40; $d.Paragraphs(3).LeftIndent = 40
   $d.Repaginate()
   foreach ($q in 0..2) { python "$s\..\runin\call.py" $wpid "C:\Users\Public\Documents\KleiKodeshProject\KleiKodeshVsto\bin\Debug\hangwin.dll" HangWinCount $q }
+  $pdf = "$s\addin$mode.pdf"; $d.ExportAsFixedFormat($pdf, 17); Write-Host "exported $pdf"
+  & "C:\Program Files\gs\gs10.06.0\bin\gswin64c.exe" -q -dNOPAUSE -dBATCH -sDEVICE=png16m -r100 -dFirstPage=1 -dLastPage=1 "-sOutputFile=$s\addin${mode}_pdf.png" $pdf
+  Write-Host "rendered $s\addin${mode}_pdf.png"
   Add-Type -AssemblyName System.Drawing
   $bits = [byte[]]$w.ActiveWindow.Panes(1).Pages(1).EnhMetaFileBits
   $mf = New-Object Drawing.Imaging.Metafile((New-Object IO.MemoryStream(,$bits)))
