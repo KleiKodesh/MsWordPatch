@@ -643,3 +643,9 @@ Tools: `vjust\pos.ps1` / `vjust\lines.ps1` (COM line tops), `vjust\pdf.ps1` + Gh
   GetModuleHandle only (no LoadLibrary under the loader lock), the loader first loads mspts70.dll from Word's own folder.
   Hidden Word with the registered add-in: vjfix.dll loaded from bin\Debug, installed before any document (status 3),
   bug.docx export identical to the tested fix (gap.py: no overlap), 222 bands mirrored.
+- 2026-12-10 VERIFIED (through the add-in, `vjust\addintest.ps1 <doc> <pdf> <on>`, `vjust\gapn.py`; overlap = body-to-footnote
+  baseline gap < 12pt):
+  - 3 columns (bug.docx with cols num=3): fix off: page 1 middle column overlaps (-7); fix on: no overlap on 7 pages.
+  - LTR 1-column heading + continuous RTL 2-column body (mixA): off: pages 3, 4, 5 overlap; on: none.
+  - RTL heading + continuous LTR 2-column body (mixB): identical output off/on, 0 bands mirrored.
+  Remaining untested: on-screen rendering in Word's window (same PTLS7 layout as export, so expected the same).
