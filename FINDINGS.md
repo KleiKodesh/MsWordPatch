@@ -397,6 +397,26 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
   from the lsparaclient (paraclient+0x288 is the WWD) and whether the final mark is its own run. Not built yet.
 - `GetCaFromCmnmseg` must not be paired with a dropped FserrGetFootnotes entry (section 12).
 
+## 14. In-memory join (no document change) — research, 2026-12-10 (not shipped)
+- Trial set is readable: mspts70 footnote loop (RVA 0x701f8, calls the per-footnote format at RVA 0x71b5c from
+  0x702e3 / 0x70306) keeps the trial list in r14: [list] = count, [list+8] = fsnameclient* array, [list+1C] = start
+  index. The callee pushes rbp,rbx,rsi,rdi,r12,r13,r14,r15 right after its return address P (mspts70+0x702e8 or
+  +0x7030b), so from inside GetCaFromCmnmseg: list = [P-56], current name = [P-48], index = [P-64]. VERIFIED static
+  + stack (runin\stk.ps1). Order per trial (runin\seqlog.ps1): names once (GetNm1 kind 3, cached), then CA per note
+  in order (FirstPara + NextPara); trials shrink from the end (12,11,10,9,8 notes ...). OBSERVED.
+- cdb bps inside FserrGetFootnotes crash Word (second-chance AV); use GetNm1 kind 8 instead. Scripts need
+  `sxn av; sxn bpe`, and MASM `and` is bitwise: write `(x!=0) and (y)`.
+- Footnote final mark = its own run in LS (LserrFetchHiddenRun cp = mark) and in FFetchCp (ccp 1). CHP dword bit i =
+  run flag byte [run+8+i], so fVanish = byte [run+0x18] (WordGrfchpFromRunpropFlags). LserrFetchHiddenRun+0x98:
+  r14 = run, rbp = DOD, r12d = cp. Poking it makes the run hidden (CHP 40018000, FUnvanishEOP 0, FVanishRun 1,
+  same as a real hidden mark) but NO join: paragraph limit / prefetch / segment still come from the document.
+  Adding FserrGetCpLimPara (lim 14->28), segment widening and FFetchCp CHP (FCO+0x18, ccp FCO+0xC) pokes: still no
+  join (runin\pokerun.ps1, pokefetch.ps1). LserrFetchHiddenRun CRASHES Word on purpose (CrashWithRecovery) if an
+  FSimplePara paragraph has a hidden run. DEAD END for a pure in-memory join on this build (too many caches).
+- Inverse idea (marks really hidden, hook only splits at the trial's last note): with marks 1,2 hidden and seg1 =
+  0-41, the line walked on past the segment limit into note 3 ("Second para. 3 Note3" on one line,
+  runin\pokesplit.ps1 -Real). Whether note 3 is then also drawn twice was not settled. OPEN.
+
 ## Log
 - 2026-12-10 VERIFIED (`runin\\addinrunin.ps1`): run-in footnotes end-to-end through the add-in. See section 12.
 - 2026-12-10 VERIFIED (`runin\pokeca.ps1 -Mark hide -NoPoke`): hidden final mark of footnote 1 alone joins footnote 2
