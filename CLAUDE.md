@@ -9,6 +9,7 @@ with status labels (VERIFIED / OBSERVED / DEAD END) and a dated log.
 
 ## Rules
 - Record every finding, how it was reached, and every dead end in FINDINGS.md *before* reporting. Copy each script you use into `tools\` (or the patch's folder).
+- Temp output (logs, dumps, .out/.txt, renders, test docs, PDFs, PNGs) goes to your session scratchpad, never the repo. Only scripts, source and FINDINGS.md live here.
 - Every script prints progress live, step by step. No silent long runs.
 - Only stop processes you started, by PID. Never kill WINWORD/cdb by name: other sessions run their own.
 - A stray WINWORD you did not start (hidden, holding files or old): ask the other sessions (ListAgents / SendMessage) whether it is theirs. If no session claims it, stop it by PID (user, 2026-12-10). Never stop a visible Word: that is the user's.
