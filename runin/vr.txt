@@ -1,0 +1,4 @@
+.reload /f
+uf wwlib!FVanishRun
+uf wwlib!FUnvanishEOP
+q

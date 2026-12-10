@@ -1,0 +1,43 @@
+# pokeca.ps1 : poke test (throwaway hidden Word + cdb). At wwlib!GetCaFromCmnmseg's return, footnote segment ranges
+# (doc kind 0x800) starting at 0 get cpLim widened to the end of footnote 2, so footnote 1's segment walks on into
+# footnote 2's text. Then saves a PDF and prints its text, to see where footnote 2's text is drawn.
+param([switch]$NoPoke, [switch]$Join)
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$s = $PSScriptRoot
+$cdb = "$env:LOCALAPPDATA\Microsoft\WindowsApps\cdbX64.exe"
+$sym = "srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols"
+$log = "$s\pokeca.log"; Remove-Item $log -ErrorAction SilentlyContinue
+$tag = if ($NoPoke) { 'nopoke' } elseif ($Join) { 'join' } else { 'poke' }
+$pdf = "$s\pdfout\pokeca-$tag.pdf"; Remove-Item $pdf -ErrorAction SilentlyContinue
+$before = @(Get-Process WINWORD -ErrorAction SilentlyContinue | ForEach-Object Id)
+Write-Host "starting hidden Word..."
+$w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0
+$wpid = (Get-Process WINWORD | Where-Object { $before -notcontains $_.Id } | Select-Object -First 1).Id
+$p = $null
+try {
+  $d = $w.Documents.Add()
+  $d.Content.Text = "Main text."
+  for ($i = 1; $i -le 3; $i++) { $e = $d.Content.End - 1; $f = $d.Footnotes.Add($d.Range($e, $e)); $f.Range.Text = "Note$i text." }
+  $d.Repaginate()
+  $lim = $d.Footnotes.Item(2).Range.End + 2   # segment lim of footnote 2 after the 'y' edit below (lim = text end + 1)
+  Write-Host "footnote 1 segment lim will be set to $lim"
+  $bp = if ($NoPoke) { 'bp wwlib!GetCaFromCmnmseg+0xf1 ".printf \"CA first=%d lim=%d kind=%x\\n\", dwo(@rdi), dwo(@rdi+4), dwo(poi(@rdi+8)+90); gc"' }
+        else { "bp wwlib!GetCaFromCmnmseg+0xf1 "".if ((dwo(poi(@rdi+8)+90) == 0x800) & (dwo(@rdi) == 0)) { ed @rdi+4 0n$lim; .printf \""POKED lim\\n\"" }; .printf \""CA first=%d lim=%d kind=%x\\n\"", dwo(@rdi), dwo(@rdi+4), dwo(poi(@rdi+8)+90); gc""" }
+  $mark = $d.Footnotes.Item(1).Range.End + 1   # footnote 1's paragraph mark after the 'y' edit (segment lim - 1)
+  $jb = if ($Join) { "bp wwlib!FVanishRun+0x144 "".if (@r14d == 0n$mark) { r al=1; .printf \""VPOKE\\n\"" }; gc""" } else { '' }
+  Write-Host "join poke at cp $mark : $Join"
+  @($bp, $jb, '.printf "BREAKPOINTS SET\n"', 'g') | Set-Content "$s\pokeca.txt" -Encoding ascii
+  $p = Start-Process $cdb -ArgumentList "-p $wpid -y `"$sym`" -logo `"$log`" -cf `"$s\pokeca.txt`"" -WindowStyle Hidden -PassThru
+  Write-Host "Word $wpid, cdb $($p.Id); waiting..."
+  for ($i = 0; $i -lt 240; $i++) { Start-Sleep -Milliseconds 500; if ((Test-Path $log) -and (Select-String -Path $log -Pattern 'BREAKPOINTS SET' -Quiet)) { break } }
+  Start-Sleep 1
+  Write-Host "relayout (edit footnote 1)..."
+  $d.Footnotes.Item(1).Range.InsertAfter('y'); $d.Repaginate()
+  foreach ($k in 1..3) { $r = $d.Footnotes.Item($k).Range; Write-Host "note $k '$($r.Text)' y=$($r.Information(6)) x=$($r.Information(5))" }
+  Write-Host "saving PDF..."; $d.SaveAs2([string]$pdf, 17)
+  python "$s\..\hook\pdftext.py" $pdf | ForEach-Object { Write-Host "  $_" }
+} finally {
+  if ($p) { Stop-Process -Id $p.Id -Force -Confirm:$false -ErrorAction SilentlyContinue }
+  Stop-Process -Id $wpid -Force -Confirm:$false -ErrorAction SilentlyContinue; Write-Host "stopped Word $wpid"
+}
+Get-Content $log | Where-Object { $_ -match '^(CA|POKED|VPOKE)' } | Group-Object | ForEach-Object { "{0,4} {1}" -f $_.Count, $_.Name }

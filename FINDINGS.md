@@ -318,6 +318,21 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
   `FserrGetNextPara_FromSegmentInformation`), and no separate segment for the joined footnotes.
 - Next: one live test of (a)+(b) for footnotes 1-2 in a throwaway Word.
 
+## 10. Poke tests: one segment for two footnotes — VERIFIED; join — not yet (runin\pokeca.ps1, calog.ps1, ca.out, vr.out)
+- `GetCaFromCmnmseg(CA* out, client, CMNM* seg)` returns the segment's cp range: out = {cpFirst +0, cpLim +4, doc +8};
+  single exit at `+0xf1` (rdi = out). Footnote subdoc kind ([doc+0x90]) = 0x800; for footnotes cpLim comes from
+  `FootEndNoteStory::GetCpRange` (its own footnote). Live (3 notes): ranges 0-15, 15-29, 29-43.
+- Poke (bp at +0xf1, kind 0x800 and cpFirst 0 → cpLim = footnote 2's lim): footnote 1's segment walks on into
+  footnote 2's text. PDF: "Note2 text." drawn twice (inside footnote 1's segment on its own line, and as its own
+  footnote); footnote area one line taller. So the segment's paragraph walk is controlled by this one range. VERIFIED.
+- `FVanishRun` (single exit +0x144, cp in r14d) is NOT called for an ordinary (not hidden) paragraph mark: forcing
+  its answer at footnote 1's mark did nothing (bp never hit). FVanishRun is only asked about runs already flagged
+  vanish. DEAD END as the join point.
+- Next for the join: (1) where the layout paragraph's limit is set (`FserrGetCpLimParaNew`, called from the next-para
+  path) so footnote 1's paragraph does not end at its mark; (2) the mark's CHP at fetch (LSPlus::Staging fetch) so it
+  is seen as vanish in memory. Then (3) drop the joined footnote's own segment (FserrGetFootnotes) and (4) keep
+  footnotes on their reference's page.
+
 ## Log
 - 2026-12-09: case opened; first symbol survey.
 - 2026-12-09: column gap mapped (section 2); hidden paragraph marks tried (section 3).
@@ -327,6 +342,7 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
 - 2026-12-10: gap put into the VSTO (section 7), verified through the add-in and in saved PDF; live change verified.
 - 2026-12-10: run-in: footnote segments = start cp only; footnotes use the FromSegmentInformation path, not FCpLimSeg (section 8).
 - 2026-12-10: join mechanism found: FVanishRun / FUnvanishEOP inside one segment (section 9).
+- 2026-12-10: poke: one segment can hold two footnotes (VERIFIED); FVanishRun not the join point (section 10).
 
 # Case 3: Center last line of justified paragraphs (hackless)
 
