@@ -420,3 +420,10 @@ width from paragraph start to the end of the first space, for the window lines o
   `ILsFormatter` from `LsCreateFormatter`). Next: map the LSPlus per-line call (LSPlus::ProcessCreateLineLserr /
   LineRestrictions / RecreateLineFromBreakCore) and find a per-line start there.
 - Note: Hidden Word under cdb froze when a breakpoint command had a syntax error (cdb waits). Kill by PID.
+- 2026-12-10 OBSERVED (`hangfirst\firstread.ps1`, read data breakpoint on lspap+0x20 armed at LserrFetchPap return):
+  the page-path lspap is a stack temp; its only real reader is MSLS70 (no symbols, near LsmsrvFIsOperator+0xbc) called
+  from `wwlib!FSetParaInLsFormatter+0xe66` (RVA 0x1c7280; fsclient, fsparaclient, CMNM*, cp, GRFLO, bool, long).
+  FSetParaInLsFormatter runs per PARAGRAPH: builds the lsparaclient, calls LserrFetchPap, InitLslinerestr and
+  `LsCreateParaBreakingSession(ctx, paraclient, lspap, linerestr, ...)` -> MSLS70 copies the lspap into the session,
+  then lines come from that session (FserrFormatLineVariants). The "first line?" test is inside MSLS70 (exports only).
+  Next: per-line inputs of the breaking session (FserrFormatLineVariants args / lslinerestr) or MSLS70's first-line branch.
