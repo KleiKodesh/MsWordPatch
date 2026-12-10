@@ -1,55 +1,95 @@
-// hangfirst.dll - research hook: per-line start indent through Line Services.
-// Word calls MSLS70!PTLS7::LsCreateLine once per line (FINDINGS case 4):
-//   LsCreateLine(lscontext*, lsparaclient const*, lspap const*, lspappres const*, long cp, lslinerestr const*,
-//                lsbreakrecline const* brkIn, lsbreakrecline** brkOut, lslinfo*, CLsLine**)
-// lspap +0x24 = start (left) indent, +0x20 = first-line indent. Lines after the first (brkIn != NULL) get a copy of the
-// lspap with +0x24 increased. Hooked through WWLIB's delay-import slot for LsCreateLine (no code patched).
+// hangfirst.dll - "window" hanging indent: only lines 2..1+k of a paragraph are indented.
+// The paragraph carries a normal hanging indent (left = W, first = -W). Word decides per line whether it is the first
+// line in WWLIB!ApplyPapToLine / ApplyPapToLineLegacy: cp == first-line cp -> set bit 7 of lslinerestr+0x20
+// (FINDINGS case 4), and Line Services then adds the first-line indent (-W). We also set that bit on every line AFTER
+// the window, so those lines get -W too and run full width. Without this DLL the file shows a plain hanging indent.
 #include <windows.h>
 
 typedef unsigned __int64 Q;
-typedef LONG (*PFN)(Q,Q,Q,Q,Q,Q,Q,Q,Q,Q);
-static PFN g_real;
-static volatile LONG g_twips = 720;            // extra start indent for non-first lines (research: fixed)
-static volatile LONG g_calls, g_changed, g_all;
-#define SLOT_RVA 0x3246ad0                      // WWLIB!__imp_?LsCreateLine@PTLS7@@...
-#define LOADTHUNK_RVA 0x17a9a88                 // WWLIB!__imp_load_?LsCreateLine@PTLS7@@... (slot value before first call)
-static const char kName[] = "?LsCreateLine@PTLS7@@YAJPEAUlscontext@1@PEBVlsparaclient@1@PEBUlspap@1@PEBUlspappres@1@JPEBUlslinerestr@1@PEBUlsbreakrecline@1@PEAPEAU71@PEAUlslinfo@1@PEAPEAVCLsLine@1@@Z";
-#define PAPCOPY 0x200
+typedef void (*PFN7)(Q,Q,Q,Q,Q,Q,Q);
+typedef void (*PFN9)(Q,Q,Q,Q,Q,Q,Q,Q,Q);
+static PFN7 g_orig;      // ApplyPapToLine(FLILS*, GRFLO, lslinerestr*, long cp, long, lspap const*, DYY*)
+static PFN9 g_origLeg;   // ApplyPapToLineLegacy(FLILS*, GRFLO, lslinerestr*, long cp, long, long, bool*, lspap*, DYY*)
+static volatile LONG g_window = 1;               // k: lines indented after the first; 0 = off
+static volatile LONG g_calls, g_flagged;
+#define RVA_APL    0x19f7e10
+#define RVA_APLLEG 0x00510a8
+static const BYTE kPrologue[16] = { 0x48,0x89,0x5c,0x24,0x10, 0x55, 0x56, 0x57, 0x41,0x54, 0x41,0x55, 0x41,0x56, 0x41,0x57 };
+#define FIRSTLINE_BIT 0x80
 
-static LONG Hook(Q ctx, Q pc, Q pap, Q pres, Q cp, Q restr, Q brkIn, Q brkOut, Q linfo, Q line) {
-    InterlockedIncrement(&g_calls);
-    if ((brkIn || g_all) && pap && g_twips) {
-        __declspec(align(16)) BYTE copy[PAPCOPY];
-        memcpy(copy, (void*)pap, PAPCOPY);
-        LONG dtab = *(LONG*)(copy + 0x34);       // default tab: tells the unit (page layout 204.8/twip, screen ~1/10)
-        LONG add = dtab > 0x1000 ? (LONG)(g_twips * 204.8) : g_twips * 0x46 / 720;
-        *(LONG*)(copy + 0x24) += add;
-        InterlockedIncrement(&g_changed);
-        return g_real(ctx, pc, (Q)copy, pres, cp, restr, brkIn, brkOut, linfo, line);
+// Per-thread paragraph state: first-line cp and the first k line-start cps after it.
+#define KMAX 8
+static __declspec(thread) LONG t_first = -1, t_n, t_cps[KMAX];
+
+// Pure decision, exported for unit tests. Returns 1 when the line must be marked "first line" (full width).
+// isFirst: Word already marked it. hanging: lspap first-line indent < 0. State is passed in/out explicitly.
+__declspec(dllexport) int HangFirstDecide(int window, int isFirst, int hanging, LONG cp, LONG* first, LONG* n, LONG* cps) {
+    if (isFirst) { *first = cp; *n = 0; return 0; }
+    if (window <= 0 || !hanging || *first < 0 || cp <= *first) return 0;
+    if (window > KMAX) window = KMAX;
+    // keep the `window` smallest line-start cps after the first line (lines are formatted in order, re-formats repeat)
+    for (LONG i = 0; i < *n; i++) if (cps[i] == cp) return 0;          // a window line seen before
+    if (*n < window) {
+        LONG i = *n;
+        while (i > 0 && cps[i - 1] > cp) { cps[i] = cps[i - 1]; i--; }
+        cps[i] = cp; (*n)++;
+        return 0;                                                       // still inside the window
     }
-    return g_real(ctx, pc, pap, pres, cp, restr, brkIn, brkOut, linfo, line);
+    return cp > cps[*n - 1];                                            // after the window: full width
 }
 
-__declspec(dllexport) int WINAPI HangFirstConfigure(int twips) { InterlockedExchange(&g_twips, twips); return g_real != NULL; }
-__declspec(dllexport) int WINAPI HangFirstAll(int all) { InterlockedExchange(&g_all, all); return 1; }
-__declspec(dllexport) int WINAPI HangFirstCount(int changed) { return changed ? g_changed : g_calls; }
+static void After(Q restr, Q pap, LONG cp) {
+    InterlockedIncrement(&g_calls);
+    if (!restr || !pap) return;
+    DWORD* flags = (DWORD*)(restr + 0x20);
+    int hanging = *(LONG*)(pap + 0x20) < 0;
+    if (HangFirstDecide((int)g_window, (*flags & FIRSTLINE_BIT) != 0, hanging, cp, &t_first, &t_n, t_cps)) {
+        *flags |= FIRSTLINE_BIT;
+        InterlockedIncrement(&g_flagged);
+    }
+}
 
-static BOOL Install(void) {
-    BYTE* wwlib = (BYTE*)GetModuleHandleW(L"wwlib.dll");
-    HMODULE ls = LoadLibraryW(L"msls70.dll");
-    if (!wwlib || !ls) return FALSE;
-    FARPROC real = GetProcAddress(ls, kName);
-    if (!real) return FALSE;
-    Q* slot = (Q*)(wwlib + SLOT_RVA);
-    Q cur;
-    __try { cur = *slot; } __except (EXCEPTION_EXECUTE_HANDLER) { return FALSE; }
-    if (cur != (Q)real && cur != (Q)(wwlib + LOADTHUNK_RVA)) return FALSE;   // unknown build: stay inert
-    g_real = (PFN)real;
+static void Hook(Q a1, Q a2, Q a3, Q a4, Q a5, Q a6, Q a7) {
+    g_orig(a1, a2, a3, a4, a5, a6, a7);
+    After(a3, a6, (LONG)a4);
+}
+static void HookLeg(Q a1, Q a2, Q a3, Q a4, Q a5, Q a6, Q a7, Q a8, Q a9) {
+    g_origLeg(a1, a2, a3, a4, a5, a6, a7, a8, a9);
+    After(a3, a8, (LONG)a4);
+}
+
+__declspec(dllexport) int WINAPI HangFirstConfigure(int window) { InterlockedExchange(&g_window, window); return g_orig != NULL; }
+__declspec(dllexport) int WINAPI HangFirstCount(int flagged) { return flagged ? g_flagged : g_calls; }
+
+static void* HookAt(BYTE* target, void* hook, void** orig) {
+    __try { if (memcmp(target, kPrologue, sizeof kPrologue) != 0) return NULL; }
+    __except (EXCEPTION_EXECUTE_HANDLER) { return NULL; }
+    BYTE* tr = (BYTE*)VirtualAlloc(NULL, 64, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (!tr) return NULL;
+    memcpy(tr, target, 16);
+    tr[16] = 0xFF; tr[17] = 0x25; *(DWORD*)(tr + 18) = 0;
+    *(ULONG_PTR*)(tr + 22) = (ULONG_PTR)(target + 16);
     DWORD old;
-    if (!VirtualProtect(slot, 8, PAGE_READWRITE, &old)) { g_real = NULL; return FALSE; }
-    InterlockedExchange64((volatile LONG64*)slot, (LONG64)(Q)Hook);
-    VirtualProtect(slot, 8, old, &old);
-    return TRUE;
+    VirtualProtect(tr, 64, PAGE_EXECUTE_READ, &old);
+    *orig = tr;                                   // set before the jump goes live
+    BYTE patch[16]; patch[0] = 0xFF; patch[1] = 0x25; *(DWORD*)(patch + 2) = 0;
+    *(ULONG_PTR*)(patch + 6) = (ULONG_PTR)hook; patch[14] = 0x90; patch[15] = 0x90;
+    if (!VirtualProtect(target, 16, PAGE_EXECUTE_READWRITE, &old)) return NULL;
+    memcpy(target, patch, 16);
+    VirtualProtect(target, 16, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), target, 16);
+    return tr;
+}
+
+static void Install(void) {
+    BYTE* wwlib = (BYTE*)GetModuleHandleW(L"wwlib.dll");
+    if (!wwlib) return;
+    // both prologues must match before either is patched
+    __try {
+        if (memcmp(wwlib + RVA_APL, kPrologue, 16) || memcmp(wwlib + RVA_APLLEG, kPrologue, 16)) return;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return; }
+    HookAt(wwlib + RVA_APLLEG, (void*)HookLeg, (void**)&g_origLeg);
+    HookAt(wwlib + RVA_APL, (void*)Hook, (void**)&g_orig);
 }
 
 BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID reserved) {
@@ -57,4 +97,3 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID reserved) {
     if (reason == DLL_PROCESS_ATTACH) { DisableThreadLibraryCalls(h); Install(); }
     return TRUE;
 }
-

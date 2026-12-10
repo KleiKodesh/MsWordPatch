@@ -427,3 +427,20 @@ width from paragraph start to the end of the first space, for the window lines o
   `LsCreateParaBreakingSession(ctx, paraclient, lspap, linerestr, ...)` -> MSLS70 copies the lspap into the session,
   then lines come from that session (FserrFormatLineVariants). The "first line?" test is inside MSLS70 (exports only).
   Next: per-line inputs of the breaking session (FserrFormatLineVariants args / lslinerestr) or MSLS70's first-line branch.
+- 2026-12-10 OBSERVED (`hangfirst\both.ps1`, `both2.ps1`): MSLS70 copies the lspap into its formatter object
+  (copy routine at `msls70!LsmsrvFIsOperator+0xa0`, called from FSetParaInLsFormatter+0xe66; lspap -> obj+0x10).
+  A read breakpoint on the copy's first-line field (obj+0x30) fires PER LINE in `wwlib!FormatLineCore+0x979/+0x9a2`
+  and inside MSLS70 (LsCreateLine+0x66f.., no symbols). FserrFormatLineVariants is not used by the page path.
+- 2026-12-10 VERIFIED (static): per line, FormatLineCore copies the lspap to a local and calls
+  `ApplyPapToLine(FLILS*, GRFLO, lslinerestr*, long cp, long, lspap const*, DYY*)` (RVA 0x19f7e10) or
+  `ApplyPapToLineLegacy(FLILS*, GRFLO, lslinerestr*, long cp, long, long, bool*, lspap*, DYY*)` (RVA 0x510a8).
+  ApplyPapToLine+0x14c: if cp == CpFirstLineTemp -> FLILS+0x128 |= 8 and **lslinerestr+0x20 bit 7** (`bts [r15+20h],7`).
+  That bit is the per-line "first line" flag Line Services uses to add the first-line indent.
+- 2026-12-10 VERIFIED (`hangfirst\hangfirst.c` v3, `test2.ps1`, test2_0/1.png): THE WINDOW WORKS. Paragraph = plain hanging
+  indent W (left W, first -W). Hook both ApplyPapToLine* (16-byte prologue `48 89 5C 24 10 55 56 57 41 54 41 55 41 56
+  41 57`, checked); after the original, if lspap+0x20 < 0 and the line is after the window (tracked per thread: first-line
+  cp + the k smallest later line cps), set bit 7 -> that line gets -W too = full width. RTL Hebrew and LTR English,
+  justified: line 1 at 0, line 2 indented W on the start side and justified, lines 3+ full width. Without the DLL the
+  same file is a normal hanging indent. 223 calls, 36 flagged.
+  Open: a marker (now: any hanging paragraph), W = first word + space (add-in measures via COM, or native), k=2, edits /
+  re-layout of a single line (per-thread line tracking), lists/numbering with hanging, tables, speed, add-in wiring.

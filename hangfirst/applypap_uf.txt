@@ -1,0 +1,332 @@
+ApplyPapToLine+0x14c:
+00000001`819f7f5c 33c9            xor     ecx,ecx
+00000001`819f7f5e 8bd0            mov     edx,eax
+00000001`819f7f60 3bea            cmp     ebp,edx
+00000001`819f7f62 8d4108          lea     eax,[rcx+8]
+00000001`819f7f65 0f44c8          cmove   ecx,eax
+00000001`819f7f68 8b8728010000    mov     eax,dword ptr [rdi+128h]
+00000001`819f7f6e 83e0f7          and     eax,0FFFFFFF7h
+00000001`819f7f71 0bc8            or      ecx,eax
+00000001`819f7f73 898f28010000    mov     dword ptr [rdi+128h],ecx
+00000001`819f7f79 3bea            cmp     ebp,edx
+00000001`819f7f7b 7506            jne     ApplyPapToLine+0x173 (00000001`819f7f83)
+ApplyPapToLine+0x16d:
+00000001`819f7f7d 410fba6f2007    bts     dword ptr [r15+20h],7
+ApplyPapToLine+0x173:
+00000001`819f7f83 e878f866fe      call    Am::FUseParaClientExtraProp (00000001`80067800)
+00000001`819f7f88 84c0            test    al,al
+00000001`819f7f8a 740d            je      ApplyPapToLine+0x189 (00000001`819f7f99)
+ApplyPapToLine+0x17c:
+00000001`819f7f8c 488bcb          mov     rcx,rbx
+00000001`819f7f8f e88cf866fe      call    LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+00000001`819f7f94 8a4846          mov     cl,byte ptr [rax+46h]
+00000001`819f7f97 eb06            jmp     ApplyPapToLine+0x18f (00000001`819f7f9f)
+ApplyPapToLine+0x189:
+00000001`819f7f99 8a8b51020000    mov     cl,byte ptr [rbx+251h]
+ApplyPapToLine+0x18f:
+00000001`819f7f9f 84c9            test    cl,cl
+00000001`819f7fa1 0f858e030000    jne     ApplyPapToLine+0x525 (00000001`819f8335)
+ApplyPapToLine+0x197:
+00000001`819f7fa7 e854f866fe      call    Am::FUseParaClientExtraProp (00000001`80067800)
+00000001`819f7fac 84c0            test    al,al
+00000001`819f7fae 7410            je      ApplyPapToLine+0x1b0 (00000001`819f7fc0)
+ApplyPapToLine+0x1a0:
+00000001`819f7fb0 488bcb          mov     rcx,rbx
+00000001`819f7fb3 e868f866fe      call    LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+00000001`819f7fb8 8a889f000000    mov     cl,byte ptr [rax+9Fh]
+00000001`819f7fbe eb06            jmp     ApplyPapToLine+0x1b6 (00000001`819f7fc6)
+ApplyPapToLine+0x1b0:
+00000001`819f7fc0 8a8bdd020000    mov     cl,byte ptr [rbx+2DDh]
+ApplyPapToLine+0x1b6:
+00000001`819f7fc6 84c9            test    cl,cl
+00000001`819f7fc8 7517            jne     ApplyPapToLine+0x1d1 (00000001`819f7fe1)
+ApplyPapToLine+0x1ba:
+00000001`819f7fca 488bcb          mov     rcx,rbx
+00000001`819f7fcd e84a0466fe      call    FNoJcPlsparaclient (00000001`8005841c)
+00000001`819f7fd2 84c0            test    al,al
+00000001`819f7fd4 750b            jne     ApplyPapToLine+0x1d1 (00000001`819f7fe1)
+ApplyPapToLine+0x1c6:
+00000001`819f7fd6 418bd4          mov     edx,r12d
+00000001`819f7fd9 488bcf          mov     rcx,rdi
+00000001`819f7fdc e83b0166fe      call    ApplyPapToLine+0x538 (00000001`8005811c)
+ApplyPapToLine+0x1d1:
+00000001`819f7fe1 e81af866fe      call    Am::FUseParaClientExtraProp (00000001`80067800)
+00000001`819f7fe6 84c0            test    al,al
+00000001`819f7fe8 7417            je      ApplyPapToLine+0x1f1 (00000001`819f8001)
+ApplyPapToLine+0x1da:
+00000001`819f7fea 488bcb          mov     rcx,rbx
+00000001`819f7fed e82ef866fe      call    LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+00000001`819f7ff2 4c8db372020000  lea     r14,[rbx+272h]
+00000001`819f7ff9 8a8898000000    mov     cl,byte ptr [rax+98h]
+00000001`819f7fff eb0a            jmp     ApplyPapToLine+0x1fb (00000001`819f800b)
+ApplyPapToLine+0x1f1:
+00000001`819f8001 4c8db372020000  lea     r14,[rbx+272h]
+00000001`819f8008 418a0e          mov     cl,byte ptr [r14]
+ApplyPapToLine+0x1fb:
+00000001`819f800b 84c9            test    cl,cl
+00000001`819f800d 7508            jne     ApplyPapToLine+0x207 (00000001`819f8017)
+ApplyPapToLine+0x1ff:
+00000001`819f800f 388b01020000    cmp     byte ptr [rbx+201h],cl
+00000001`819f8015 7464            je      ApplyPapToLine+0x26b (00000001`819f807b)
+ApplyPapToLine+0x207:
+00000001`819f8017 e8e4f766fe      call    Am::FUseParaClientExtraProp (00000001`80067800)
+00000001`819f801c 84c0            test    al,al
+00000001`819f801e 740f            je      ApplyPapToLine+0x21f (00000001`819f802f)
+ApplyPapToLine+0x210:
+00000001`819f8020 488bcb          mov     rcx,rbx
+00000001`819f8023 e8f8f766fe      call    LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+00000001`819f8028 4c8db098000000  lea     r14,[rax+98h]
+ApplyPapToLine+0x21f:
+00000001`819f802f 8baf28010000    mov     ebp,dword ptr [rdi+128h]
+00000001`819f8035 450fb636        movzx   r14d,byte ptr [r14]
+00000001`819f8039 c1ed03          shr     ebp,3
+00000001`819f803c 4080e501        and     bpl,1
+00000001`819f8040 e8bbf766fe      call    Am::FUseParaClientExtraProp (00000001`80067800)
+00000001`819f8045 488bcb          mov     rcx,rbx
+00000001`819f8048 84c0            test    al,al
+00000001`819f804a 740f            je      ApplyPapToLine+0x24b (00000001`819f805b)
+ApplyPapToLine+0x23c:
+00000001`819f804c e8cff766fe      call    LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+00000001`819f8051 488bc8          mov     rcx,rax
+00000001`819f8054 e81ff866fe      call    LSPlus::Staging::ParaClientExtraProperty::CpFirstBaseParaTemp (00000001`80067878)
+00000001`819f8059 eb05            jmp     ApplyPapToLine+0x250 (00000001`819f8060)
+ApplyPapToLine+0x24b:
+00000001`819f805b e8c012a9ff      call    PTLS7::lsparaclient::CpFirstBaseParaTemp_Deprecated (00000001`81489320)
+ApplyPapToLine+0x250:
+00000001`819f8060 448bc8          mov     r9d,eax
+00000001`819f8063 4489742428      mov     dword ptr [rsp+28h],r14d
+00000001`819f8068 458bc4          mov     r8d,r12d
+00000001`819f806b 40886c2420      mov     byte ptr [rsp+20h],bpl
+00000001`819f8070 498bd5          mov     rdx,r13
+00000001`819f8073 488bcf          mov     rcx,rdi
+00000001`819f8076 e8e10288fe      call    FormatBorders (00000001`8027835c)
+ApplyPapToLine+0x26b:
+00000001`819f807b f6872801000008  test    byte ptr [rdi+128h],8
+00000001`819f8082 751c            jne     ApplyPapToLine+0x290 (00000001`819f80a0)
+ApplyPapToLine+0x274:
+00000001`819f8084 e8d7937ffe      call    Am::FDeprecateGrfcFFirstLine (00000001`801f1460)
+00000001`819f8089 84c0            test    al,al
+00000001`819f808b 7506            jne     ApplyPapToLine+0x283 (00000001`819f8093)
+ApplyPapToLine+0x27d:
+00000001`819f808d f6471404        test    byte ptr [rdi+14h],4
+00000001`819f8091 750d            jne     ApplyPapToLine+0x290 (00000001`819f80a0)
+ApplyPapToLine+0x283:
+00000001`819f8093 f6872801000010  test    byte ptr [rdi+128h],10h
+00000001`819f809a 0f84a0010000    je      ApplyPapToLine+0x430 (00000001`819f8240)
+ApplyPapToLine+0x290:
+00000001`819f80a0 448b642438      mov     r12d,dword ptr [rsp+38h]
+00000001`819f80a5 410fbae409      bt      r12d,9
+00000001`819f80aa 0f8295010000    jb      ApplyPapToLine+0x435 (00000001`819f8245)
+ApplyPapToLine+0x2a0:
+00000001`819f80b0 e8138f65fe      call    Am::FCacheDvrBeforeAfterInPlsparaclient (00000001`80050fc8)
+00000001`819f80b5 84c0            test    al,al
+00000001`819f80b7 0f84e7000000    je      ApplyPapToLine+0x394 (00000001`819f81a4)
+ApplyPapToLine+0x2ad:
+00000001`819f80bd e83ef766fe      call    Am::FUseParaClientExtraProp (00000001`80067800)
+00000001`819f80c2 84c0            test    al,al
+00000001`819f80c4 740d            je      ApplyPapToLine+0x2c3 (00000001`819f80d3)
+ApplyPapToLine+0x2b6:
+00000001`819f80c6 488bcb          mov     rcx,rbx
+00000001`819f80c9 e852f766fe      call    LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+00000001`819f80ce 8a4840          mov     cl,byte ptr [rax+40h]
+00000001`819f80d1 eb06            jmp     ApplyPapToLine+0x2c9 (00000001`819f80d9)
+ApplyPapToLine+0x2c3:
+00000001`819f80d3 8a8b18020000    mov     cl,byte ptr [rbx+218h]
+ApplyPapToLine+0x2c9:
+00000001`819f80d9 84c9            test    cl,cl
+00000001`819f80db 0f85c3000000    jne     ApplyPapToLine+0x394 (00000001`819f81a4)
+ApplyPapToLine+0x2d1:
+00000001`819f80e1 488bcb          mov     rcx,rbx
+00000001`819f80e4 e8b3974eff      call    LSPlus::Callbacks::lsparaclient::DvrBefore (00000001`80ee189c)
+00000001`819f80e9 8be8            mov     ebp,eax
+00000001`819f80eb 85c0            test    eax,eax
+00000001`819f80ed 741f            je      ApplyPapToLine+0x2fe (00000001`819f810e)
+ApplyPapToLine+0x2df:
+00000001`819f80ef e80cf766fe      call    Am::FUseParaClientExtraProp (00000001`80067800)
+00000001`819f80f4 8bd5            mov     edx,ebp
+00000001`819f80f6 488bcb          mov     rcx,rbx
+00000001`819f80f9 84c0            test    al,al
+00000001`819f80fb 7407            je      ApplyPapToLine+0x2f4 (00000001`819f8104)
+ApplyPapToLine+0x2ed:
+00000001`819f80fd e82e880500      call    LSPlus::Staging::DvpFromDvr (00000001`81a50930)
+00000001`819f8102 eb05            jmp     ApplyPapToLine+0x2f9 (00000001`819f8109)
+ApplyPapToLine+0x2f4:
+00000001`819f8104 e8c7270000      call    PTLS7::lsparaclient::DvpFromDvr_Deprecated (00000001`819fa8d0)
+ApplyPapToLine+0x2f9:
+00000001`819f8109 8906            mov     dword ptr [rsi],eax
+00000001`819f810b 896e04          mov     dword ptr [rsi+4],ebp
+ApplyPapToLine+0x2fe:
+00000001`819f810e 4c8b742430      mov     r14,qword ptr [rsp+30h]
+ApplyPapToLine+0x303:
+00000001`819f8113 0fb787e8000000  movzx   eax,word ptr [rdi+0E8h]
+00000001`819f811a a810            test    al,10h
+00000001`819f811c 7425            je      ApplyPapToLine+0x333 (00000001`819f8143)
+ApplyPapToLine+0x30e:
+00000001`819f811e f687a801000001  test    byte ptr [rdi+1A8h],1
+00000001`819f8125 751c            jne     ApplyPapToLine+0x333 (00000001`819f8143)
+ApplyPapToLine+0x317:
+00000001`819f8127 6683c801        or      ax,1
+00000001`819f812b 668987e8000000  mov     word ptr [rdi+0E8h],ax
+00000001`819f8132 8b87ec000000    mov     eax,dword ptr [rdi+0ECh]
+00000001`819f8138 0106            add     dword ptr [rsi],eax
+00000001`819f813a 8b87f0000000    mov     eax,dword ptr [rdi+0F0h]
+00000001`819f8140 014604          add     dword ptr [rsi+4],eax
+ApplyPapToLine+0x333:
+00000001`819f8143 0fb787e8000000  movzx   eax,word ptr [rdi+0E8h]
+00000001`819f814a bd04000000      mov     ebp,4
+00000001`819f814f a820            test    al,20h
+00000001`819f8151 7424            je      ApplyPapToLine+0x367 (00000001`819f8177)
+ApplyPapToLine+0x343:
+00000001`819f8153 f687a801000001  test    byte ptr [rdi+1A8h],1
+00000001`819f815a 741b            je      ApplyPapToLine+0x367 (00000001`819f8177)
+ApplyPapToLine+0x34c:
+00000001`819f815c 660bc5          or      ax,bp
+00000001`819f815f 668987e8000000  mov     word ptr [rdi+0E8h],ax
+00000001`819f8166 8b87f4000000    mov     eax,dword ptr [rdi+0F4h]
+00000001`819f816c 0106            add     dword ptr [rsi],eax
+00000001`819f816e 8b87f8000000    mov     eax,dword ptr [rdi+0F8h]
+00000001`819f8174 014604          add     dword ptr [rsi+4],eax
+ApplyPapToLine+0x367:
+00000001`819f8177 8a877c010000    mov     al,byte ptr [rdi+17Ch]
+00000001`819f817d 4084c5          test    bpl,al
+00000001`819f8180 0f84c9000000    je      ApplyPapToLine+0x43f (00000001`819f824f)
+ApplyPapToLine+0x376:
+00000001`819f8186 0c01            or      al,1
+00000001`819f8188 88877c010000    mov     byte ptr [rdi+17Ch],al
+00000001`819f818e 8b8768010000    mov     eax,dword ptr [rdi+168h]
+00000001`819f8194 0106            add     dword ptr [rsi],eax
+00000001`819f8196 8b876c010000    mov     eax,dword ptr [rdi+16Ch]
+00000001`819f819c 014604          add     dword ptr [rsi+4],eax
+00000001`819f819f e9ab000000      jmp     ApplyPapToLine+0x43f (00000001`819f824f)
+ApplyPapToLine+0x394:
+00000001`819f81a4 e857f666fe      call    Am::FUseParaClientExtraProp (00000001`80067800)
+00000001`819f81a9 84c0            test    al,al
+00000001`819f81ab 7410            je      ApplyPapToLine+0x3ad (00000001`819f81bd)
+ApplyPapToLine+0x39d:
+00000001`819f81ad 488bcb          mov     rcx,rbx
+00000001`819f81b0 e86bf666fe      call    LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+00000001`819f81b5 8ba800010000    mov     ebp,dword ptr [rax+100h]
+00000001`819f81bb eb06            jmp     ApplyPapToLine+0x3b3 (00000001`819f81c3)
+ApplyPapToLine+0x3ad:
+00000001`819f81bd 8bab90020000    mov     ebp,dword ptr [rbx+290h]
+ApplyPapToLine+0x3b3:
+00000001`819f81c3 e838f666fe      call    Am::FUseParaClientExtraProp (00000001`80067800)
+00000001`819f81c8 488bcb          mov     rcx,rbx
+00000001`819f81cb 84c0            test    al,al
+00000001`819f81cd 740f            je      ApplyPapToLine+0x3ce (00000001`819f81de)
+ApplyPapToLine+0x3bf:
+00000001`819f81cf e84cf666fe      call    LSPlus::Staging::ParaClientExtrapropGetOrCreate (00000001`80067820)
+00000001`819f81d4 488bc8          mov     rcx,rax
+00000001`819f81d7 e89cf666fe      call    LSPlus::Staging::ParaClientExtraProperty::CpFirstBaseParaTemp (00000001`80067878)
+00000001`819f81dc eb05            jmp     ApplyPapToLine+0x3d3 (00000001`819f81e3)
+ApplyPapToLine+0x3ce:
+00000001`819f81de e83d11a9ff      call    PTLS7::lsparaclient::CpFirstBaseParaTemp_Deprecated (00000001`81489320)
+ApplyPapToLine+0x3d3:
+00000001`819f81e3 4c8b742430      mov     r14,qword ptr [rsp+30h]
+00000001`819f81e8 448bcd          mov     r9d,ebp
+00000001`819f81eb 498bce          mov     rcx,r14
+00000001`819f81ee c644242001      mov     byte ptr [rsp+20h],1
+00000001`819f81f3 448bc0          mov     r8d,eax
+00000001`819f81f6 498bd5          mov     rdx,r13
+00000001`819f81f9 e8fa6966fe      call    DyaFetchCoalesced (00000001`8005ebf8)
+00000001`819f81fe 8be8            mov     ebp,eax
+00000001`819f8200 85c0            test    eax,eax
+00000001`819f8202 0f840bffffff    je      ApplyPapToLine+0x303 (00000001`819f8113)
+ApplyPapToLine+0x3f8:
+00000001`819f8208 488b1501924601  mov     rdx,qword ptr [vpftiOut (00000001`82e61410)]
+00000001`819f820f 41b8a0050000    mov     r8d,5A0h
+00000001`819f8215 8bc8            mov     ecx,eax
+00000001`819f8217 8b928c010000    mov     edx,dword ptr [rdx+18Ch]
+00000001`819f821d e87e7867fe      call    LwMultDivR (00000001`8006faa0)
+00000001`819f8222 8906            mov     dword ptr [rsi],eax
+00000001`819f8224 8bcd            mov     ecx,ebp
+00000001`819f8226 488b15db914601  mov     rdx,qword ptr [vpftiBase (00000001`82e61408)]
+00000001`819f822d 8b928c010000    mov     edx,dword ptr [rdx+18Ch]
+00000001`819f8233 e8687867fe      call    LwMultDivR (00000001`8006faa0)
+00000001`819f8238 894604          mov     dword ptr [rsi+4],eax
+00000001`819f823b e9d3feffff      jmp     ApplyPapToLine+0x303 (00000001`819f8113)
+ApplyPapToLine+0x430:
+00000001`819f8240 448b642438      mov     r12d,dword ptr [rsp+38h]
+ApplyPapToLine+0x435:
+00000001`819f8245 4c8b742430      mov     r14,qword ptr [rsp+30h]
+00000001`819f824a bd04000000      mov     ebp,4
+ApplyPapToLine+0x43f:
+00000001`819f824f 498bd5          mov     rdx,r13
+00000001`819f8252 498bce          mov     rcx,r14
+00000001`819f8255 e8a63d67fe      call    FGoodClientFromWwdDoc (00000001`8006c000)
+00000001`819f825a 84c0            test    al,al
+00000001`819f825c 0f8493000000    je      ApplyPapToLine+0x4e5 (00000001`819f82f5)
+ApplyPapToLine+0x452:
+00000001`819f8262 80bbf901000000  cmp     byte ptr [rbx+1F9h],0
+00000001`819f8269 7408            je      ApplyPapToLine+0x463 (00000001`819f8273)
+ApplyPapToLine+0x45b:
+00000001`819f826b 410fba772009    btr     dword ptr [r15+20h],9
+00000001`819f8271 eb22            jmp     ApplyPapToLine+0x485 (00000001`819f8295)
+ApplyPapToLine+0x463:
+00000001`819f8273 458bc4          mov     r8d,r12d
+00000001`819f8276 498bd6          mov     rdx,r14
+00000001`819f8279 488bcb          mov     rcx,rbx
+00000001`819f827c e87b280000      call    FPresExactSync (00000001`819faafc)
+00000001`819f8281 0fb6c8          movzx   ecx,al
+00000001`819f8284 418b4720        mov     eax,dword ptr [r15+20h]
+00000001`819f8288 0fbaf009        btr     eax,9
+00000001`819f828c c1e109          shl     ecx,9
+00000001`819f828f 0bc8            or      ecx,eax
+00000001`819f8291 41894f20        mov     dword ptr [r15+20h],ecx
+ApplyPapToLine+0x485:
+00000001`819f8295 f6878801000001  test    byte ptr [rdi+188h],1
+00000001`819f829c 7408            je      ApplyPapToLine+0x496 (00000001`819f82a6)
+ApplyPapToLine+0x48e:
+00000001`819f829e 8b8794010000    mov     eax,dword ptr [rdi+194h]
+00000001`819f82a4 eb1b            jmp     ApplyPapToLine+0x4b1 (00000001`819f82c1)
+ApplyPapToLine+0x496:
+00000001`819f82a6 e855f566fe      call    Am::FUseParaClientExtraProp (00000001`80067800)
+00000001`819f82ab 8b5730          mov     edx,dword ptr [rdi+30h]
+00000001`819f82ae 488bcb          mov     rcx,rbx
+00000001`819f82b1 84c0            test    al,al
+00000001`819f82b3 7407            je      ApplyPapToLine+0x4ac (00000001`819f82bc)
+ApplyPapToLine+0x4a5:
+00000001`819f82b5 e8761866fe      call    LSPlus::Staging::DurFromDua (00000001`80059b30)
+00000001`819f82ba eb05            jmp     ApplyPapToLine+0x4b1 (00000001`819f82c1)
+ApplyPapToLine+0x4ac:
+00000001`819f82bc e89f250000      call    PTLS7::lsparaclient::DurFromDua_Deprecated (00000001`819fa860)
+ApplyPapToLine+0x4b1:
+00000001`819f82c1 41894718        mov     dword ptr [r15+18h],eax
+00000001`819f82c5 418b4f1c        mov     ecx,dword ptr [r15+1Ch]
+00000001`819f82c9 418b4708        mov     eax,dword ptr [r15+8]
+00000001`819f82cd 83c902          or      ecx,2
+00000001`819f82d0 488b9c2488000000 mov     rbx,qword ptr [rsp+88h]
+00000001`819f82d8 c1e002          shl     eax,2
+00000001`819f82db 33c1            xor     eax,ecx
+00000001`819f82dd 23c5            and     eax,ebp
+00000001`819f82df 33c1            xor     eax,ecx
+00000001`819f82e1 4189471c        mov     dword ptr [r15+1Ch],eax
+00000001`819f82e5 4883c440        add     rsp,40h
+00000001`819f82e9 415f            pop     r15
+00000001`819f82eb 415e            pop     r14
+00000001`819f82ed 415d            pop     r13
+00000001`819f82ef 415c            pop     r12
+00000001`819f82f1 5f              pop     rdi
+00000001`819f82f2 5e              pop     rsi
+00000001`819f82f3 5d              pop     rbp
+00000001`819f82f4 c3              ret
+ApplyPapToLine+0x4e5:
+00000001`819f82f5 b90725121e      mov     ecx,1E122507h
+00000001`819f82fa ff1520dc8401    call    qword ptr [_imp_MsoShipAssertTagProc (00000001`83245f20)]
+00000001`819f8300 e95dffffff      jmp     ApplyPapToLine+0x452 (00000001`819f8262)
+ApplyPapToLine+0x4f5:
+00000001`819f8305 b94852051e      mov     ecx,1E055248h
+00000001`819f830a ff1510dc8401    call    qword ptr [_imp_MsoShipAssertTagProc (00000001`83245f20)]
+00000001`819f8310 e939fbffff      jmp     ApplyPapToLine+0x3e (00000001`819f7e4e)
+ApplyPapToLine+0x505:
+00000001`819f8315 b94752051e      mov     ecx,1E055247h
+00000001`819f831a ff1500dc8401    call    qword ptr [_imp_MsoShipAssertTagProc (00000001`83245f20)]
+00000001`819f8320 e936fbffff      jmp     ApplyPapToLine+0x4b (00000001`819f7e5b)
+ApplyPapToLine+0x515:
+00000001`819f8325 b90925121e      mov     ecx,1E122509h
+00000001`819f832a ff15f0db8401    call    qword ptr [_imp_MsoShipAssertTagProc (00000001`83245f20)]
+00000001`819f8330 e978fbffff      jmp     ApplyPapToLine+0x9d (00000001`819f7ead)
+ApplyPapToLine+0x525:
+00000001`819f8335 b90825121e      mov     ecx,1E122508h
+00000001`819f833a ff15e0db8401    call    qword ptr [_imp_MsoShipAssertTagProc (00000001`83245f20)]
+00000001`819f8340 e962fcffff      jmp     ApplyPapToLine+0x197 (00000001`819f7fa7)
