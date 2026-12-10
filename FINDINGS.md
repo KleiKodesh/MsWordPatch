@@ -401,3 +401,22 @@ width from paragraph start to the end of the first space, for the window lines o
   res of this call; the non-Legacy call showed 204.8/twip). +0x1C = durColumn (r9).
   Patch idea: for lines 2..k of a marked paragraph, add W (first word + space) to +0x24 on return.
   Open: how to know W and the line index inside the hook; RTL side; a marker for "window" paragraphs.
+- 2026-12-10 DEAD END (`hangfirst\poke.ps1`, cdb): poking lspap+0x24 for lines 2+ in FetchPapLegacy / FetchPap does
+  nothing; poking every line of a paragraph (`poke_all.ps1`) shifts the WHOLE paragraph (RTL: the right edge moved in).
+  The page path (`FserrFormatLine` -> LSPlus) calls `LserrFetchPap` ONCE per paragraph and reuses the lspap for every line.
+- 2026-12-10 OBSERVED (`hangfirst\fmtline.ps1`, `dropcap.ps1`): `FserrFormatLine` stack: arg5 (rsp+0x28) 0, arg6 (+0x30)
+  = line cp, arg7 (+0x38) = break record in (NULL on a paragraph's first line), args 9/11/13 = 368640 (=1800 twips,
+  left margin), args 10/12 = 1701069 (text width), 204.8 units/twip. Drop cap (= a frame the text wraps around, Word's
+  own hack): the lines beside it get arg10 reduced by the cap width, arg12 full, arg17 = 0.
+- 2026-12-10 DEAD END: changing args 5/9/11/13 per line moves nothing. Changing arg10 per line seemed to cut the line END
+  in cdb pokes, but a real hook DLL (old `hangfirst.c` v1, WWLIB+0xc82440, 14-byte prologue) changing arg10/12 on every
+  non-first line left the EMF render unchanged (20 calls, 4 changed). cdb pokes catch only some passes: use a DLL.
+- 2026-12-10 OBSERVED: Line Services proper is MSLS70.DLL (exports only). Word imports
+  `PTLS7::LsCreateLine(ctx, paraclient, lspap*, pappres*, cp, linerestr*, brkIn*, brkOut**, linfo*, CLsLine**)`
+  (delay-import slot WWLIB+0x3246ad0) and calls it per line with the lspap (both 140/inch and 204.8/twip units).
+- 2026-12-10 DEAD END (`hangfirst\hangfirst.c` v2, import-slot hook, `test.ps1`): giving LsCreateLine a copied lspap
+  with +0x24 increased, even for EVERY line, changes nothing in the page render (71 calls, 34 changed). So these calls
+  are not the page layout. The page path = FormatLineLSPlus (one FetchPap per paragraph, lines built via an
+  `ILsFormatter` from `LsCreateFormatter`). Next: map the LSPlus per-line call (LSPlus::ProcessCreateLineLserr /
+  LineRestrictions / RecreateLineFromBreakCore) and find a per-line start there.
+- Note: Hidden Word under cdb froze when a breakpoint command had a syntax error (cdb waits). Kill by PID.
