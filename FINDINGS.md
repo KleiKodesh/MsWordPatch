@@ -637,3 +637,9 @@ Tools: `vjust\pos.ps1` / `vjust\lines.ps1` (COM line tops), `vjust\pdf.ps1` + Gh
   unique signatures (E, B, K, FsQuerySectionDetails prologues) and verified; inert otherwise. Results: RTL bug.docx output
   is identical to the poke on all 6 pages, with no overlap on any page (gap.py); LTR copy output unchanged on all 6 pages
   (0 bands mirrored). Not yet tested: mixed-direction sections on one page, 3+ columns, Word UI (screen rendering), shipping.
+- 2026-12-10 SHIPPED (VERIFIED end to end, `vjust\addintest.ps1`): KleiKodesh repo
+  `KleiKodeshVsto\DocDesign\DocDesignTaskPane\VerticalJustifyPatch\` (VerticalJustifyFix.cs + native\vjfix.c/.dll/build.cmd/
+  unittest.py), loaded in ThisAddIn_Startup after FootnoteLayoutFix. Always on. Because vjfix installs in DllMain with
+  GetModuleHandle only (no LoadLibrary under the loader lock), the loader first loads mspts70.dll from Word's own folder.
+  Hidden Word with the registered add-in: vjfix.dll loaded from bin\Debug, installed before any document (status 3),
+  bug.docx export identical to the tested fix (gap.py: no overlap), 222 bands mirrored.
