@@ -678,3 +678,22 @@ Tools: `vjust\pos.ps1` / `vjust\lines.ps1` (COM line tops), `vjust\pdf.ps1` + Gh
   - LTR 1-column heading + continuous RTL 2-column body (mixA): off: pages 3, 4, 5 overlap; on: none.
   - RTL heading + continuous LTR 2-column body (mixB): identical output off/on, 0 bands mirrored.
   Remaining untested: on-screen rendering in Word's window (same PTLS7 layout as export, so expected the same).
+
+## Case 5b: "snap" vertical justification (user spec, 2026-12-10) - research
+Goal (user): every page ends at the bottom margin (footnotes end there; the body ends at the footnote separator), all body
+columns and all footnote columns on a page end on one line, space spread between lines and paragraphs, stretch or shrink by
+at most about one line; the last page of a section/document is not stretched but its columns end together. Native, in Word's layout.
+Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the column-balance pane; verified via addintest (-1 = query).
+- 2026-12-10 VERIFIED (static E.txt + `vjust\slack2.ps1`): E's algorithm per column i: slack = limit(info+0x2C, the same for
+  all columns of the page) - max(F content bottom of figures, bottoms[i]); skipped when info+0x28 is set and i is the last column.
+  Break points = FsQueryTableObjCellList+0x228 (positions at [rbp-11h], count [rbp-19h]); FsQueryEquationDetails+0x63c marks
+  which are usable (count [rbp+57h]). slack is split evenly (remainder 1 unit each to the first ones) over the usable break
+  points; bands above each break point get the running shift; the last band reaches limit; footnotes below limit get 0.
+  Units: 4096 per pt (limit 2760910 = 674pt on bug.docx page 1).
+- 2026-12-10 OBSERVED (`vjust\snapmeas.py`, bug.docx with the fix on): space goes only between paragraphs; page 1 left column
+  ends 24pt above the right one; footnote column bottoms differ (page 3: 757 vs 768); the last page (n=1 band) is stretched by ~103pt.
+  `nospace.py` copy with space-after 0: no visible stretch, every column ends ~23pt above the limit.
+- 2026-12-10 VERIFIED (`vjust\pokesplit.ps1`, compared with the no-op `pokenoop.ps1`): moving the first break point to the
+  middle of paragraph 1 does not split it; the paragraph moves as one block. The shift list (K = append {rect, shift}) is applied
+  per paragraph, not per line. Shortening a band (leaving part of the column uncovered) makes the page fail to lay out
+  (1 page, export fails). So line spacing cannot come from E's bands; it has to come from line formatting.
