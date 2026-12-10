@@ -739,3 +739,6 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
   number ("סוףⁱⁱⁱ .") - a bidi glitch of that space + style separator.
 - Add-in (hidden final mark + last letter widened 0.9 em): a gap of about one letter, period stays in place.
 - No single standard; one normal space ~ 0.25 em at David 10.
+- Typesetting standard (researched 2026-12-10): LaTeX manyfoot `para` = `\footglue = 1em plus.3em minus.3em` in the
+  footnote size, inserted after each run-in note; bigfoot uses `1em minus 0.5em`. No Hebrew-specific source found.
+  Add-in gap set to 1 em of the note's font size (was 0.9). The old macro's single space (~0.25 em) is narrower.
