@@ -754,3 +754,17 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
   (two-pass), plus a way to make Word lay the page out again. Candidates for that loop: PTLS's own column-balancing
   callbacks (FserrFPerformColumnBalancing / FserrCalculateColumnBalancingStep: PTLS re-lays out a section with a
   different column height). Not yet traced.
+- 2026-12-11 Snap button (option B: measure once, write spacing into the document; KleiKodesh Columns\SnapColumns.cs).
+  - OBSERVED (`snap\snaptest.ps1` + `vjust\snapmeas.py`, bug.docx): after snap, body columns end within 1pt on
+    p1/2/3/5 (p4: 689 vs 693), all on the separator line. Footnote columns still differ (757 vs 768 on p3/p6).
+  - Last page of a section: a continuous section break at the section's end (user-approved) makes Word balance it
+    (p6: 301/301). Snapping that page afterwards is wrong: stretching one column makes Word re-balance and move lines
+    (got 17+13 lines, 344 vs 286). So the snap skips a section's last page.
+  - VERIFIED (`<scratchpad>` valign4/5 scripts, hidden Word, no add-in): the FIRST page-setup change in a Word process
+    takes ~50s on this PC, for any property (vAlign or TopMargin); the next ones take ~20ms. Default printer is a
+    WSD network printer; Word queries it on the first change. Through `Range.PageSetup` every change is that slow.
+    DEAD END: switching vAlign Justify -> Top before the snap (48-56s of a 56s run). Note: wdAlignVerticalJustify = 2.
+  - Fix: vjfix.dll `VjFixSuppress(1)` makes FixBand return shift 0 for every band (K thunk now passes r8d through
+    FixBand and takes its result), so Justified lays out like Top while the snap measures; `VjFixSuppress(0)` after.
+    Document untouched; after the snap Justify fills the last <=1pt. Whole run 56s -> 6.4s (snap loop ~1s/page).
+  - Macro result: Post (BeginInvoke) swallows exceptions; for tests, a COM call 1s after posting waits for it to end.
