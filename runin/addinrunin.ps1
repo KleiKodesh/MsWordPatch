@@ -1,4 +1,4 @@
-# addinrunin.ps1 : run-in footnotes end-to-end through the registered KleiKodesh add-in (no injection).
+﻿# addinrunin.ps1 : run-in footnotes end-to-end through the registered KleiKodesh add-in (no injection).
 # Hidden Word (the add-in loads ftnlay.dll and starts RunInFootnotes), a 2-page doc with 8 footnotes, the document
 # variable set as the pane does; the add-in's timer then hides the marks. Checks: marks follow the same-page rule,
 # PDF text, a saved .docx has no hidden marks, and after the save the marks come back with the doc still "saved".
@@ -41,22 +41,20 @@ try {
   $d.Repaginate()
   Check $d 'before'
   $d.Variables.Add('KleiKodeshRunInFootnotes', '1') | Out-Null
-  Write-Host "   variable set; waiting for the add-in's timer..."; Start-Sleep 4
-  Check $d 'run-in'
-  if ($env:RUNIN_TOUCH) { $r = $d.Footnotes.Item(1).Range; $r.InsertAfter('y'); $d.Repaginate(); Write-Host '   touched note 1' }
+  Start-Sleep 3; Check $d 'variable set, no save yet (nothing in the background)'
+  $docx = Join-Path $out 'addin-runin.docx'; Remove-Item $docx -ErrorAction SilentlyContinue
+  $d.SaveAs2([string]$docx, 16)
+  Check $d 'after save'
+  $fs = [IO.File]::Open($docx, 'Open', 'Read', 'ReadWrite'); $z = New-Object IO.Compression.ZipArchive($fs); $x = (New-Object IO.StreamReader($z.GetEntry('word/footnotes.xml').Open())).ReadToEnd(); $z.Dispose(); $fs.Dispose()
+  Write-Host "   saved docx: vanish in footnotes.xml = $(([regex]::Matches($x, '<w:vanish')).Count)"
+  $d.Paragraphs.Item(2).Range.InsertBefore('Typed. '); Start-Sleep 3
+  $d.Undo(1) | Out-Null
+  Write-Host "   after one Undo, para 2 = '$($d.Paragraphs.Item(2).Range.Text.Trim())'"
   $pdf = Join-Path $out 'addin-runin.pdf'; Remove-Item $pdf -ErrorAction SilentlyContinue
   $d.SaveAs2([string]$pdf, 17)
   foreach ($k in 1..[Math]::Min(8, $Notes)) { $r = $d.Footnotes.Item($k).Range; Write-Host "   note $k y=$($r.Information(6)) x=$($r.Information(5))" }
   python "$PSScriptRoot\..\hook\pdftext.py" $pdf | ForEach-Object { Write-Host "   $_" }
-  $docx = Join-Path $out 'addin-runin.docx'; Remove-Item $docx -ErrorAction SilentlyContinue
-  $d.SaveAs2([string]$docx, 16); Start-Sleep 4
-  $d.Content.InsertAfter(' '); $d.Save()   # a plain save (as Ctrl+S): the add-in takes the marks off first
-  $fs = [IO.File]::Open($docx, 'Open', 'Read', 'ReadWrite'); $z = New-Object IO.Compression.ZipArchive($fs); $x = (New-Object IO.StreamReader($z.GetEntry('word/footnotes.xml').Open())).ReadToEnd(); $z.Dispose(); $fs.Dispose()
-  Write-Host "   saved docx: vanish in footnotes.xml = $(([regex]::Matches($x, '<w:vanish')).Count)"
-  Check $d 'right after save'
-  Start-Sleep 4
-  Check $d 'after save + tick'; Write-Host "   doc.Saved = $($d.Saved)"
-  $w.ActiveWindow.View.ShowAll = $true; Start-Sleep 4; Check $d 'ShowAll on'
-  $w.ActiveWindow.View.ShowAll = $false; Start-Sleep 4; Check $d 'ShowAll off'
+  $w.ActiveWindow.View.ShowAll = $true; $d.Repaginate()
+  foreach ($k in 1..[Math]::Min(4, $Notes)) { $r = $d.Footnotes.Item($k).Range; Write-Host "   ShowAll note $k y=$($r.Information(6))" }
   $d.Close(0)
 } finally { Stop-Process -Id $wpid -Force -Confirm:$false -ErrorAction SilentlyContinue; Write-Host "stopped Word $wpid" }

@@ -368,14 +368,15 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
 - ftnlay.dll: inline hook on GetCaFromCmnmseg (60-byte signature, 16-byte prologue), GetNm1 and XchSafeFetchPdodCp by
   signature; all three must match or run-in stays off. Test log only if `ftnlay.log` exists beside the DLL.
 - Add-in (DocDesignTaskPane\FootnoteLayout\RunInFootnotes.cs), per document (doc variable KleiKodeshRunInFootnotes):
-  a 1.5 s timer hides footnote N's final mark iff N+1's reference is on the same page and section (repeats; after 4
-  passes only un-joins, so nothing is joined across pages); all marks shown while ¶/hidden text is displayed; a plain
-  save (no dialog, file has a path) shows the marks first (the file holds ordinary footnotes) and the next tick puts
-  them back with doc.Saved kept. A Save As dialog keeps them (the user may be making a PDF; Word does not tell the
-  format in DocumentBeforeSave — SaveAs2(...,17) from COM also fires it).
+  hides footnote N's final mark iff N+1's reference is on the same page and section (repeats; after 4 passes only
+  un-joins, so nothing is joined across pages). Runs only on the pane toggle and in DocumentBeforeSave /
+  DocumentBeforePrint, one Undo step each: never in the background, so Undo after typing undoes the typing
+  (an earlier 1.5 s timer version put its edits on top of the user's). The marks stay in the file; the pane shows
+  an amber warning (as for clean center-last-line). With ¶ shown, the widened block draws each note on its own
+  line (all visible), so no special handling is needed (runintest.ps1 -ShowAll -Lines). VERIFIED.
 - Tests (`runin\addinrunin.ps1`, through the registered add-in): 8 notes / 2 pages: page 1 "1 Note1 text. 2Note2
-  text. 3Note3 text. 4Note4 text.", page 2 same; saved docx has 0 `w:vanish` in footnotes.xml; ¶ on → normal notes,
-  off → run-in again. 30 long notes / 3 pages: one paragraph per page, no note on the wrong page (3 page-edge pairs
+  text. 3Note3 text. 4Note4 text.", page 2 same; nothing changes before the first save; the save sets the marks
+  (6 `w:vanish` in footnotes.xml); one Undo after typing removes the typing. 30 long notes / 3 pages: one paragraph per page, no note on the wrong page (3 page-edge pairs
   left apart). Column gap unchanged (addingap.ps1: 320.9 / 302.9 / 338.9).
 
 ## Log
