@@ -721,3 +721,14 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
   Next: read the consumer (mspts70+0xae27c) for how band shifts become paragraph offsets. v1 stays shipped.
 - 2026-12-10 v3 (v2 + v1 band mirror) is wrong on both bug.docx and mixA: DEAD END.
 - Tooling note: bin\Debug\vjfix.dll is held by other sessions' hidden Word; rename the locked file aside, then copy.
+- 2026-12-10 VERIFIED (static): the band list is packaged by mspts70+0xae27c into an object tagged 'FSSH' (+4 = fswdir =
+  E's edx, +8 section rect, +0x18 count, +0x20 bands {u,v,du,dv,shift}). Lookups go through mspts70+0x30920 (inner of export
+  FsGetShiftOffset): if (stored ^ query fswdir) & 3 -> error; bit 2 differing -> the query point is mirrored inside the
+  section rect; then the band containing the point gives the offset (none -> 0).
+- 2026-12-10 OBSERVED (`vjust\dirlog.ps1`): bug.docx and mixA behave alike: E always runs with fswdir 0 (FSSH stored 0);
+  lookups come from mspts70 internals (Duplicate+0x56d2 / FsDuplicateSubpageBreakRecord+0x3a59 with query 4,
+  FsQueryCompositeColumnFootnoteList+0x123 with query 0, ...); Word itself never calls FsGetShiftOffset.
+- 2026-12-10 OBSERVED (`kdump.ps1` + `zeroslack.ps1`, bug.docx p1, v2): actual paragraph moves do not equal the registered
+  bands even here (left column: registered 3.9pt per gap -> cumulative 7.9/11.8/15.8/19.7; actual 16/18/20/22). So the
+  shift lookups are not a plain "paragraph top -> band" map; the band model is incomplete. Status: v2 not shippable,
+  v1 stays. Mapping the lookup callers (which point each one passes) is the next step if this route continues.
