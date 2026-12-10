@@ -341,7 +341,21 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
   is seen as vanish in memory. Then (3) drop the joined footnote's own segment (FserrGetFootnotes) and (4) keep
   footnotes on their reference's page.
 
+## 11. Join: hiding footnote 1's own mark is enough — Word joins by itself (runin\pokeca.ps1 -Mark hide|sep)
+- `-Mark hide`: footnote 1's final paragraph mark set `Font.Hidden = 1` (one document change), hidden text not shown.
+  WITHOUT any hook (`-NoPoke`, segment ranges stay 0-15 / 15-29 / 29-43) the PDF draws "Note2 text." on footnote 1's
+  line, after "Note1 text.", with footnote 2's mark (pdfout\pokeca-nopoke-hide.png). With the segment poke: the same
+  picture (pokeca-poke-hide.png). So Word's line fetch walks past a hidden end-of-footnote mark into the next
+  footnote's text even across the segment limit; the segment hook is not needed for the join. VERIFIED (PDF).
+- Same reason the endnotes hack works. What remains: footnote 2 is still drawn again as its own footnote (line 2), so
+  (1) drop a joined footnote's own segment (FserrGetFootnotes) or give it zero height; (2) keep notes on their
+  reference's page; (3) the add-in keeps the marks hidden (new notes, toggle off restores).
+- `-Mark sep` (InsertStyleSeparator at the end of footnote 1): same join, but COM showed note 2's text with a leading
+  space and the 'y' edit lost; messier than `hide`. Use `hide`.
+
 ## Log
+- 2026-12-10 VERIFIED (`runin\pokeca.ps1 -Mark hide -NoPoke`): hidden final mark of footnote 1 alone joins footnote 2
+  onto its line; footnote 2 still also drawn as its own block. See section 11.
 - 2026-12-09: case opened; first symbol survey.
 - 2026-12-09: column gap mapped (section 2); hidden paragraph marks tried (section 3).
 - 2026-12-09: gap hook built and verified live (section 4).

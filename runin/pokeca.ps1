@@ -1,13 +1,14 @@
 # pokeca.ps1 : poke test (throwaway hidden Word + cdb). At wwlib!GetCaFromCmnmseg's return, footnote segment ranges
 # (doc kind 0x800) starting at 0 get cpLim widened to the end of footnote 2, so footnote 1's segment walks on into
 # footnote 2's text. Then saves a PDF and prints its text, to see where footnote 2's text is drawn.
-param([switch]$NoPoke, [switch]$Join, [switch]$Para)
+param([switch]$NoPoke, [switch]$Join, [switch]$Para, [string]$Mark = '')  # Mark: sep = style separator at end of note 1, hide = note 1's mark hidden
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $s = $PSScriptRoot
 $cdb = "$env:LOCALAPPDATA\Microsoft\WindowsApps\cdbX64.exe"
 $sym = "srv*C:\Users\Public\Documents\MsWordPatch\symcache*https://msdl.microsoft.com/download/symbols"
 $log = "$s\pokeca.log"; Remove-Item $log -ErrorAction SilentlyContinue
 $tag = if ($NoPoke) { 'nopoke' } elseif ($Para) { 'para' } elseif ($Join) { 'join' } else { 'poke' }
+if ($Mark) { $tag += "-$Mark" }
 $pdf = "$s\pdfout\pokeca-$tag.pdf"; Remove-Item $pdf -ErrorAction SilentlyContinue
 $before = @(Get-Process WINWORD -ErrorAction SilentlyContinue | ForEach-Object Id)
 Write-Host "starting hidden Word..."
@@ -18,6 +19,16 @@ try {
   $d = $w.Documents.Add()
   $d.Content.Text = "Main text."
   for ($i = 1; $i -le 3; $i++) { $e = $d.Content.End - 1; $f = $d.Footnotes.Add($d.Range($e, $e)); $f.Range.Text = "Note$i text." }
+  if ($Mark -eq 'sep') {
+    $c = $d.Footnotes.Item(1).Range.End
+    $w.ActiveWindow.View.SeekView = 1; $d.StoryRanges.Item(2).Characters.Item(1).Select()
+    $w.Selection.SetRange($c, $c); $w.Selection.InsertStyleSeparator()
+    Write-Host "style separator at end of note 1 (cp $c); note 1 paragraphs:" $d.Footnotes.Item(1).Range.Paragraphs.Count
+  } elseif ($Mark -eq 'hide') {
+    $e1 = $d.Footnotes.Item(1).Range.End; $mr = $d.StoryRanges.Item(2); $mr.SetRange($e1, $e1 + 1); $mr.Font.Hidden = 1
+    Write-Host "note 1 mark hidden (cp $e1) char code" ([int][char]$mr.Text)
+  }
+  $w.ActiveWindow.View.ShowAll = $false; $w.ActiveWindow.View.ShowHiddenText = $false
   $d.Repaginate()
   $lim = $d.Footnotes.Item(2).Range.End + 2   # segment lim of footnote 2 after the 'y' edit below (lim = text end + 1)
   Write-Host "footnote 1 segment lim will be set to $lim"
