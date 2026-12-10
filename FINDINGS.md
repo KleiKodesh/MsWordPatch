@@ -564,3 +564,9 @@ Tools: `vjust\pos.ps1` / `vjust\lines.ps1` (COM line tops), `vjust\pdf.ps1` + Gh
   So COM reports the layout before the vertical stretch; it can't measure the bug. Use the rendered page.
 - 2026-12-10 Hypothesis (unverified): the stretch for every column uses the footnote height of one column (the last one), not each column's own.
 - Note: `Range.GoTo(wdGoToLine)` loop never reaches the next page here (it hangs); kill by PID.
+- 2026-12-10 OBSERVED: same Hebrew text with the section and paragraphs set LTR (`vjust\variant.py bug.docx ltrheb.docx 1 0`,
+  only `<w:bidi/>`/`<w:rtlGutter/>` removed): page 4 has no overlap, and every column ends above its footnotes.
+  Full English copy (Latin letters + LTR, `vjust\mkeng.py`): no overlap on any page. So the bug needs an RTL (bidi) section.
+- 2026-12-10 OBSERVED: RTL section + Hebrew letters mapped to Latin (`variant.py ... 0 1`): hidden Word stops responding
+  during PDF export, at 0% CPU (probably a hidden dialog). Not followed up.
+- Withdrawn: the "footnote height of the last column" guess above was not based on any trace.
