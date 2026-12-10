@@ -417,6 +417,15 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
   0-41, the line walked on past the segment limit into note 3 ("Second para. 3 Note3" on one line,
   runin\pokesplit.ps1 -Real). Whether note 3 is then also drawn twice was not settled. OPEN.
 
+- 2026-12-10, trial-aware DLL built (runin\ftnlay.c: stack scan for the loop frame, block = trial's notes,
+  FUnvanishEOP hook at block end; runin\addinrunin3.ps1, all marks hidden). The page DECISIONS were right (final
+  trial page 1 = note 1, page 2 = notes 6-15 ...), but PTLS formats a segment's LINES once, in the first (largest)
+  trial, and reuses them in later trials: FUnvanishEOP only ever saw the first trial's block end (lim 4338), so
+  the final layout drew the whole story as one run-on paragraph on page 1 (notes on wrong pages, duplicates).
+  Line content cannot depend on the trial. DEAD END; bin\Debug restored to the shipped DLL.
+- What would still work: the trial-independent rule (show mark N iff note N+1's reference is on another page)
+  decided from the last finished layout, i.e. the add-in's page rule. In-layout it is circular (section 13).
+
 ## Log
 - 2026-12-10 VERIFIED (`runin\\addinrunin.ps1`): run-in footnotes end-to-end through the add-in. See section 12.
 - 2026-12-10 VERIFIED (`runin\pokeca.ps1 -Mark hide -NoPoke`): hidden final mark of footnote 1 alone joins footnote 2

@@ -101,79 +101,93 @@ static void LogLine(const char* fmt, long a, long b, long c, long d) {
     char b2[160]; int n = wsprintfA(b2, fmt, a, b, c, d); DWORD w; WriteFile(f, b2, n, &w, NULL); CloseHandle(f);
 }
 
-// Chain breaks from the add-in, for one document (the active one): the first cps of its footnotes (sorted, from
-// COM: footnote k starts at footnote k-1's Range.End + 1) and which of them start a new page's paragraph. The DOD
-// they belong to is found by its hidden marks: the chars before 3 sampled starts must be hidden paragraph marks.
-// Set and read on Word's UI thread only.
-#define MAX_NOTES 65536
-static long g_starts[MAX_NOTES];
-static BYTE g_break[MAX_NOTES];
-static int g_nStarts;
-static void* g_breakDod;      // DOD the list was matched to (NULL = not yet)
-static void* g_otherDod;      // last DOD that did not match
-static int FindStart(long cp) {
-    int lo = 0, hi = g_nStarts - 1;
-    while (lo <= hi) { int m = (lo + hi) / 2; if (g_starts[m] == cp) return m; if (g_starts[m] < cp) lo = m + 1; else hi = m - 1; }
-    return -1;
+// --- Trial-aware run-in (FINDINGS case 2, section 14). The add-in hides every footnote's final paragraph mark once.
+// PTLS lays out a page's footnotes in a loop (mspts70 RVA 0x701f8) over a list {count +0, fsnameclient** +8,
+// start +0x1C} kept in r14; it calls the per-footnote format (RVA 0x71b5c), which pushes rbp,rbx,rsi,rdi,r12,r13,
+// r14,r15 right after its return address P. So from GetCaFromCmnmseg: list = [P-56], index = [P-64]. The list is
+// exactly the footnotes of the page trial being tried. The trial's first footnote gets one block through the
+// trial's last footnote; the others are emptied; and the hidden mark at the block's end is shown (FUnvanishEOP),
+// so the line stops there and nothing runs onto the next page.
+static ULONG_PTR g_retA, g_retB;           // mspts70 return sites after the per-footnote format call
+static const BYTE kPtsCallA[] = { 0xe8,0x74,0x18,0x00,0x00 };   // RVA 0x702e3
+static const BYTE kPtsCallB[] = { 0xe8,0x51,0x18,0x00,0x00 };   // RVA 0x70306
+static const BYTE kPtsCallee[] = { 0x40,0x55,0x53,0x56,0x57,0x41,0x54,0x41,0x55,0x41,0x56,0x41,0x57,0x48,0x8d,0x6c,0x24,0xc8 }; // RVA 0x71b5c
+static const BYTE kUnvSig[] = { 0x40,0x53,0x55,0x56,0x57,0x41,0x56,0x48,0x83,0xec,0x20,0x49,0x8b,0xd9,0x4c,0x63,0xf2,
+    0x49,0x8b,0xe8,0x8b,0xf1,0x40,0x32,0xff };
+#define UNV_PROLOGUE 14   // push rbx,rbp,rsi,rdi,r14; sub rsp,20h; mov rbx,r9
+typedef char (*PFNUNV)(long cp, long i, void* pwch, void* paraclient);
+static PFNUNV g_origUnv;
+static __declspec(thread) long t_blockLim = -1;   // end of the current joined block (footnote story cp)
+
+static int ReadQ(const void* p, ULONG_PTR* v) {
+    __try { *v = *(const ULONG_PTR*)p; return 1; } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
 }
-static int ListIsFor(void* dod) {
-    if (!g_nStarts) return 0;
-    if (dod == g_breakDod) return 1;
-    if (dod == g_otherDod) return 0;
-    int probe[3] = { 1, g_nStarts / 2, g_nStarts - 1 };
-    for (int i = 0; i < 3; i++) {
-        int k = probe[i];
-        if (k < 1 || k >= g_nStarts) continue;
-        static __declspec(thread) DWORD chp[0x800 / 4];
-        unsigned short ch = g_xch(dod, g_starts[k] - 1, 0, chp);
-        if (ch != 13) { g_otherDod = dod; return 0; }
+// The trial list of the PTLS footnote loop on this thread's stack: count of notes after the current one.
+// Returns -1 if not inside that loop, else n = notes left in the trial after the current one, and *first = 1 if
+// the current note is the trial's first.
+static int TrialRest(int* first) {
+    if (!g_retA) return -1;
+    NT_TIB* tib = (NT_TIB*)NtCurrentTeb();
+    ULONG_PTR* sp = (ULONG_PTR*)&first;
+    ULONG_PTR* top = (ULONG_PTR*)tib->StackBase;
+    for (int i = 0; i < 0x4000 && sp + 1 < top; i++, sp++) {
+        if (*sp != g_retA && *sp != g_retB) continue;
+        ULONG_PTR list = sp[-7], idx = sp[-8], arr, w;
+        if (!ReadQ((void*)list, &w) || !ReadQ((void*)(list + 8), &arr) || !ReadQ((void*)(list + 0x18), &idx)) return -1;
+        long count = (long)(w & 0xFFFFFFFF), start = (long)(idx >> 32), cur = (long)(sp[-8] & 0xFFFFFFFF);
+        if (count <= 0 || count > 100000 || cur < start || cur >= count) return -1;
+        *first = cur == start;
+        return count - 1 - cur;
     }
-    g_breakDod = dod;
-    return 1;
-}
-// A footnote starting at cp runs on from the previous one.
-static void LogLine(const char* fmt, long a, long b, long c, long d);
-static int Joined(void* dod, long cp) {
-    if (cp <= 0 || !HiddenMarkBefore(dod, cp)) return 0;
-    int lf = ListIsFor(dod), k = lf ? FindStart(cp) : -2;
-    LogLine("J cp=%ld list=%ld k=%ld brk=%ld\r\n", cp, lf, k, k >= 0 ? g_break[k] : -1);
-    if (k >= 0 && g_break[k]) return 0;
-    return 1;
+    return -1;
 }
 
 static void* HookCa(long* out, void* client, void* seg) {
     void* r = g_origCa(out, client, seg);
-    if (!g_runIn || !out || out[1] <= out[0]) return r;
+    if (!out) return r;
     BYTE* dod = *(BYTE**)(out + 2);
-    if (!dod || *(DWORD*)(dod + 0x90) != 0x800) return r;
-    if (Joined(dod, out[0])) { out[0] = out[1]; return r; }   // drawn by the note before
-    // First note of a chain: its block runs on through every following note joined by a hidden final mark.
+    if (!g_runIn || !dod || *(DWORD*)(dod + 0x90) != 0x800 || out[1] <= out[0]) return r;
+    int first = 0, rest = TrialRest(&first);
+    if (rest < 0) return r;                       // not in the page loop: Word's own range
+    if (!first) { LogLine("CA %ld-%ld emptied\r\n", out[0], out[1], 0, 0); out[0] = out[1]; return r; }
     long lim = out[1];
-    for (int k = 0; k < MAX_CHAIN && Joined(dod, lim); k++) {
+    for (int k = 0; k < rest; k++) {
         void* nm = NULL;
         g_nm(3, dod, lim, 0, &nm);
         if (!nm) break;
         long next[4] = { 0 };
         g_origCa(next, client, nm);
-        LogLine("  next of %ld: %ld-%ld nm=%ld\r\n", lim, next[0], next[1], (long)(nm != NULL));
         if (next[0] != lim || next[1] <= lim || *(BYTE**)(next + 2) != dod) break;
         lim = next[1];
     }
-    if (lim != out[1]) LogLine("CA %ld-%ld widened to %ld\r\n", out[0], out[1], lim, 0);
+    LogLine("CA %ld-%ld block to %ld (rest %ld)\r\n", out[0], out[1], lim, rest);
     out[1] = lim;
+    t_blockLim = lim;
     return r;
 }
 
+// A hidden paragraph mark ending at the current block's end is shown, so the block's last line ends there.
+static char HookUnv(long cp, long i, void* pwch, void* paraclient) {
+    char r = g_origUnv(cp, i, pwch, paraclient);
+    LogLine("UE %ld i=%ld r=%ld lim=%ld\r\n", cp, i, r, t_blockLim);
+    if (!r && g_runIn && t_blockLim > 0 && cp == t_blockLim) { LogLine("UNV %ld\r\n", cp, 0, 0, 0); return 1; }
+    return r;
+}
 
-// The add-in's footnote starts (ascending) and break flags for the active document; n = 0 clears.
-__declspec(dllexport) int WINAPI FtnLaySetBreaks(const long* starts, const BYTE* breaks, int n) {
-    if (!starts || !breaks || n < 0) n = 0;
-    if (n > MAX_NOTES) n = MAX_NOTES;
-    memcpy(g_starts, starts, n * sizeof(long));
-    memcpy(g_break, breaks, n);
-    g_nStarts = n; g_breakDod = g_otherDod = NULL;
-    { int nb = 0; for (int i = 0; i < n; i++) nb += g_break[i]; LogLine("SETBREAKS n=%ld breaks=%ld last=%ld %ld\r\n", n, nb, n ? starts[n - 1] : -1, 0); }
-    return n;
+static void InstallPts(HMODULE ww) {
+    HMODULE pt = GetModuleHandleW(L"mspts70.dll");
+    if (!pt) {
+        wchar_t path[MAX_PATH]; DWORD n = GetModuleFileNameW(ww, path, MAX_PATH);
+        while (n && path[n - 1] != L'\\') n--;
+        if (!n || n + 12 >= MAX_PATH) return;
+        lstrcpyW(path + n, L"MSPTS70.DLL"); pt = LoadLibraryW(path);
+        if (!pt) return;
+    }
+    BYTE* b = (BYTE*)pt;
+    __try {
+        if (memcmp(b + 0x702e3, kPtsCallA, 5) || memcmp(b + 0x70306, kPtsCallB, 5) || memcmp(b + 0x71b5c, kPtsCallee, sizeof kPtsCallee)) return;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return; }
+    g_retA = (ULONG_PTR)(b + 0x702e8); g_retB = (ULONG_PTR)(b + 0x7030b);
 }
 
 // Settings from the add-in. gapTwips < 0 = Word's own gap. Returns a bit mask of installed hooks (1 = columns, 2 = run-in).
@@ -232,8 +246,10 @@ static void Install(void) {
     if (f) g_origColInfo = (PFNCOLINFO)HookAt(f, COLINFO_PROLOGUE, (void*)HookColInfo);
     g_xch = (PFNXCH)FindUnique(ww, kXchSig, sizeof kXchSig);
     g_nm = (PFNNM)FindUnique(ww, kNmSig, sizeof kNmSig);
-    BYTE* ca = g_xch && g_nm ? FindUnique(ww, kCaSig, sizeof kCaSig) : NULL;
-    if (ca) g_origCa = (PFNCA)HookAt(ca, CA_PROLOGUE, (void*)HookCa);
+    InstallPts(ww);
+    BYTE* unv = FindUnique(ww, kUnvSig, sizeof kUnvSig);
+    BYTE* ca = g_nm && g_retA && unv ? FindUnique(ww, kCaSig, sizeof kCaSig) : NULL;
+    if (ca) { g_origUnv = (PFNUNV)HookAt(unv, UNV_PROLOGUE, (void*)HookUnv); g_origCa = g_origUnv ? (PFNCA)HookAt(ca, CA_PROLOGUE, (void*)HookCa) : NULL; }
 }
 
 BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID reserved) {
