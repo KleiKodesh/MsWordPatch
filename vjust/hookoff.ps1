@@ -2,7 +2,7 @@
 param($f,$o)
 $before=@(Get-Process WINWORD -ErrorAction SilentlyContinue | % Id)
 $w=New-Object -ComObject Word.Application; $w.Visible=$false; $w.DisplayAlerts=0
-$wpid=(Get-Process WINWORD | ? { $before -notcontains $_.Id } | select -First 1).Id
+. "$PSScriptRoot\..\tools\ownword.ps1"; $wpid=Get-OwnWordPid $w
 try{
 $t=$w.Documents.Add(); $null=@($w.COMAddIns | % ProgId); for($i=0;$i -lt 60;$i++){ $m=(Get-Process -Id $wpid).Modules | ? ModuleName -eq "ftnlay.dll"; if($m){break}; Start-Sleep -Milliseconds 500 }; $t.Close(0); "Word $wpid, ftnlay: $($m.FileName)"
  if($m){ python -I "$PSScriptRoot\..\runin\call.py" $wpid $m.FileName FtnLayRemote 0 }

@@ -11,7 +11,7 @@ bp mspts70+0x487bf "r $t0=0; .while (@$t0 < dwo(@rbp-19)) { .printf \"BP %d pos=
 "$c`n.printf `"BREAKPOINTS SET\n`"`ng" | Set-Content "$s\bpdump.txt" -Encoding ascii
 $before=@(Get-Process WINWORD -ErrorAction SilentlyContinue | % Id)
 $w=New-Object -ComObject Word.Application; $w.Visible=$false; $w.DisplayAlerts=0
-$wpid=(Get-Process WINWORD | ? { $before -notcontains $_.Id } | select -First 1).Id
+. "$PSScriptRoot\..\tools\ownword.ps1"; $wpid=Get-OwnWordPid $w
 $p=$null
 try{
  "Word $wpid started"

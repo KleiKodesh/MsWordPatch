@@ -10,7 +10,7 @@ $c = ($fns2 | % { "bp $_ `".printf \`"CALL $_\\n\`"; k 10; gc`"" }) -join "`n"
 "$c`nbl`n.printf `"BREAKPOINTS SET\n`"`ng" | Set-Content "$s\jcalls.txt" -Encoding ascii
 $before=@(Get-Process WINWORD -ErrorAction SilentlyContinue | % Id)
 $w=New-Object -ComObject Word.Application; $w.Visible=$false; $w.DisplayAlerts=0
-$wpid=(Get-Process WINWORD | ? { $before -notcontains $_.Id } | select -First 1).Id
+. "$PSScriptRoot\..\tools\ownword.ps1"; $wpid=Get-OwnWordPid $w
 try{
  "Word $wpid started"
  $p=Start-Process $cdb -ArgumentList "-p $wpid -y `"$sym`" -logo `"$log`" -cf `"$s\jcalls.txt`"" -WindowStyle Hidden -PassThru

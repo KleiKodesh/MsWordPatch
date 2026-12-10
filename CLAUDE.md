@@ -13,6 +13,7 @@ with status labels (VERIFIED / OBSERVED / DEAD END) and a dated log.
 - Every script prints progress live, step by step. No silent long runs.
 - Only stop processes you started, by PID. Never kill WINWORD/cdb by name: other sessions run their own.
 - A stray WINWORD you did not start (hidden, holding files or old): ask the other sessions (ListAgents / SendMessage) whether it is theirs. If no session claims it, stop it by PID (user, 2026-12-10). Never stop a visible Word: that is the user's.
+- Get your own Word's PID from its window: dot-source `tools\ownword.ps1`, `$wpid=Get-OwnWordPid $w`. Never "the newest WINWORD": other sessions start Word at the same moment (that killed another session's test, 2026-12-10).
 - Never touch the user's open Word. Test in a hidden Word you start (`New-Object -ComObject Word.Application`, `Visible=$false`). Use a visible Word only when the user asks to see it.
 - A patch must never change Office files on disk. Patch in memory, from a DLL loaded into Word (KleiKodesh's VSTO add-in loads it at startup).
 - Work from traced facts, not guesses from function names. Confirm in code (offsets) or live.

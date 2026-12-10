@@ -17,7 +17,7 @@ g
 '@ | Set-Content "$s\vjread.txt" -Encoding ascii
 $before=@(Get-Process WINWORD -ErrorAction SilentlyContinue | % Id)
 $w=New-Object -ComObject Word.Application; $w.Visible=$false; $w.DisplayAlerts=0
-$wpid=(Get-Process WINWORD | ? { $before -notcontains $_.Id } | select -First 1).Id
+. "$PSScriptRoot\..\tools\ownword.ps1"; $wpid=Get-OwnWordPid $w
 try{
  "Word $wpid started"
  $p=Start-Process $cdb -ArgumentList "-p $wpid -y `"$sym`" -logo `"$log`" -cf `"$s\vjread.txt`"" -WindowStyle Hidden -PassThru

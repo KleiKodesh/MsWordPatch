@@ -8,7 +8,7 @@ $c = "bp mspts70+0x4883c `".printf \`"S v=%d dv=%d shift=%d\\n\`", dwo(@rbp-35),
 "$c`n.printf `"BREAKPOINTS SET\n`"`ng" | Set-Content "$s\pokenoop.txt" -Encoding ascii
 $before=@(Get-Process WINWORD -ErrorAction SilentlyContinue | % Id)
 $w=New-Object -ComObject Word.Application; $w.Visible=$false; $w.DisplayAlerts=0
-$wpid=(Get-Process WINWORD | ? { $before -notcontains $_.Id } | select -First 1).Id
+. "$PSScriptRoot\..\tools\ownword.ps1"; $wpid=Get-OwnWordPid $w
 $p=$null
 try{
  "Word $wpid started"

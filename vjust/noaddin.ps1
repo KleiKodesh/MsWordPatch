@@ -2,7 +2,7 @@
 param($f,$o)
 $before=@(Get-Process WINWORD -ErrorAction SilentlyContinue | % Id)
 $w=New-Object -ComObject Word.Application; $w.Visible=$false; $w.DisplayAlerts=0
-$wpid=(Get-Process WINWORD | ? { $before -notcontains $_.Id } | select -First 1).Id
+. "$PSScriptRoot\..\tools\ownword.ps1"; $wpid=Get-OwnWordPid $w
 try{
  "Word $wpid"
  foreach($a in $w.COMAddIns){ "addin {0} connect={1}" -f $a.ProgId,$a.Connect; if($a.Connect){ try{$a.Connect=$false; "  -> disconnected"}catch{"  -> could not disconnect: $_"} } }

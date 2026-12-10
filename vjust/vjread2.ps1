@@ -16,7 +16,7 @@ g
 '@ | Set-Content "$s\vjread2.txt" -Encoding ascii
 $before=@(Get-Process WINWORD -ErrorAction SilentlyContinue | % Id)
 $w=New-Object -ComObject Word.Application; $w.Visible=$false; $w.DisplayAlerts=0
-$wpid=(Get-Process WINWORD | ? { $before -notcontains $_.Id } | select -First 1).Id
+. "$PSScriptRoot\..\tools\ownword.ps1"; $wpid=Get-OwnWordPid $w
 try{
  $d=$w.Documents.Open($f,$false,$true); "Word $wpid opened, pages " + $d.ComputeStatistics(2)
  "hooks: " + ((Get-Process -Id $wpid).Modules | ? { $_.ModuleName -match "ftnlay|hebnum" } | % ModuleName)

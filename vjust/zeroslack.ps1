@@ -10,7 +10,7 @@ bp mspts70+0x4871b "r r14d=0; gc"
 "$c`n.printf `"BREAKPOINTS SET\n`"`ng" | Set-Content "$s\zeroslack.txt" -Encoding ascii
 $before=@(Get-Process WINWORD -ErrorAction SilentlyContinue | % Id)
 $w=New-Object -ComObject Word.Application; $w.Visible=$false; $w.DisplayAlerts=0
-$wpid=(Get-Process WINWORD | ? { $before -notcontains $_.Id } | select -First 1).Id
+. "$PSScriptRoot\..\tools\ownword.ps1"; $wpid=Get-OwnWordPid $w
 $p=$null
 try{
  "Word $wpid started"
