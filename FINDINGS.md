@@ -303,6 +303,21 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
   separate segment; then the style-separator / specVanish join would work as it does for endnotes. Risk: page breaks
   (N+1's reference may land on the next page).
 
+## 9. Run-in without touching the document: where Word joins lines — OBSERVED (runin\limlog.ps1)
+- User (2026-12-10): no document changes (no style separators / hidden marks): the join must be done by hooks only.
+- Not called for footnotes, with or without a style separator: `CpLimParaNoFSpecVanish`, `CLsParagraphFetchLegacy::
+  FindStyleSeparator`, `CLsPrefetchedParagraph::FindStyleSeparator` (both overloads).
+- Called (logging bps): `FVanishRun(lsparaclient, cp, …)` for runs in each footnote paragraph, and, with a style
+  separator inside footnote 1 (separator mark at footnote-story cp 12), `FVanishRun cp=12 → hidden`, then
+  `FUnvanishEOP(cp=13)`, `FVanishRun cp=13 → hidden`, `FUnvanishEOP(cp=14)`: the line formatter treats the hidden
+  mark as an ordinary hidden run and carries the line on into the next paragraph, inside the same segment. Footnotes 2
+  and 3 were still separate segments (FirstPara segcp 13, 23).
+- So run-in by hooks needs two things, both in memory: (a) the join: make `FVanishRun` / `FUnvanishEOP` report a
+  footnote's last paragraph mark as hidden when run-in is on; (b) one segment for consecutive footnotes on a page, so
+  the walk can reach the next footnote's text (segment range from `GetCaFromCmnmseg` in
+  `FserrGetNextPara_FromSegmentInformation`), and no separate segment for the joined footnotes.
+- Next: one live test of (a)+(b) for footnotes 1-2 in a throwaway Word.
+
 ## Log
 - 2026-12-09: case opened; first symbol survey.
 - 2026-12-09: column gap mapped (section 2); hidden paragraph marks tried (section 3).
@@ -311,6 +326,7 @@ Hiding the paragraph mark at the end of each footnote does not join footnotes: e
 - 2026-12-10: endnote VBA hack analysed (section 6); endnotes = one segment per section, footnotes = one each.
 - 2026-12-10: gap put into the VSTO (section 7), verified through the add-in and in saved PDF; live change verified.
 - 2026-12-10: run-in: footnote segments = start cp only; footnotes use the FromSegmentInformation path, not FCpLimSeg (section 8).
+- 2026-12-10: join mechanism found: FVanishRun / FUnvanishEOP inside one segment (section 9).
 
 # Case 3: Center last line of justified paragraphs (hackless)
 
@@ -341,3 +357,22 @@ typed before each paragraph mark + DefaultTabStop=0 (.docx); fallback = line bre
   2-column text all get the last line centered with the hook; full lines stay distributed.
 - 2026-12-10 VERIFIED (`centerlast\timing.ps1`): 3000 Distribute paragraphs (251 pages), Repaginate, fresh Word per run,
   alternating, 5 each: median 4870 ms without hook, 4474 ms with: no measurable cost (noise ~40%).
+
+# Case 4: Hanging window under the first word (hackless)
+
+Current DocDesign hack (`DocDesign\DocDesignTaskPane\Paragraphs\FirstWordHanging.cs`): at the end of line 1 it types
+`\v` + nbsp and widens that nbsp (Font.Spacing) so line 2 starts under the end of the first word + its space
+(DoubleWindow: twice, 2 lines). Changes the text; breaks on reflow. Goal: same look natively, with the indent =
+width from paragraph start to the end of the first space, for the window lines only (1 or 2), then full width.
+
+## Log
+- 2026-12-10 OBSERVED (symbols): Line Services asks Word for paragraph props per line through `LserrFetchPap`
+  (RVA 0x19feefc, lspap* = arg 7) and `LserrFetchPapLegacy(lsparaclient*, FIGU const&, cp, durColumn, lspap*)`
+  (RVA 0x39ca0, lspap at entry rsp+0x28, ret at +0x14a). Body text uses the Legacy one.
+- 2026-12-10 VERIFIED (live, `hangfirst\fetchpap.ps1`, 3 paragraphs x 3 lines): FetchPapLegacy is called once per line,
+  r8 = the line's first cp (0,70,140 | 150,215,275 | 300,365,435). The lspap is the same for every line of a paragraph:
+  +0x24 = left indent, +0x20 = first-line indent (relative; LS itself applies it only on the paragraph's first line).
+  Left 72pt / first -36pt -> +0x24=0x8C, +0x20=-0x46; first +36pt -> +0x20=0x46. Units here: 140 per inch (layout
+  res of this call; the non-Legacy call showed 204.8/twip). +0x1C = durColumn (r9).
+  Patch idea: for lines 2..k of a marked paragraph, add W (first word + space) to +0x24 on return.
+  Open: how to know W and the line index inside the hook; RTL side; a marker for "window" paragraphs.
