@@ -141,7 +141,9 @@ def main():
                 bad.append("no space on line 1"); break
             if n == last and n > k and not rtl:
                 pass   # LTR last line also starts at the margin: checked normally
-            if abs(edge(l) - want) > TOL:
+            # window lines start with a different letter than line 1's second word: side bearings differ by up to
+            # ~3 px at 150 dpi (samelettertest.ps1: same letter -> 0..1 px), so they get 6 px
+            if abs(edge(l) - want) > (6 if 0 < n <= k else TOL):
                 bad.append(f"line {n + 1} at {edge(l)} want {want}")
         if bad:
             fails += 1

@@ -10,12 +10,13 @@ function Show-Count($what) {
   $e = python "$s\..\runin\call.py" $id $dll HangWinCount 5; $c = python "$s\..\runin\call.py" $id $dll HangWinCount 6
   Write-Host ("{0,-28} entries {1}, slots {2}" -f $what, ($e -join ''), ($c -join ''))
 }
+Add-Type -Namespace W32 -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr h, out uint pid);'
+function Get-WordPid($w) { $t = $w.Documents.Add(); $p = 0; [void][W32.U]::GetWindowThreadProcessId([IntPtr]$w.ActiveWindow.Hwnd, [ref]$p); $t.Close([ref]0); [int]$p }
 $id = $null
 try {
   Set-ItemProperty $key HangingWindowMode '1'
-  $b = @(Get-Process WINWORD -ErrorAction SilentlyContinue | % Id)
   $w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0
-  $id = (Get-Process WINWORD | ? { $b -notcontains $_.Id } | Select -First 1).Id
+  $id = Get-WordPid $w
   Write-Host "hidden Word $id"
   $docs = foreach ($n in 1, 2) {
     $d = $w.Documents.Add()

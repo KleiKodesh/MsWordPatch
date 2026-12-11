@@ -768,3 +768,14 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
     FixBand and takes its result), so Justified lays out like Top while the snap measures; `VjFixSuppress(0)` after.
     Document untouched; after the snap Justify fills the last <=1pt. Whole run 56s -> 6.4s (snap loop ~1s/page).
   - Macro result: Post (BeginInvoke) swallows exceptions; for tests, a COM call 1s after posting waits for it to end.
+- VERIFIED (`hangfirst\samelettertest.ps1`, 2026-12-11) - the "2.4pt" stress failures were not a DLL error: with every
+  word starting with "x", window line vs line 1's second word = 0..1 px at 150 dpi in all 120 paragraphs. The 5 px
+  cases compare different letters (side bearings). Checker: window lines get 6 px tolerance, margin lines keep 4.
+  4 docs x 200 x 3 layouts: 0 failures.
+- VERIFIED bug + fix (same test without `-ltr`): English text in an RTL paragraph (a new document defaults to RTL
+  here) - LserrQueryLineCpPpointCore returns depth 2 and u measured from the right edge (u falls as cp rises), so W
+  came out ~400pt and the window line held one word. Fix: native W only when depth == 1; otherwise the entry's W is
+  cleared and the add-in's stored W is used (same as without the DLL).
+- OBSERVED: ExportAsFixedFormat to a path under %TEMP% hung hidden Word (no COM call on its stack, idle loop); export
+  beside the scripts works. Hidden-Word PIDs: take them from the window handle (GetWindowThreadProcessId on
+  ActiveWindow.Hwnd), never "first new WINWORD": parallel sessions grabbed each other's Word that way.

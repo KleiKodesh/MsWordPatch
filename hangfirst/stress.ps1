@@ -4,7 +4,7 @@
 # (x0.6 .. x1.4) unless -exactW: only the native W gives the right lines.
 # Each round: export every document to PDF and check it with checkpdf.py (line 1 at the margin, lines 2..k at line 1's
 # second word, lines k+1.. at the margin). Between rounds, edit first words (insert / delete letters) everywhere.
-param([int]$docs = 3, [int]$paras = 30, [int]$rounds = 2, [int]$seed = 1, [switch]$exactW)
+param([int]$docs = 3, [int]$paras = 30, [int]$rounds = 2, [int]$seed = 1, [switch]$exactW, [switch]$dump)
 $ErrorActionPreference = 'Stop'
 $s = $PSScriptRoot; $rnd = New-Object Random $seed
 $key = 'HKCU:\Software\VB and VBA Program Settings\KleiKodesh\DocDesign'
@@ -15,7 +15,9 @@ function New-Word([bool]$h, [int]$len) { $w = ''; for ($i = 0; $i -lt $len; $i++
 $before = @(Get-Process WINWORD -ErrorAction SilentlyContinue | ForEach-Object Id)
 Write-Host "starting hidden Word with the add-in..."
 $w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0
-$wpid = (Get-Process WINWORD | Where-Object { $before -notcontains $_.Id } | Select-Object -First 1).Id
+# PID from Word's own window handle (never "the first new WINWORD": other sessions start Words at the same moment)
+Add-Type -Namespace W32 -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr h, out uint pid);'
+$tmp = $w.Documents.Add(); $wpid = 0; [void][W32.U]::GetWindowThreadProcessId([IntPtr]$w.ActiveWindow.Hwnd, [ref]$wpid); $wpid = [int]$wpid; $tmp.Close([ref]0)
 $fail = 0; $sw = [Diagnostics.Stopwatch]::StartNew()
 try {
   Start-Sleep 3
@@ -66,7 +68,7 @@ try {
         "{0}{1}:{2}" -f $(if ($plan[$i-1][0]) { 'h' } else { 'e' }), $plan[$i-1][1], [math]::Abs([single]$b.Information(5) - [single]$a.Information(5))
       }
       $out = @(python "$s\checkpdf.py" $pdf ($specs -join ','))
-      if ($LASTEXITCODE -ne 0) { $fail++; $out | ForEach-Object { Write-Host "  round $r doc ${dn}: $_" } }
+      if ($LASTEXITCODE -ne 0) { $fail++; $out | ForEach-Object { $cpi = if ($_ -match '^FAIL para (\d+)') { " cp " + $d.Paragraphs([int]$Matches[1]).Range.Start } else { '' }; Write-Host "  round $r doc ${dn}: $_$cpi" } }
       else { Write-Host "  round $r doc ${dn}: $($out[-1])" }
     }
     Write-Host ("round $r done ({0:n0}s), failing documents so far: $fail" -f $sw.Elapsed.TotalSeconds)
@@ -74,6 +76,7 @@ try {
   }
 } catch { Write-Host "ERROR: $_"; $fail++ }
 finally {
+  if ($dump) { python "$s\..\runin\call.py" $wpid 'C:\Users\Public\Documents\KleiKodeshProject\KleiKodeshVsto\bin\Debug\hangwin.dll' HangWinDump 0 }
   try { foreach ($d in @($w.Documents)) { $d.Close([ref]0) }; $w.Quit([ref]0) } catch {}
   Start-Sleep 1; Stop-Process -Id $wpid -Force -Confirm:$false -ErrorAction SilentlyContinue
   if ($null -eq $old) { Remove-ItemProperty $key -Name HangingWindowMode -ErrorAction SilentlyContinue } else { Set-ItemProperty $key HangingWindowMode $old }

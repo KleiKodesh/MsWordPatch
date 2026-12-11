@@ -8,8 +8,9 @@ $key = 'HKCU:\Software\VB and VBA Program Settings\KleiKodesh\DocDesign'
 $old = (Get-ItemProperty $key -Name HangingWindowMode -ErrorAction SilentlyContinue).HangingWindowMode
 $heb = @(0x05D1,0x05E8,0x05D0,0x05E9,0x05D9,0x05EA,0x05DC,0x05D5,0x05DD,0x05DE,0x05DB)
 function New-Word([bool]$h, [int]$len) { $w = ''; for ($i = 0; $i -lt $len; $i++) { $w += if ($h) { [char]$heb[$rnd.Next($heb.Count)] } else { [char](97 + $rnd.Next(26)) } }; $w }
-function Start-Word { $b = @(Get-Process WINWORD -ErrorAction SilentlyContinue | % Id); $w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0
-  $id = (Get-Process WINWORD | ? { $b -notcontains $_.Id } | Select -First 1).Id; @($w, $id) }
+Add-Type -Namespace W32 -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr h, out uint pid);'
+function Get-WordPid($w) { $t = $w.Documents.Add(); $p = 0; [void][W32.U]::GetWindowThreadProcessId([IntPtr]$w.ActiveWindow.Hwnd, [ref]$p); $t.Close([ref]0); [int]$p }
+function Start-Word { $w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0; @($w, (Get-WordPid $w)) }
 function Stop-Word($w, $id) { try { foreach ($d in @($w.Documents)) { $d.Close([ref]0) }; $w.Quit([ref]0) } catch {}; Start-Sleep 1; Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
 $doc = "$s\timing_doc.docx"
 try {
