@@ -779,3 +779,10 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
 - OBSERVED: ExportAsFixedFormat to a path under %TEMP% hung hidden Word (no COM call on its stack, idle loop); export
   beside the scripts works. Hidden-Word PIDs: take them from the window handle (GetWindowThreadProcessId on
   ActiveWindow.Hwnd), never "first new WINWORD": parallel sessions grabbed each other's Word that way.
+  - OBSERVED 2026-12-11 (p4 of bug.docx, `snap\rects.ps1` on the saved result): the right column ends inside a
+    paragraph that continues in the next column. Such a column's bottom is set by how many whole lines fit, so extra
+    space before (fractional or whole points, three passes, with a Repaginate before each measure) never moves it:
+    lines just flow on. DEAD END for spacing-only correction. Closing it would mean stretching the split paragraph,
+    which also moves the next column (overflow risk). Left as is (4pt on p4).
+  - Footnote columns (p3, p6: 757 vs 768): the SHORT one is the first column. Adding space there pushes footnote
+    lines into the next column, raising the separator and changing the body. Not done.

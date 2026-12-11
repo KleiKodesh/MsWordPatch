@@ -16,6 +16,6 @@ try{
  # The macro runs on Word's UI thread via BeginInvoke; once it has started, this COM call waits until it ends.
  Start-Sleep -Milliseconds 1000; $null=$d.Paragraphs.Count; "returned"
  $null=$d.ComputeStatistics(2); "done in $($sw.ElapsedMilliseconds) ms; pages " + $d.ComputeStatistics(2)
- $d.ExportAsFixedFormat($o,17); "exported"
+ $d.ExportAsFixedFormat($o,17); "exported"; $d.SaveAs2([IO.Path]::ChangeExtension($o,".docx")); "saved"
  $d.Close(0)
 } finally { $w.Quit(); Start-Sleep 1; Stop-Process -Id $wpid -Force -ErrorAction SilentlyContinue }
