@@ -1,7 +1,7 @@
 # pokesplit.ps1 : in-memory hidden mark test. cdb sets fVanish (CHP bit 16) on footnote N's final-mark run inside
 # LSPlus::Staging::LserrFetchHiddenRun (+0xdd, after SyncWordChpFromRunProp: rdi = CHP, r12d = cp, rbp = DOD).
 # No document change. Then PDF export; prints the PDF text so the join can be checked.
-param([int[]]$hide = @(1,2), [int]$lim = 41, [switch]$NoPoke, [switch]$Real, [string]$tag = 'split')
+param([int[]]$hide = @(1,2,3), [int]$lim = 41, [switch]$NoPoke, [switch]$Real, [switch]$NoPl, [string]$tag = 'split')
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $s = $PSScriptRoot
 $cdb = "$env:LOCALAPPDATA\Microsoft\WindowsApps\cdbX64.exe"
@@ -26,6 +26,7 @@ try {
 sxn av
 sxn bpe
 bp wwlib!GetCaFromCmnmseg+0xf1 ".if ((dwo(poi(@rdi+8)+90)&0x800)!=0) {.printf \"CA %d-%d\\n\", dwo(@rdi), dwo(@rdi+4); .if (dwo(@rdi)==0) {ed @rdi+4 0n$lim} .elsif ((dwo(@rdi)>0) and (dwo(@rdi)<0n$lim)) {ed @rdi dwo(@rdi+4)}}; gc"
+bp wwlib!FserrGetCpLimPara+0x49 ".if ((((dwo(poi(@rsi+10)+90)&0x800)!=0) and (dwo(@rbx)>0n$lim)) and ($(if ($NoPl) {'0'} else {'1'}))) {.printf \"PL %d->$lim\\n\", dwo(@rbx); ed @rbx 0n$lim}; gc"
 .printf "BREAKPOINTS SET\n"
 g
 "@ | Set-Content "$s\pokesplit.txt" -Encoding ascii
