@@ -786,3 +786,24 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
     which also moves the next column (overflow risk). Left as is (4pt on p4).
   - Footnote columns (p3, p6: 757 vs 768): the SHORT one is the first column. Adding space there pushes footnote
     lines into the next column, raising the separator and changing the body. Not done.
+- 2026-12-11 VERIFIED (`vjust\bpdump.ps1` + `vjust\kdump.ps1` copies run from the scratchpad, on the saved snap result of
+  bug.docx, p4, v1 on): why Justify does not fill the snap's last points on p4. Col 0 slack 13539 (3.3pt = right column,
+  bottom 693.7) but its break points end at 2830015 = the LEFT column's bottom; v1 then registers the bands on the right
+  column (u=1292903) at the left column's gaps, last band starting at 690.9pt. Static (E+0x6b3..0x7ba): per column r15,
+  the break points come from column object [info+18][r15] (FsQueryTableObjCellList+0x228, then FsQueryEquationDetails
+  +0x63c) and the slack from bottoms [info+20][r15]. In this RTL section the two arrays run in opposite orders
+  (object 0 = left column, bottoms[0] = right). v1 fixes which column gets the slack but not where it goes; v2
+  (reverse bottoms) is the matching fix but broke mixA (see above). Same open question as the v2 entries.
+- 2026-12-11 v2 retest through the add-in on the snapped docs (variant built into vjfix.c, then reverted): no better
+  than v1 (bug p1-5 column differences v1 1/1/0/4/0, v2 3/0/1/5/1; mixA v1 5/4/5/4/8, v2 5/5/7/6/10). DEAD END.
+  Also DEAD END: nudging each page after Justify is back on (no stale layout: reopening the saved file gives the same).
+- 2026-12-11 VERIFIED (`snap\gaprule.ps1` idea, hidden Word, bug.docx set to Top, first line top of paragraph 3):
+  the gap between two paragraphs is the LARGER of the space after above and the space before below, not the sum:
+  SA/SB 0/0 -> 320.7, 8/0 -> 329, 8/3 -> 329, 8/8 -> 329, 8/11 -> 331.75, 3/3 -> 324, 5/2 -> 325.65.
+  So every space-before the snap added below a paragraph with 8pt after was swallowed; only its line spacing worked
+  (that was the real cause of the p4 residual, not the split paragraph). Fix: SB = max(prev SA, SB) + addition.
+  Second fix: stretched line spacing grows every line of a paragraph (first and last too), so each stretched line
+  counts one unit (only paragraphs with 2+ lines in the column are stretched).
+  Result (`snap\snaptest.ps1` + `vjust\snapmeas.py`): bug and mixA p1-p5 both columns within 1pt (669/669, 669/670,
+  704/705, 669/669, 669/669). Also fixed: a page with a continuous section start (mixA p1, LTR heading above the RTL
+  body) is snapped by its LAST section; it was skipped as "last page of the section".
