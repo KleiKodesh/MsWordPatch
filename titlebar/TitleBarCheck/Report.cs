@@ -20,15 +20,16 @@ namespace TitleBarCheck
         static string Flat(string s) => (s ?? "").Replace("\r", "").Replace("\n", " / ").Replace("|", "!");
         static void Add(string state, string name, string detail)
         {
-            if (Lifted && state != "NOTE") detail = "[bar lifted by the test] " + detail;
+            if (Lifted && state != "NOTE") detail = "[bar put right by the test] " + detail;
             lock (Lines)
             {
                 Lines.Add(state + "|" + Flat(Part) + "|" + Flat(name) + "|" + Flat(detail));
                 File.WriteAllLines(Path.Combine(Folder, "results.txt"), Lines, new UTF8Encoding(false));
             }
+            if (state != "PASS") Watch.Save();
             Console.WriteLine((state == "NOTE" ? "    ." : state) + " " + (Part == "" ? "" : "[" + Part + "] ") + name + (string.IsNullOrEmpty(detail) ? "" : ": " + detail));
         }
-        public static bool Check(string name, bool ok, string detail = "") { if (!ok) Failures++; Add(ok ? "PASS" : "FAIL", name, detail); return ok; }
+        public static bool Check(string name, bool ok, string detail = "") { Watch.Say((ok ? "pass " : "FAIL ") + name); if (!ok) Failures++; Add(ok ? "PASS" : "FAIL", name, detail); return ok; }
         public static void Skip(string name, string why) => Add("SKIP", name, why);
         public static void Note(string text) => Add("NOTE", text, "");
         public static void Begin(string part) { Part = part; Lifted = false; Console.WriteLine(); Console.WriteLine("=== " + part); }

@@ -72,6 +72,16 @@ namespace TitleBarCheck
             return all;
         }
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, int flags);
+        [DllImport("user32.dll", EntryPoint = "SetWindowLong")] static extern int SetWindowLong(IntPtr h, int index, int value);
+        [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h, int key, byte alpha, int flags);
+        [DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr h, IntPtr rect, IntPtr region, int flags);
+        public static bool Redraw(IntPtr h) => RedrawWindow(h, IntPtr.Zero, IntPtr.Zero, 0x0001 | 0x0004 | 0x0080 | 0x0100 /*INVALIDATE|ERASE|ALLCHILDREN|UPDATENOW*/);
+        /// <summary>A layered child has a surface of its own, which Windows puts together with the others by the windows' order.</summary>
+        public static bool Layered(IntPtr h, bool on)
+        {
+            int ex = ExStyle(h); SetWindowLong(h, -20, on ? ex | 0x80000 : ex & ~0x80000);
+            return on ? SetLayeredWindowAttributes(h, 0, 255, 2 /*ALPHA*/) : (ExStyle(h) & 0x80000) == 0;
+        }
         public static bool ToFront(IntPtr child) => SetWindowPos(child, IntPtr.Zero /*HWND_TOP*/, 0, 0, 0, 0, 0x13 /*NOSIZE|NOMOVE|NOACTIVATE*/);
         /// <summary>The windows directly inside one, the front one first (their own children indented by ">").</summary>
         public static string Children(IntPtr h, int depth = 3, string mark = "")
@@ -81,6 +91,8 @@ namespace TitleBarCheck
                 all += mark + Class(c) + " 0x" + c.ToInt64().ToString("X") + (IsWindowVisible(c) ? " " : " hidden ") + Rect(c) + " style " + Style(c).ToString("X8") + " ex " + ExStyle(c).ToString("X8") + "; " + (depth > 1 && !Class(c).StartsWith("WindowsForms") ? Children(c, depth - 1, mark + ">") : "");
             return all;
         }
+        /// <summary>The windows directly inside one, the front one first.</summary>
+        public static List<IntPtr> Inside(IntPtr h) { var all = new List<IntPtr>(); for (var c = GetWindow(h, 5); c != IntPtr.Zero && all.Count < 200; c = GetWindow(c, 2)) all.Add(c); return all; }
         public static IntPtr RootAt(Point p) => Root(WindowFromPoint(p));
         public static IntPtr At(Point p) => WindowFromPoint(p);
         public static string Describe(IntPtr h) => Class(h) + " \"" + Text(h) + "\" " + Rect(h);
@@ -108,7 +120,7 @@ namespace TitleBarCheck
         static bool _held;
         public static void Press() { Mouse(0x0002); _held = true; Thread.Sleep(90); }
         public static void Release() { if (!_held) return; Mouse(0x0004); _held = false; Thread.Sleep(50); }
-        public static void Click(Point p) { Glide(p); Thread.Sleep(80); Press(); Release(); }
+        public static void Click(Point p) { Watch.Say("click at " + p.X + "," + p.Y + " " + Class(At(p))); Glide(p); Thread.Sleep(80); Press(); Release(); }
         public static void DoubleClick(Point p) { Glide(p); Thread.Sleep(80); Mouse(2); Mouse(4); Thread.Sleep(60); Mouse(2); Mouse(4); Thread.Sleep(60); }
         public static void Drag(Point from, Point to, int steps = 40)
         {

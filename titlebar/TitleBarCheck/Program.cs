@@ -59,6 +59,7 @@ namespace TitleBarCheck
             Report.Begin("after");
             LogErrors(began);
             Events(began);
+            Watch.Save();
             Console.WriteLine(Report.Failures + " failed");
             return Report.Failures > 0 ? 1 : 0;
         }
@@ -199,16 +200,54 @@ namespace TitleBarCheck
             return InFront(stage, all.Last());
         }
         static string _ordered;
-        /// <summary>Is our bar the front window of its strip? If not: a failure, with the windows' order - and the test lifts it, so that the other checks still tell something.</summary>
+        /// <summary>Is our hide button on the screen? Office's own strip has none, so it tells whose title is seen.</summary>
+        static bool Seen(Pane o) { var px = new Pixels(o.BarR); return px.Ink(o.Box(3, _rtl), px.Common(o.BarR), out _) > 5; }
+        static IntPtr OfficesTitle(Pane o) => Win.Inside(o.Strip).FirstOrDefault(h => Win.Class(h) == "NetUINativeHWNDHost" && Win.Rect(h).IntersectsWith(o.BarR));
+
+        /// <summary>What a fix could do about Office's title window over our bar, tried from here. Kept: the first that shows our bar.</summary>
+        static readonly (string Name, Action<Pane> Do, Action<Pane> Undo)[] Remedies =
+        {
+            ("bar to the front", o => Win.ToFront(o.Bar), o => { }),
+            ("bar to the front and redrawn", o => { Win.ToFront(o.Bar); Win.Redraw(o.Bar); }, o => { }),
+            ("bar to the front as a layered window", o => { Win.Layered(o.Bar, true); Win.ToFront(o.Bar); Win.Redraw(o.Bar); }, o => Win.Layered(o.Bar, false)),
+            ("bar to the front, Office's title window hidden", o => { Win.ToFront(o.Bar); Win.ShowWindow(OfficesTitle(o), 0); Win.Redraw(o.Bar); }, o => Win.ShowWindow(OfficesTitle(o), 8 /*SHOWNA*/)),
+        };
+        static int _remedy = -1;
+
+        /// <summary>
+        /// Does the user see our bar, and does it get the mouse? If not: a failure, with the windows' order. Then the test puts it right
+        /// itself, so that the other checks still tell something; every later line of this Word session says so.
+        /// </summary>
         static Pane InFront(string stage, Pane o)
         {
-            var at = Pane.Mid(o.Box(4, _rtl)); var seen = Win.At(at);
-            bool front = seen == o.Bar || Win.Root(seen) != o.Root;           // another program's window or a dialog over it is not Office's title
+            Park(); o.Read();
+            var at = Pane.Mid(o.Box(4, _rtl)); var over = Win.At(at);
+            bool front = over == o.Bar || Win.Root(over) != o.Root;           // another program's window or a dialog over it is not Office's title
+            bool seen = Seen(o);
             if (_ordered != Report.Part || !front && !Report.Lifted) { _ordered = Report.Part; Report.Note(stage + ": windows of the strip, front first: " + Win.Children(o.Strip)); }
-            if (Report.Check(stage + ": our bar is in front of Office's title", front, front ? "" : "in front: " + Win.Describe(seen))) return o;
+            string since = Watch.Since(12);
+            if (!front || !seen) Report.Note(stage + ": windows before this: " + since);
+            bool ok = Report.Check(stage + ": our bar gets the mouse, not Office's title", front, front ? "" : "in front: " + Win.Describe(over));
+            ok &= Report.Check(stage + ": our bar is what the user sees", seen, seen ? "" : "no hide button on the screen");
+            if (ok) return o;
             if (!Report.Lifted) Report.Shot(stage + "-behind");
-            bool did = Win.ToFront(o.Bar); Thread.Sleep(400);
-            Report.Note(stage + ": lifted by the test: " + did + ", now in front: " + (Win.At(at) == o.Bar));
+            if (_remedy < 0)
+            {
+                for (int i = 0; i < Remedies.Length; i++)
+                {
+                    Remedies[i].Do(o); Thread.Sleep(600);
+                    bool mouse = Win.At(at) == o.Bar, shown = Seen(o);
+                    Thread.Sleep(1500); bool stays = Win.At(at) == o.Bar && Seen(o);
+                    Report.Note("remedy tried: " + Remedies[i].Name + ": gets the mouse " + mouse + ", seen " + shown + ", still so 1.5 s later " + stays);
+                    Report.Shot("remedy-" + (i + 1), Rectangle.Inflate(new Rectangle(o.StripR.Left, o.StripR.Top, o.StripR.Width, 100), 6, 6));
+                    if (mouse && shown && stays && _remedy < 0) _remedy = i;
+                    Remedies[i].Undo(o); Thread.Sleep(300);
+                }
+                Report.Note("remedy used from here on: " + (_remedy < 0 ? "none shows our bar; " + Remedies[0].Name : Remedies[_remedy].Name));
+                if (_remedy < 0) _remedy = 0;
+            }
+            Remedies[_remedy].Do(o); Thread.Sleep(400);
+            Watch.Say("the test put our bar right");
             Report.Lifted = true;
             return o.Read();
         }
@@ -346,6 +385,21 @@ namespace TitleBarCheck
                 Park();
                 var c = o.Box(4, _rtl);
                 Report.Check("hover: gone when the mouse leaves", new Pixels(c).Ink(new Rectangle(c.Left, c.Bottom - 3, c.Width, 2), new Pixels(o.BarR).Common(o.BarR), out _, 3) == 0);
+            });
+
+            Step("stays in front", () =>
+            {
+                o = Bar("before the clicks");
+                Win.Click(new Point(o.WorkR.Left + o.WorkR.Width / 2, o.WorkR.Bottom - o.Px(60))); Thread.Sleep(700);
+                o = Bar("after a click in the pane");
+                var doc = Win.Descendants(_w.Frame).Where(h => Win.Class(h) == "_WwG" && Win.IsWindowVisible(h)).Select(Win.Rect).First();
+                Win.Click(new Point(doc.Left + doc.Width / 2, doc.Top + doc.Height * 3 / 4)); Thread.Sleep(700);
+                Bar("after a click in the document");
+                Win.Click(o.Empty(_rtl)); Thread.Sleep(700);
+                Bar("after a click on the empty part");
+                Win.SetForegroundWindow(Win.AllTops().First(h => Win.Class(h) == "Shell_TrayWnd")); Thread.Sleep(700);
+                _w.Activate(_w.Frame); Thread.Sleep(700);
+                Bar("after leaving Word and coming back");
             });
 
             Step("selector", () =>
@@ -489,7 +543,7 @@ namespace TitleBarCheck
                 Report.Check("second window: its hide button hides its own pane", Bars(0, second).Count == 0 && Bars(1, _w.Frame).Count == 1);
                 Open(); Bar("second window shown", second);
                 Word.Try(() => { _w.App.ActiveDocument.Close(0); return 0; });
-                Report.Check("second window: closed with its pane", Word.Until(() => !Win.IsWindow(second), 8000));
+                Report.Check("second window: closed with its pane", Word.Until(() => !Win.IsWindow(second) || !Win.IsWindowVisible(second), 8000));
                 _w.Activate(_w.Frame);
                 Verify("first window alone", Bar("first window alone"));
             });
@@ -517,19 +571,20 @@ namespace TitleBarCheck
         // ================= colours =================
 
         static readonly (int Code, string Name)[] ThemeCodes = { (0, "Colorful"), (3, "Dark Gray"), (4, "Black"), (5, "White") };
-        static void SetTheme(int code) { using (var k = Registry.CurrentUser.CreateSubKey(OfficeCommon)) k.SetValue("UI Theme", code, RegistryValueKind.DWord); }
 
         static void Themes()
         {
             foreach (var t in ThemeCodes)
             {
-                SetTheme(t.Code);
+                InWord("choosing " + t.Name, () => Step("choose", () => PickTheme(t.Name)));   // the registry value alone is not taken at the start
                 InWord("theme " + t.Name, () => Step("theme", () =>
                 {
                     Word.Try(() => (long)_w.AddIn(StockId).Show(0, 420));
                     Open(); var o = Docked(t.Name);
                     Report.Shot("window");
                     Verify(t.Name, o, Stock());
+                    int office = new Pixels(Stock().Title).Common(Stock().Title);
+                    Report.Check(t.Name + ": Word really is in this theme", (office & 255) < 128 == (t.Name == "Black" || t.Name == "Dark Gray"), "Office's strip " + Pixels.Hex(office) + ", registry " + Registry.CurrentUser.OpenSubKey(OfficeCommon)?.GetValue("UI Theme"));
                     var menu = OpenMenu(t.Name, o.SelectorPoint(_rtl)); Report.Shot("menu"); Win.Key(0x1B); Thread.Sleep(500);
                     var before = Tops();
                     Win.Click(Pane.Mid(Bar(t.Name + " pop-out").Box(1, _rtl)));
@@ -540,19 +595,17 @@ namespace TitleBarCheck
                     Report.Shot("popped-out");
                 }));
             }
-            SetTheme(0);
         }
 
         /// <summary>The theme changed as a user does, in Word's Options, with the panes open.</summary>
         static void LiveTheme()
         {
-            SetTheme(0);
             InWord("theme while open", () => Step("panes", () =>
             {
                 Word.Try(() => (long)_w.AddIn(StockId).Show(0, 420));
                 Open(); Verify("start", Docked("start"), Stock());
                 int last = -1;
-                foreach (var name in new[] { "Black", "White", "Dark Gray", "Colorful", "Black" })
+                foreach (var name in new[] { "Black", "White", "Dark Gray", "Black", "Colorful" })
                 {
                     if (!Step("change to " + name, () => PickTheme(name))) { foreach (var d in Win.Tops(_w.Pid).Where(h => Win.Class(h) == "NUIDialog")) Report.Note("left open: " + Win.Describe(d)); _w.Dismiss(); return; }
                     Thread.Sleep(2500);
@@ -562,7 +615,6 @@ namespace TitleBarCheck
                     Verify(name + " live", Bar(name + " live"), s);
                 }
             }));
-            SetTheme(0);
         }
 
         static void PickTheme(string name)

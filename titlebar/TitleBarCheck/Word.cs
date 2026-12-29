@@ -53,6 +53,7 @@ namespace TitleBarCheck
             var word = new Word();
             Until(() => (word.Pid = Process.GetProcessesByName("WINWORD").Where(p => !before.Contains(p.Id)).Select(p => p.Id).FirstOrDefault()) != 0, 20000);
             if (word.Pid == 0) throw new Exception("Word did not start");
+            Watch.Begin(word.Pid);
             var watch = Stopwatch.StartNew();
             bool up = Until(() =>
             {
