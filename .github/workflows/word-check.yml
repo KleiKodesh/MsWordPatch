@@ -10,7 +10,7 @@ on:
         description: 'KleiKodeshProject branch or commit with the native code'
         default: 'master'
       only:
-        description: 'One version only: 365-current, 365-monthly, 365-semiannual, 2024 (empty = all)'
+        description: 'One version only: 365-current, 365-monthly, 365-semiannual, 2024 (= LTSC), 2024-home, 2024-pro; several with commas (empty = all)'
         default: ''
 
 concurrency:
@@ -54,8 +54,11 @@ jobs:
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin'; name = '365-current';    channel = 'Current';           product = 'O365ProPlusRetail' }
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin'; name = '365-monthly';    channel = 'MonthlyEnterprise'; product = 'O365ProPlusRetail' }
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin'; name = '365-semiannual'; channel = 'SemiAnnual';        product = 'O365ProPlusRetail' }
-            @{ hooks = 1; cases = 'hebnum,centerlast,gap'; name = '2024';           channel = 'PerpetualVL2024';   product = 'ProPlus2024Volume' })
-          $v = @($all | Where-Object { -not $env:ONLY -or $_.name -eq $env:ONLY })
+            @{ hooks = 1; cases = 'hebnum,centerlast,gap'; name = '2024';           channel = 'PerpetualVL2024';   product = 'ProPlus2024Volume' }
+            # the editions sold in shops: the same Word 2024 by name, but on the Current channel
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin'; name = '2024-home';      channel = 'Current';           product = 'Home2024Retail' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin'; name = '2024-pro';       channel = 'Current';           product = 'ProPlus2024Retail' })
+          $v = @($all | Where-Object { -not $env:ONLY -or $_.name -in ($env:ONLY -split ',') })
           if (-not $v) { throw "no version '$env:ONLY'" }
           "versions=$(ConvertTo-Json -Compress -InputObject $v)" >> $env:GITHUB_OUTPUT
 
