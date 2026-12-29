@@ -90,7 +90,21 @@ namespace TitleBarCheck
 
         static void Park() { var r = Win.Rect(Win.GetForegroundWindow()); r.Intersect(Win.Screen); Win.MoveTo(new Point(r.Left + r.Width / 2, r.Bottom - 60)); Thread.Sleep(350); }
 
-        static void Open(string id = View) { dynamic kk = _w.AddIn(OurId); if (id == View) Word.Try(() => { kk.RegexFind(); return 0; }); else Word.Try(() => { kk.DocDesign(); return 0; }); }
+        static string _way;
+        /// <summary>Opens our pane by the add-in's own command, called by name as a macro calls it: from here, or from inside Word.</summary>
+        static void Open()
+        {
+            string outside = "", dll = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Word.LogFile)), "KleiKodesh.dll");
+            if (_way == null || _way == "outside")
+                try { Word.Try(() => { object kk = _w.AddIn(OurId); return kk.GetType().InvokeMember(View, System.Reflection.BindingFlags.InvokeMethod, null, kk, null); }, 4000); if (_way == null) Report.Note("commands are called from outside Word"); _way = "outside"; return; }
+                catch (Exception ex) { ex = ex.InnerException ?? ex; outside = "0x" + ex.HResult.ToString("X8") + " " + ex.Message; }
+            string inside = _way == "interface" ? "-" : Word.Try(() => (string)_w.AddIn(StockId).RunOther(OurId, View, "", ""));
+            if (inside == "") { if (_way == null) Report.Note("commands are called from inside Word, by name (from outside: " + outside + ")"); _way = "inside"; return; }
+            string direct = Word.Try(() => (string)_w.AddIn(StockId).RunOther(OurId, View, dll, "KleiKodesh.Ribbon.IVbaCommands"));
+            if (direct != "") throw new Exception("the add-in's command failed: from outside: " + outside + "; by name inside Word: " + inside + "; through its interface: " + direct);
+            if (_way == null) Report.Note("FINDING: commands by name fail, from outside: " + outside + "; inside Word: " + inside + "; ANSI code page " + System.Text.Encoding.Default.CodePage + ". Called through the interface instead");
+            _way = "interface";
+        }
 
         /// <summary>Our bars in a window (zero: any), once there are n and they stand still.</summary>
         static List<Pane> Bars(int n, IntPtr root = default, int ms = 8000)
@@ -499,16 +513,27 @@ namespace TitleBarCheck
         static void SetUi(string tag, int id)
         {
             using (var k = Registry.CurrentUser.CreateSubKey(OfficeCommon + @"\LanguageResources"))
-            { k.SetValue("UILanguageTag", tag); k.SetValue("UILanguage", id, RegistryValueKind.DWord); k.SetValue("FollowSystemUI", "Off"); }
+            { k.SetValue("UILanguageTag", tag); k.SetValue("UILanguage", id, RegistryValueKind.DWord); k.DeleteValue("FollowSystemUI", false); k.SetValue("FollowSystemUILanguage", 0, RegistryValueKind.DWord); }
+            using (var k = Registry.CurrentUser.CreateSubKey(OfficeCommon.Replace("Microsoft\\Office", "Policies\\Microsoft\\Office") + @"\LanguageResources"))
+            { k.SetValue("UILanguageTag", tag); k.SetValue("UILanguage", id, RegistryValueKind.DWord); }
+        }
+        static void ShowLanguageKeys(string when)
+        {
+            foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
+                foreach (var path in new[] { OfficeCommon + @"\LanguageResources", OfficeCommon + @"\LanguageResources\EnabledEditingLanguages", @"SOFTWARE\Microsoft\Office\16.0\Common\LanguageResources\InstalledUIs", @"SOFTWARE\Microsoft\Office\ClickToRun\REGISTRY\MACHINE\Software\Microsoft\Office\16.0\Common\LanguageResources\InstalledUIs" })
+                    using (var k = root.OpenSubKey(path))
+                        if (k != null) Report.Note(when + ": " + root.Name.Substring(5, 7) + " " + path.Substring(path.IndexOf("Common")) + ": " + string.Join(", ", k.GetValueNames().Select(n => n + "=" + k.GetValue(n))));
+            Report.Note(when + ": Hebrew files: " + string.Join(", ", Directory.GetDirectories(Path.GetDirectoryName(Word.Exe())).Select(Path.GetFileName).Where(d => int.TryParse(d, out _))));
         }
 
         static void Rtl()
         {
-            SetUi("he-il", 1037);
+            SetUi("he-IL", 1037);
+            Report.Begin("Hebrew Office"); ShowLanguageKeys("before");
             InWord("Hebrew Office", () => Step("rtl", () =>
             {
                 int ui = Word.Try(() => (int)_w.App.LanguageSettings.LanguageID(2));
-                if (ui != 1037) { Report.Skip("right to left", "Word's own language stayed " + ui + ": the Hebrew language is not installed or not taken"); return; }
+                if (ui != 1037) { ShowLanguageKeys("after the start"); Report.Shot("not-hebrew"); Report.Skip("right to left", "Word's own language stayed " + ui + ": the Hebrew language is not installed or not taken"); return; }
                 _rtl = true;
                 Word.Try(() => (long)_w.AddIn(StockId).Show(2, 420));
                 Open(); var o = Bar("Hebrew");
@@ -538,7 +563,7 @@ namespace TitleBarCheck
             if (!big.IsEmpty) Report.Note("larger screen " + Win.SetResolution(big.Width, big.Height));
             var allowed = Win.AllowedScales(out var why);
             Report.Note("scalings offered: " + string.Join(" ", allowed) + " " + why);
-            foreach (int percent in new[] { 150, 200 })
+            foreach (int percent in new[] { 150, 175, 200 })
             {
                 string no = Win.SetScale(percent);
                 if (no != null || Win.ScreenScale() != percent) { Report.Begin("scale " + percent + "%"); Report.Skip("scale " + percent + "%", no ?? "the screen stayed at " + Win.ScreenScale() + "%"); continue; }
@@ -580,6 +605,9 @@ namespace TitleBarCheck
         {
             var log = Word.Log();
             File.WriteAllLines(Path.Combine(Report.Folder, "side-panes.log"), log);
+            string home = Path.GetDirectoryName(Path.GetDirectoryName(Word.LogFile));
+            Report.Note("in the add-in's folder: " + string.Join(", ", Directory.GetFileSystemEntries(home).Select(Path.GetFileName)));
+            if (Directory.Exists(Path.Combine(home, "logs"))) foreach (var f in Directory.GetFiles(Path.Combine(home, "logs"))) File.Copy(f, Path.Combine(Report.Folder, "addin-" + Path.GetFileName(f)), true);
             Report.Check("the add-in wrote its log", log.Length > 0, Word.LogFile);
             string[] bad = { "stock pane:", "failed", "threw", "missing", "refused", "out of range", "could not", "title click:", "VisibleChanged:", "Exception" };
             var hits = log.Where(l => bad.Any(b => l.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();

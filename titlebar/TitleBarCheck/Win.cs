@@ -110,11 +110,19 @@ namespace TitleBarCheck
 
         // ── screen ──
         public static Rectangle Screen => new Rectangle(0, 0, GetSystemMetrics(0), GetSystemMetrics(1));
+        [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
+        [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
+        [DllImport("gdi32.dll")] static extern bool BitBlt(IntPtr dst, int x, int y, int w, int h, IntPtr src, int sx, int sy, int rop);
         public static Bitmap Shot(Rectangle area)
         {
             area.Intersect(Screen);
             var b = new Bitmap(Math.Max(1, area.Width), Math.Max(1, area.Height), System.Drawing.Imaging.PixelFormat.Format32bppRgb);
-            using (var g = Graphics.FromImage(b)) g.CopyFromScreen(area.Location, Point.Empty, b.Size, CopyPixelOperation.SourceCopy | CopyPixelOperation.CaptureBlt);
+            using (var g = Graphics.FromImage(b))
+            {
+                IntPtr to = g.GetHdc(), from = GetDC(IntPtr.Zero);
+                try { BitBlt(to, 0, 0, b.Width, b.Height, from, area.X, area.Y, 0x00CC0020 | 0x40000000 /*SRCCOPY|CAPTUREBLT*/); }
+                finally { ReleaseDC(IntPtr.Zero, from); g.ReleaseHdc(to); }
+            }
             return b;
         }
 

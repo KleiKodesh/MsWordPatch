@@ -35,9 +35,11 @@ namespace TitleBarTest
         Control _ui;
         dynamic _factory, _pane;
         StockContent _content;
+        object _app;
 
         public void OnConnection(object application, int connectMode, object addIn, ref Array custom)
         {
+            _app = application;
             _ui = new Control();
             _ = _ui.Handle;                                       // a window on Word's own thread
             ((dynamic)addIn).Object = this;
@@ -60,6 +62,18 @@ namespace TitleBarTest
             _pane.Width = width;
             _pane.Visible = true;
             return _content.Handle.ToInt64();
+        });
+        /// <summary>Runs a command of another add-in's object from inside Word: by name, as a VBA macro does, or (interfaceDll given) through its .NET interface, which needs no lookup of names.</summary>
+        public string RunOther(string progId, string command, string interfaceDll, string interfaceName) => Ui(() =>
+        {
+            try
+            {
+                object target = ((dynamic)_app).COMAddIns.Item(progId).Object;
+                if (interfaceDll == "") target.GetType().InvokeMember(command, System.Reflection.BindingFlags.InvokeMethod, null, target, null);
+                else System.Reflection.Assembly.LoadFrom(interfaceDll).GetType(interfaceName, true).GetMethod(command).Invoke(target, null);
+                return "";
+            }
+            catch (Exception ex) { ex = ex.InnerException ?? ex; return ex.GetType().Name + " 0x" + ex.HResult.ToString("X8") + " " + ex.Message; }
         });
         public long Content() => Ui(() => _content != null && !_content.IsDisposed ? _content.Handle.ToInt64() : 0L);
         public void SetVisible(bool on) => Ui(() => { _pane.Visible = on; return 0; });
