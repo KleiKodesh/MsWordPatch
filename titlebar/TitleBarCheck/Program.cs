@@ -202,21 +202,9 @@ namespace TitleBarCheck
         static string _ordered;
         /// <summary>Is our hide button on the screen? Office's own strip has none, so it tells whose title is seen.</summary>
         static bool Seen(Pane o) { var px = new Pixels(o.BarR); return px.Ink(o.Box(3, _rtl), px.Common(o.BarR), out _) > 5; }
-        static IntPtr OfficesTitle(Pane o) => Win.Inside(o.Strip).FirstOrDefault(h => Win.Class(h) == "NetUINativeHWNDHost" && Win.Rect(h).IntersectsWith(o.BarR));
-
-        /// <summary>What a fix could do about Office's title window over our bar, tried from here. Kept: the first that shows our bar.</summary>
-        static readonly (string Name, Action<Pane> Do, Action<Pane> Undo)[] Remedies =
-        {
-            ("bar to the front", o => Win.ToFront(o.Bar), o => { }),
-            ("bar to the front and redrawn", o => { Win.ToFront(o.Bar); Win.Redraw(o.Bar); }, o => { }),
-            ("bar to the front as a layered window", o => { Win.Layered(o.Bar, true); Win.ToFront(o.Bar); Win.Redraw(o.Bar); }, o => Win.Layered(o.Bar, false)),
-            ("bar to the front, Office's title window hidden", o => { Win.ToFront(o.Bar); Win.ShowWindow(OfficesTitle(o), 0); Win.Redraw(o.Bar); }, o => Win.ShowWindow(OfficesTitle(o), 8 /*SHOWNA*/)),
-        };
-        static int _remedy = -1;
-
         /// <summary>
-        /// Does the user see our bar, and does it get the mouse? If not: a failure, with the windows' order. Then the test puts it right
-        /// itself, so that the other checks still tell something; every later line of this Word session says so.
+        /// Does the user see our bar, and does it get the mouse? If not: a failure, with the windows' order.
+        /// The test only looks: it never moves or changes our bar or Office's title.
         /// </summary>
         static Pane InFront(string stage, Pane o)
         {
@@ -224,31 +212,12 @@ namespace TitleBarCheck
             var at = Pane.Mid(o.Box(4, _rtl)); var over = Win.At(at);
             bool front = over == o.Bar || Win.Root(over) != o.Root;           // another program's window or a dialog over it is not Office's title
             bool seen = Seen(o);
-            if (_ordered != Report.Part || !front && !Report.Lifted) { _ordered = Report.Part; Report.Note(stage + ": windows of the strip, front first: " + Win.Children(o.Strip)); }
+            if (_ordered != Report.Part) { _ordered = Report.Part; Report.Note(stage + ": windows of the strip, front first: " + Win.Children(o.Strip)); }
             string since = Watch.Since(12);
             if (!front || !seen) Report.Note(stage + ": windows before this: " + since);
             bool ok = Report.Check(stage + ": our bar gets the mouse, not Office's title", front, front ? "" : "in front: " + Win.Describe(over));
             ok &= Report.Check(stage + ": our bar is what the user sees", seen, seen ? "" : "no hide button on the screen");
-            if (ok) return o;
-            if (!Report.Lifted) Report.Shot(stage + "-behind");
-            if (_remedy < 0)
-            {
-                for (int i = 0; i < Remedies.Length; i++)
-                {
-                    Remedies[i].Do(o); Thread.Sleep(600);
-                    bool mouse = Win.At(at) == o.Bar, shown = Seen(o);
-                    Thread.Sleep(1500); bool stays = Win.At(at) == o.Bar && Seen(o);
-                    Report.Note("remedy tried: " + Remedies[i].Name + ": gets the mouse " + mouse + ", seen " + shown + ", still so 1.5 s later " + stays);
-                    Report.Shot("remedy-" + (i + 1), Rectangle.Inflate(new Rectangle(o.StripR.Left, o.StripR.Top, o.StripR.Width, 100), 6, 6));
-                    if (mouse && shown && stays && _remedy < 0) _remedy = i;
-                    Remedies[i].Undo(o); Thread.Sleep(300);
-                }
-                Report.Note("remedy used from here on: " + (_remedy < 0 ? "none shows our bar; " + Remedies[0].Name : Remedies[_remedy].Name));
-                if (_remedy < 0) _remedy = 0;
-            }
-            Remedies[_remedy].Do(o); Thread.Sleep(400);
-            Watch.Say("the test put our bar right");
-            Report.Lifted = true;
+            if (!ok) Report.Shot(stage + "-behind");
             return o.Read();
         }
         /// <summary>Office remembers a pane left floating: docks it as a user does, by a double click on its title.</summary>

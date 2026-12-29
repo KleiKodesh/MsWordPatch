@@ -71,18 +71,6 @@ namespace TitleBarCheck
             EnumChildWindows(top, (h, l) => { all.Add(h); return true; }, IntPtr.Zero);
             return all;
         }
-        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, int flags);
-        [DllImport("user32.dll", EntryPoint = "SetWindowLong")] static extern int SetWindowLong(IntPtr h, int index, int value);
-        [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h, int key, byte alpha, int flags);
-        [DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr h, IntPtr rect, IntPtr region, int flags);
-        public static bool Redraw(IntPtr h) => RedrawWindow(h, IntPtr.Zero, IntPtr.Zero, 0x0001 | 0x0004 | 0x0080 | 0x0100 /*INVALIDATE|ERASE|ALLCHILDREN|UPDATENOW*/);
-        /// <summary>A layered child has a surface of its own, which Windows puts together with the others by the windows' order.</summary>
-        public static bool Layered(IntPtr h, bool on)
-        {
-            int ex = ExStyle(h); SetWindowLong(h, -20, on ? ex | 0x80000 : ex & ~0x80000);
-            return on ? SetLayeredWindowAttributes(h, 0, 255, 2 /*ALPHA*/) : (ExStyle(h) & 0x80000) == 0;
-        }
-        public static bool ToFront(IntPtr child) => SetWindowPos(child, IntPtr.Zero /*HWND_TOP*/, 0, 0, 0, 0, 0x13 /*NOSIZE|NOMOVE|NOACTIVATE*/);
         /// <summary>The windows directly inside one, the front one first (their own children indented by ">").</summary>
         public static string Children(IntPtr h, int depth = 3, string mark = "")
         {
