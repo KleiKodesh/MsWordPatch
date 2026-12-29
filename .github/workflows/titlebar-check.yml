@@ -58,7 +58,7 @@ jobs:
             @{ name = '2024';           channel = 'PerpetualVL2024';   product = 'ProPlus2024Volume'; version = '' }
             @{ name = '2021';           channel = 'PerpetualVL2021';   product = 'ProPlus2021Volume'; version = '' }
             @{ name = '2019';           channel = 'PerpetualVL2019';   product = 'ProPlus2019Volume'; version = '' }
-            @{ name = '2016';           channel = 'Current';           product = 'ProPlusRetail';     version = '16.0.4229.1024' }
+            @{ name = '2016';           channel = 'Current';           product = 'ProPlusRetail';     version = '' }
             # other editions of a version above, one bitness each: the same Office files, so the same result is expected
             @{ name = '2024-retail';    channel = 'Current';           product = 'ProPlus2024Retail'; version = ''; one = '32' }
             @{ name = '2024-home';      channel = 'Current';           product = 'Home2024Retail';    version = ''; one = '64' })

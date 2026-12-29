@@ -1,5 +1,5 @@
 # Word alone, from Microsoft's Office Deployment Tool, on a clean runner. Not activated. As ci\install-word.ps1, with more
-# languages and a fixed old build (-Version, for Word 2016 as it first came).
+# languages and, if asked, a fixed build (-Version).
 param([string]$Channel = 'Current', [string]$Product = 'O365ProPlusRetail', [ValidateSet('32', '64')][string]$Edition = '64', [string[]]$Language = @('en-us', 'he-il'), [string]$Version = '')
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force odt | Out-Null
