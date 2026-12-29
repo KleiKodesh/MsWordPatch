@@ -1,5 +1,5 @@
 # call.py <pid> <dll path> <export> <int arg> : load the DLL into the process (if needed) and run export(arg) there.
-import ctypes, sys, os
+import ctypes, sys, os, time
 from ctypes import wintypes as wt
 k = ctypes.WinDLL("kernel32", use_last_error=True)
 k.OpenProcess.restype = wt.HANDLE
@@ -21,7 +21,13 @@ def remote(fn, param):
     t = k.CreateRemoteThread(h, None, 0, fn, param, 0, None)
     k.WaitForSingleObject(t, 10000); c = wt.DWORD(); k.GetExitCodeThread(t, ctypes.byref(c)); return c.value
 def find_base():
-    snap = k.CreateToolhelp32Snapshot(0x18, pid); me = ME(); me.dwSize = ctypes.sizeof(ME)
+    for _ in range(100):   # fails with ERROR_BAD_LENGTH (24) while the process is loading modules: Microsoft says to try again
+        snap = k.CreateToolhelp32Snapshot(0x18, pid); err = ctypes.get_last_error()
+        if snap != wt.HANDLE(-1).value: break
+        if err != 24: sys.exit(f"module list of {pid}: error {err}")
+        time.sleep(0.05)
+    else: sys.exit(f"module list of {pid}: still error 24")
+    me = ME(); me.dwSize = ctypes.sizeof(ME)
     ok = k.Module32FirstW(snap, ctypes.byref(me))
     while ok:
         if me.path.lower() == dll.lower(): k.CloseHandle(snap); return me.base
@@ -32,8 +38,10 @@ if not base:
     data = (dll + "\0").encode("utf-16le")
     mem = k.VirtualAllocEx(h, None, len(data), 0x3000, 0x04)
     k.WriteProcessMemory(h, mem, data, len(data), None)
-    remote(k.GetProcAddress(k.GetModuleHandleW("kernel32.dll"), b"LoadLibraryW"), mem)
-    base = find_base(); print(f"loaded {os.path.basename(dll)} into {pid} at 0x{base:x}")
+    got = remote(k.GetProcAddress(k.GetModuleHandleW("kernel32.dll"), b"LoadLibraryW"), mem)
+    base = find_base()
+    if not base: sys.exit(f"{dll} is not in {pid}; LoadLibraryW returned 0x{got:x}")
+    print(f"loaded {os.path.basename(dll)} into {pid} at 0x{base:x}")
 local = ctypes.WinDLL(dll)   # DllMain finds no wwlib here: stays inert
 off = k.GetProcAddress(local._handle, export) - local._handle
 print(f"{export.decode()}(0x{arg:x}) in {pid} returned {remote(base + off, arg)}")
