@@ -46,7 +46,12 @@ namespace TitleBarCheck
             Registry.SetValue(@"HKEY_CURRENT_USER\Software\VB and VBA Program Settings\KleiKodesh\Ribbon", "DefaultButton", View);   // the user's own setting "Main button"
             Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Word\Security", "AccessVBOM", 1);                    // for the macro check
             // A fresh Word asks its first-start questions late, over whatever is being done: a start of its own takes them.
-            InWord("first start", () => { for (int i = 0; i < 20; i++) { Thread.Sleep(1000); _w.Dismiss(); } });
+            InWord("first start", () =>
+            {
+                for (int i = 0; i < 20; i++) { Thread.Sleep(1000); _w.Dismiss(); }
+                // The very first pane on a fresh machine is slow (19 s seen, 0.15 s the next time): waited for here, and told.
+                Step("first pane", () => { var t = Stopwatch.StartNew(); Open(); int n = Bars(1, default, 90000).Count; Report.Check("the first pane opens", n == 1, n + " bars after " + t.ElapsedMilliseconds + " ms"); });
+            });
             foreach (var part in parts)
                 switch (part.Trim())
                 {
