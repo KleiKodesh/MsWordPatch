@@ -28,6 +28,13 @@ namespace TitleBarTest
         public StockContent() { Last = this; BackColor = Color.White; }
     }
 
+    // Two objects made like the add-in's VbaCommands (a dual interface, no type library), alike but for a Hebrew method name:
+    // does calling by name depend on it?
+    [ComVisible(true), InterfaceType(ComInterfaceType.InterfaceIsDual)] public interface IEnglishNames { void Hello(); void Other(); }
+    [ComVisible(true), InterfaceType(ComInterfaceType.InterfaceIsDual)] public interface IHebrewNames { void Hello(); void שלום(); }
+    [ComVisible(true), ClassInterface(ClassInterfaceType.None)] public class EnglishNames : IEnglishNames { public void Hello() { } public void Other() { } }
+    [ComVisible(true), ClassInterface(ClassInterfaceType.None)] public class HebrewNames : IHebrewNames { public void Hello() { } public void שלום() { } }
+
     /// <summary>COMAddIns("TitleBarTest.StockPane").Object: calls come from the test program and run on Word's own thread.</summary>
     [ComVisible(true), Guid("6C0E2B6B-6F0E-4C0B-9C39-2C9A54F3A102"), ProgId("TitleBarTest.StockPane"), ClassInterface(ClassInterfaceType.AutoDispatch)]
     public class StockAddIn : IDTExtensibility2, ICustomTaskPaneConsumer
@@ -75,6 +82,7 @@ namespace TitleBarTest
             }
             catch (Exception ex) { ex = ex.InnerException ?? ex; return ex.GetType().Name + " 0x" + ex.HResult.ToString("X8") + " " + ex.Message; }
         });
+        public object Names(bool hebrew) => hebrew ? (object)new HebrewNames() : new EnglishNames();
         public long Content() => Ui(() => _content != null && !_content.IsDisposed ? _content.Handle.ToInt64() : 0L);
         public void SetVisible(bool on) => Ui(() => { _pane.Visible = on; return 0; });
         public bool IsVisible() => Ui(() => _pane != null && (bool)_pane.Visible);

@@ -35,7 +35,7 @@ namespace TitleBarCheck
                     float s = Win.Scale(h);
                     var r = Win.Rect(h);
                     if (r.Height > 90 * s || r.Height < 10) continue;
-                    var below = Win.Descendants(strip).Where(c => c != h && Win.Parent(c) == strip && Win.IsWindowVisible(c) && Win.Rect(c).Height > r.Height)
+                    var below = Win.Descendants(strip).Where(c => c != h && Win.Parent(c) == strip && Win.IsWindowVisible(c) && Win.Rect(c).Top >= r.Bottom - 3 * s)
                         .OrderByDescending(c => Win.Rect(c).Width * (long)Win.Rect(c).Height).FirstOrDefault();
                     if (below == IntPtr.Zero) continue;
                     found.Add(new Pane { Bar = h, Strip = strip, Work = below, S = s }.Read());

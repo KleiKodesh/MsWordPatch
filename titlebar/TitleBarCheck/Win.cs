@@ -71,6 +71,16 @@ namespace TitleBarCheck
             EnumChildWindows(top, (h, l) => { all.Add(h); return true; }, IntPtr.Zero);
             return all;
         }
+        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, int flags);
+        public static bool ToFront(IntPtr child) => SetWindowPos(child, IntPtr.Zero /*HWND_TOP*/, 0, 0, 0, 0, 0x13 /*NOSIZE|NOMOVE|NOACTIVATE*/);
+        /// <summary>The windows directly inside one, the front one first (their own children indented by ">").</summary>
+        public static string Children(IntPtr h, int depth = 3, string mark = "")
+        {
+            string all = "";
+            for (var c = GetWindow(h, 5 /*GW_CHILD*/); c != IntPtr.Zero; c = GetWindow(c, 2 /*GW_HWNDNEXT*/))
+                all += mark + Class(c) + " 0x" + c.ToInt64().ToString("X") + (IsWindowVisible(c) ? " " : " hidden ") + Rect(c) + " style " + Style(c).ToString("X8") + " ex " + ExStyle(c).ToString("X8") + "; " + (depth > 1 && !Class(c).StartsWith("WindowsForms") ? Children(c, depth - 1, mark + ">") : "");
+            return all;
+        }
         public static IntPtr RootAt(Point p) => Root(WindowFromPoint(p));
         public static IntPtr At(Point p) => WindowFromPoint(p);
         public static string Describe(IntPtr h) => Class(h) + " \"" + Text(h) + "\" " + Rect(h);

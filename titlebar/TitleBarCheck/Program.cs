@@ -25,7 +25,7 @@ namespace TitleBarCheck
         {
             if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") { Console.WriteLine("only on a GitHub runner: it takes the mouse, Word and the screen's settings"); return 2; }
             Report.Folder = Path.GetFullPath(args[0]); Directory.CreateDirectory(Report.Folder);
-            var parts = (args.Length > 1 && args[1] != "" ? args[1] : "main,themes,live,rtl,scale").Split(',');
+            var parts = (args.Length > 1 && args[1] != "" ? args[1] : "main,macros,themes,live,rtl,scale").Split(',');
             // Never a job that hangs until GitHub's limit: what is known by then is reported.
             var guard = new Timer(_ => { Report.Check("time limit", false, "stopped after 28 minutes"); Report.Shot("time-limit"); Environment.Exit(1); }, null, TimeSpan.FromMinutes(28), Timeout.InfiniteTimeSpan);
             var began = DateTime.Now;
@@ -43,10 +43,13 @@ namespace TitleBarCheck
                 Report.Note("put away: " + Win.Describe(h)); Win.ShowWindow(h, 7);
             }
 
+            Registry.SetValue(@"HKEY_CURRENT_USER\Software\VB and VBA Program Settings\KleiKodesh\Ribbon", "DefaultButton", View);   // the user's own setting "Main button"
+            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Word\Security", "AccessVBOM", 1);                    // for the macro check
             foreach (var part in parts)
                 switch (part.Trim())
                 {
                     case "main": Everyday(); break;
+                    case "macros": InWord("macros", () => Step("macros", MacroCommands)); break;
                     case "themes": Themes(); break;
                     case "live": LiveTheme(); break;
                     case "rtl": Rtl(); break;
@@ -90,20 +93,87 @@ namespace TitleBarCheck
 
         static void Park() { var r = Win.Rect(Win.GetForegroundWindow()); r.Intersect(Win.Screen); Win.MoveTo(new Point(r.Left + r.Width / 2, r.Bottom - 60)); Thread.Sleep(350); }
 
-        static string _way;
-        /// <summary>Opens our pane by the add-in's own command, called by name as a macro calls it: from here, or from inside Word.</summary>
+        /// <summary>Opens our pane as a user does: a real click on our big ribbon button (set to the view, as in the add-in's settings).</summary>
         static void Open()
         {
-            string outside = "", dll = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Word.LogFile)), "KleiKodesh.dll");
-            if (_way == null || _way == "outside")
-                try { Word.Try(() => { object kk = _w.AddIn(OurId); return kk.GetType().InvokeMember(View, System.Reflection.BindingFlags.InvokeMethod, null, kk, null); }, 4000); if (_way == null) Report.Note("commands are called from outside Word"); _way = "outside"; return; }
-                catch (Exception ex) { ex = ex.InnerException ?? ex; outside = "0x" + ex.HResult.ToString("X8") + " " + ex.Message; }
-            string inside = _way == "interface" ? "-" : Word.Try(() => (string)_w.AddIn(StockId).RunOther(OurId, View, "", ""));
-            if (inside == "") { if (_way == null) Report.Note("commands are called from inside Word, by name (from outside: " + outside + ")"); _way = "inside"; return; }
-            string direct = Word.Try(() => (string)_w.AddIn(StockId).RunOther(OurId, View, dll, "KleiKodesh.Ribbon.IVbaCommands"));
-            if (direct != "") throw new Exception("the add-in's command failed: from outside: " + outside + "; by name inside Word: " + inside + "; through its interface: " + direct);
-            if (_way == null) Report.Note("FINDING: commands by name fail, from outside: " + outside + "; inside Word: " + inside + "; ANSI code page " + System.Text.Encoding.Default.CodePage + ". Called through the interface instead");
-            _way = "interface";
+            string why = ClickRibbon();
+            if (Report.Check("our ribbon button is there and clicked", why == "", why)) return;
+            Report.Shot("no-ribbon-button");
+            string direct = Command(3);
+            if (direct != "") throw new Exception("the add-in's command failed too: " + direct);
+        }
+
+        static string ClickRibbon()
+        {
+            var front = Win.GetForegroundWindow();
+            var frame = Win.Class(front) == "OpusApp" && Win.Pid(front) == _w.Pid ? front : _w.Frame;
+            var seen = new List<string>(); AutomationElement hit = null;
+            Word.Until(() =>
+            {
+                seen.Clear();
+                foreach (var h in Win.Descendants(frame).Where(h => Win.Class(h) == "NetUIHWND" && Win.IsWindowVisible(h) && Win.Rect(h).Top < Win.Rect(frame).Top + 120 * Win.Scale(frame)))
+                    foreach (var name in new[] { "Klei Kodesh", "כלי קודש" })
+                        try
+                        {
+                            foreach (AutomationElement e in AutomationElement.FromHandle(h).FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name)))
+                            {
+                                var c = e.Current; seen.Add(c.ControlType.ProgrammaticName + " " + c.AutomationId + " " + c.BoundingRectangle);
+                                if ((c.ControlType == ControlType.Button || c.ControlType == ControlType.SplitButton) && !c.BoundingRectangle.IsEmpty && c.BoundingRectangle.Height > 0
+                                    && (hit == null || c.BoundingRectangle.Height > hit.Current.BoundingRectangle.Height)) hit = e;
+                            }
+                        }
+                        catch (ElementNotAvailableException) { hit = null; }
+                return hit != null;
+            }, 8000, 300);
+            if (_seen == null) { _seen = string.Join("; ", seen); Report.Note("our ribbon button as seen by UI Automation: " + _seen); }
+            if (hit == null) return "not found; with that name: " + string.Join("; ", seen);
+            var r = hit.Current.BoundingRectangle;
+            Win.Click(new Point((int)(r.X + r.Width / 2), (int)(r.Y + r.Height / 4)));   // the upper part of a large split button is the button
+            return "";
+        }
+        static string _seen;
+
+        /// <summary>The add-in's command: 1 by name from outside Word, 2 by name from inside Word, 3 through its .NET interface inside Word. "" = done.</summary>
+        static string Command(int way)
+        {
+            try
+            {
+                if (way == 1) { ByName(_w.AddIn(OurId), View); return ""; }
+                string dll = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Word.LogFile)), "KleiKodesh.dll");
+                return Word.Try(() => (string)_w.AddIn(StockId).RunOther(OurId, View, way == 3 ? dll : "", "KleiKodesh.Ribbon.IVbaCommands"));
+            }
+            catch (Exception ex) { return Told(ex); }
+        }
+        static void ByName(object target, string name) => target.GetType().InvokeMember(name, System.Reflection.BindingFlags.InvokeMethod, null, target, null);
+        static string Told(Exception ex) { ex = ex.InnerException ?? ex; return "0x" + ex.HResult.ToString("X8") + " " + ex.Message; }
+
+        /// <summary>Not about the bar: do the add-in's macro commands answer here? A real VBA macro, and two twins of its object that differ only in a Hebrew name.</summary>
+        static void MacroCommands()
+        {
+            Report.Note("macros: ANSI code page " + System.Text.Encoding.Default.CodePage);
+            string T(string s) => s == "" ? "works" : s;
+            Report.Note("macros: by name from outside: " + T(Command(1)));
+            Report.Note("macros: by name inside Word: " + T(Command(2)));
+            Report.Note("macros: through the interface: " + T(Command(3)));
+            foreach (bool hebrew in new[] { false, true })
+            {
+                string s = ""; try { ByName(Word.Try(() => (object)_w.AddIn(StockId).Names(hebrew)), "Hello"); } catch (Exception ex) { s = Told(ex); }
+                Report.Note("macros: twin object " + (hebrew ? "with" : "without") + " a Hebrew name, by name from outside: " + T(s));
+            }
+            try
+            {
+                dynamic doc = Word.Try(() => (object)_w.App.ActiveDocument);
+                dynamic module = Word.Try(() => (object)doc.VBProject.VBComponents.Add(1));
+                string Body(string name, string target, string call) => "Function " + name + "() As String\r\nOn Error Resume Next\r\nDim o As Object\r\nSet o = " + target + "\r\nIf Err.Number = 0 Then o." + call + "\r\n" + name + " = Err.Number & \" \" & Err.Description\r\nEnd Function\r\n";
+                Word.Try(() => module.CodeModule.AddFromString(
+                    Body("OursByName", "Application.COMAddIns(\"" + OurId + "\").Object", View) +
+                    Body("TwinEnglish", "Application.COMAddIns(\"" + StockId + "\").Object.Names(False)", "Hello") +
+                    Body("TwinHebrew", "Application.COMAddIns(\"" + StockId + "\").Object.Names(True)", "Hello")));
+                foreach (var f in new[] { "OursByName", "TwinEnglish", "TwinHebrew" })
+                    Report.Note("macros: real VBA, " + f + ": error " + Word.Try(() => (string)_w.App.Run(f)));
+            }
+            catch (Exception ex) { Report.Note("macros: real VBA could not be tried: " + Told(ex)); }
+            try { ((dynamic)_w.App.ActiveDocument).Saved = true; } catch (Exception) { }   // no "save?" at the end
         }
 
         /// <summary>Our bars in a window (zero: any), once there are n and they stand still.</summary>
@@ -123,10 +193,33 @@ namespace TitleBarCheck
         {
             var w = Stopwatch.StartNew();
             var all = Bars(1, root);
-            if (Report.Check(stage + ": our bar is there", all.Count == 1, all.Count + " found, " + w.ElapsedMilliseconds + " ms")) return all[0];
+            if (Report.Check(stage + ": our bar is there", all.Count == 1, all.Count + " found, " + w.ElapsedMilliseconds + " ms")) return InFront(stage, all[0]);
             Report.Shot(stage + "-no-bar");
             if (all.Count == 0) { Report.Note("log: " + string.Join(" / ", Word.Log().Reverse().Take(6).Reverse())); throw new Exception("no bar: the rest of this step cannot run"); }
-            return all.Last();
+            return InFront(stage, all.Last());
+        }
+        static string _ordered;
+        /// <summary>Is our bar the front window of its strip? If not: a failure, with the windows' order - and the test lifts it, so that the other checks still tell something.</summary>
+        static Pane InFront(string stage, Pane o)
+        {
+            var at = Pane.Mid(o.Box(4, _rtl)); var seen = Win.At(at);
+            bool front = seen == o.Bar || Win.Root(seen) != o.Root;           // another program's window or a dialog over it is not Office's title
+            if (_ordered != Report.Part || !front && !Report.Lifted) { _ordered = Report.Part; Report.Note(stage + ": windows of the strip, front first: " + Win.Children(o.Strip)); }
+            if (Report.Check(stage + ": our bar is in front of Office's title", front, front ? "" : "in front: " + Win.Describe(seen))) return o;
+            if (!Report.Lifted) Report.Shot(stage + "-behind");
+            bool did = Win.ToFront(o.Bar); Thread.Sleep(400);
+            Report.Note(stage + ": lifted by the test: " + did + ", now in front: " + (Win.At(at) == o.Bar));
+            Report.Lifted = true;
+            return o.Read();
+        }
+        /// <summary>Office remembers a pane left floating: docks it as a user does, by a double click on its title.</summary>
+        static Pane Docked(string stage)
+        {
+            var o = Bar(stage);
+            if (!Floats(o)) return o;
+            Report.Note(stage + ": Office opened it floating, as it was left; double click to dock it");
+            Win.DoubleClick(o.Empty(_rtl)); Thread.Sleep(1500);
+            return Bar(stage + " docked");
         }
         static Pane Stock()
         {
@@ -230,7 +323,7 @@ namespace TitleBarCheck
             if (!Step("both panes open", () =>
             {
                 Word.Try(() => (long)_w.AddIn(StockId).Show(0, 420));
-                Open(); o = Bar("opened"); s = Stock();
+                Open(); o = Docked("opened"); s = Stock();
                 if (s == null) Report.Check("stock pane found", false, "its strip was not found");
                 Report.Shot("opened");
                 Verify("opened", o, s);
@@ -434,7 +527,7 @@ namespace TitleBarCheck
                 InWord("theme " + t.Name, () => Step("theme", () =>
                 {
                     Word.Try(() => (long)_w.AddIn(StockId).Show(0, 420));
-                    Open(); var o = Bar(t.Name);
+                    Open(); var o = Docked(t.Name);
                     Report.Shot("window");
                     Verify(t.Name, o, Stock());
                     var menu = OpenMenu(t.Name, o.SelectorPoint(_rtl)); Report.Shot("menu"); Win.Key(0x1B); Thread.Sleep(500);
@@ -457,7 +550,7 @@ namespace TitleBarCheck
             InWord("theme while open", () => Step("panes", () =>
             {
                 Word.Try(() => (long)_w.AddIn(StockId).Show(0, 420));
-                Open(); Verify("start", Bar("start"), Stock());
+                Open(); Verify("start", Docked("start"), Stock());
                 int last = -1;
                 foreach (var name in new[] { "Black", "White", "Dark Gray", "Colorful", "Black" })
                 {
@@ -536,7 +629,7 @@ namespace TitleBarCheck
                 if (ui != 1037) { ShowLanguageKeys("after the start"); Report.Shot("not-hebrew"); Report.Skip("right to left", "Word's own language stayed " + ui + ": the Hebrew language is not installed or not taken"); return; }
                 _rtl = true;
                 Word.Try(() => (long)_w.AddIn(StockId).Show(2, 420));
-                Open(); var o = Bar("Hebrew");
+                Open(); var o = Docked("Hebrew");
                 Report.Shot("window");
                 Verify("Hebrew", o, Stock());
                 OpenMenu("Hebrew", o.SelectorPoint(true)); Report.Shot("menu"); Win.Key(0x1B); Thread.Sleep(500);
@@ -570,7 +663,7 @@ namespace TitleBarCheck
                 InWord("scale " + percent + "%", () => Step("scale", () =>
                 {
                     Word.Try(() => (long)_w.AddIn(StockId).Show(0, 420));
-                    Open(); var o = Bar(percent + "%"); Report.Shot("window");
+                    Open(); var o = Docked(percent + "%"); Report.Shot("window");
                     Verify(percent + "%", o, Stock());
                     OpenMenu(percent + "%", o.SelectorPoint(_rtl)); Report.Shot("menu"); Win.Key(0x1B); Thread.Sleep(500);
                     var before = Tops();
@@ -588,7 +681,7 @@ namespace TitleBarCheck
             InWord("scale changed while open", () => Step("live scale", () =>
             {
                 Word.Try(() => (long)_w.AddIn(StockId).Show(0, 420));
-                Open(); Bar("100%");
+                Open(); Docked("100%");
                 string no = Win.SetScale(150);
                 if (no != null || Win.ScreenScale() != 150) { Report.Skip("scale changed while open", no ?? "the screen stayed at " + Win.ScreenScale() + "%"); return; }
                 Thread.Sleep(3000); _w.Activate(_w.Frame); Report.Shot("150-live");
