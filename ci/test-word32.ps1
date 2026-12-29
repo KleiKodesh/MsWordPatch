@@ -19,12 +19,13 @@ function Test-Hebnum($w, $wpid) {
     foreach ($n in $nums) { [void]$d.Fields.Add($d.Range($d.Content.End - 1, $d.Content.End - 1), -1, "= $n \* $fmt", $false); $d.Content.InsertAfter('|') }
     [void]$d.Fields.Update(); @($d.Fields | ForEach-Object { $_.Result.Text })
   }
-  $d = $w.Documents.Add(); $base = @{}
-  foreach ($f in 'hebrew1', 'hebrew2') { $base[$f] = Get-Results $d $f (1..392) }
+  # the 392 fields of a format are made once (slow) and only updated again with the patch
+  $w.ScreenUpdating = $false; $d = $w.Documents.Add(); $base = @{}; $docs = @{}
+  foreach ($f in 'hebrew1', 'hebrew2') { $docs[$f] = $w.Documents.Add(); $base[$f] = Get-Results $docs[$f] $f (1..392) }
   $big0 = Get-Results $d 'hebrew1' (400, 5787)
   Inject $wpid 'hebnum.dll'
   foreach ($f in 'hebrew1', 'hebrew2') {
-    $h = Get-Results $d $f (1..392); $diff = @(0..391 | Where-Object { $h[$_] -cne $base[$f][$_] })
+    [void]$docs[$f].Fields.Update(); $h = @($docs[$f].Fields | ForEach-Object { $_.Result.Text }); $diff = @(0..391 | Where-Object { $h[$_] -cne $base[$f][$_] })
     Check "hebnum $f 1..392 as Word" ($diff.Count -eq 0) "$($diff.Count) differ$(if ($diff) { ', first ' + ($diff[0] + 1) + ': ' + (HexOf $base[$f][$diff[0]]) + ' / ' + (HexOf $h[$diff[0]]) })"
   }
   $big = Get-Results $d 'hebrew1' (400, 5787)
@@ -57,7 +58,9 @@ function Test-Centerlast($w, $wpid) {
     $d.Paragraphs.Item(1).Format.Alignment = 4; $d.Paragraphs.Item(2).Format.Alignment = 1; $d.Repaginate()
     $l = Get-Lines $w "$Out\centerlast$on.png"; Write-Host "  patch=$on lines: $(($l | ForEach-Object { $_ -join '-' }) -join ', ')"
     if ($l.Count -lt 3) { Check "centerlast lines (patch=$on)" $false "$($l.Count) lines"; return }
-    $a = $l[$l.Count - 2]; $b = $l[$l.Count - 1]; $see[$on] = ([Math]::Abs($a[0] - $b[0]) -le 2 -and [Math]::Abs($a[1] - $b[1]) -le 2)
+    $a = $l[$l.Count - 2]; $b = $l[$l.Count - 1]; $full = $l[0][1] - $l[0][0]
+    # centered = the same middle as the centered paragraph below, and not stretched (it may hold more words than that one)
+    $see[$on] = ([Math]::Abs(($a[0] + $a[1]) - ($b[0] + $b[1])) -le 4 -and ($a[1] - $a[0]) -lt $full - 40)
     if ($on) { Check 'centerlast full lines stay stretched' (($l[0][1] - $l[0][0]) -gt 550) ($l[0] -join '-') }
     $d.Close(0)
   }
@@ -67,7 +70,10 @@ function Test-Centerlast($w, $wpid) {
 function Test-Gap($w, $wpid) {
   $d = $w.Documents.Add()
   for ($i = 1; $i -le 12; $i++) { $d.Content.InsertParagraphAfter(); $d.Paragraphs.Last.Range.InsertAfter("Line $i."); $e = $d.Content.End - 1; $f = $d.Footnotes.Add($d.Range($e, $e)); $f.Range.Text = "Note $i short." }
-  function Xs { $d.Sections.Item(1).PageSetup.LeftMargin = $d.Sections.Item(1).PageSetup.LeftMargin; $d.Content.InsertAfter(' '); $d.Repaginate(); , @(1..12 | ForEach-Object { [double]$d.Footnotes.Item($_).Range.Information(5) } | Sort-Object -Unique) }
+  function Xs { $d.Sections.Item(1).PageSetup.LeftMargin = $d.Sections.Item(1).PageSetup.LeftMargin; $d.Content.InsertAfter(' '); $d.Repaginate()
+    # one x for each column: Word itself gives some notes of a column an x 3 pt further on, with and without the patch
+    $all = @(1..12 | ForEach-Object { [double]$d.Footnotes.Item($_).Range.Information(5) } | Sort-Object -Unique); $cols = @()
+    foreach ($v in $all) { if (-not $cols -or $v - $cols[-1] -gt 6) { $cols += $v } }; , $cols }
   foreach ($c in 2, 3) {
     $d.Sections.Item(1).Range.FootnoteOptions.LayoutColumns = $c
     $hooks = Remote $wpid 'ftnlay.dll' FtnLayRemote 0; if ($c -eq 2) { Check 'ftnlay hooks installed (3 = gap and run-in)' ($hooks -eq 3) $hooks }
@@ -80,6 +86,15 @@ function Test-Gap($w, $wpid) {
       Check "gap cols=$c $g twips" $ok "$($x -join ' / ') (expected $($want -join ' / '))"
     }
   }
+}
+# a Word whose code the patches do not know: they load, change nothing and say so
+function Test-Inert($w, $wpid) {
+  $r = Remote $wpid 'ftnlay.dll' FtnLayRemote 0x10001; Check 'ftnlay stays off' ($r -eq 0) $r
+  $see = @(); $d = $w.Documents.Add(); $d.Content.Text = (('word ' * 23) + 'alpha beta gamma') + "`rend"; $d.Paragraphs.Item(1).Format.Alignment = 4; $d.Repaginate()
+  $see += (Get-Lines $w "$Out\inert0.png" | ForEach-Object { $_ -join '-' }) -join ', '; Inject $wpid 'centerlast.dll'
+  $d.Content.InsertAfter('.'); $d.Paragraphs.Item(1).Format.Alignment = 0; $d.Paragraphs.Item(1).Format.Alignment = 4; $d.Undo(3) | Out-Null; $d.Repaginate()
+  $see += (Get-Lines $w "$Out\inert1.png" | ForEach-Object { $_ -join '-' }) -join ', '
+  Check 'centerlast stays off' ($see[0] -eq $see[1]) ($see -join ' / ')
 }
 function Test-Runin($w, $wpid) {
   $d = $w.Documents.Add(); $d.Content.Text = 'Main text.'

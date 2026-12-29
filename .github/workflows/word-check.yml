@@ -46,10 +46,10 @@ jobs:
         env: { ONLY: '${{ inputs.only }}' }
         run: |
           $all = @(
-            @{ name = '365-current';    channel = 'Current';           product = 'O365ProPlusRetail' }
-            @{ name = '365-monthly';    channel = 'MonthlyEnterprise'; product = 'O365ProPlusRetail' }
-            @{ name = '365-semiannual'; channel = 'SemiAnnual';        product = 'O365ProPlusRetail' }
-            @{ name = '2024';           channel = 'PerpetualVL2024';   product = 'ProPlus2024Volume' })
+            @{ cases = 'hebnum,centerlast,gap,runin'; name = '365-current';    channel = 'Current';           product = 'O365ProPlusRetail' }
+            @{ cases = 'hebnum,centerlast,gap,runin'; name = '365-monthly';    channel = 'MonthlyEnterprise'; product = 'O365ProPlusRetail' }
+            @{ cases = 'hebnum,centerlast,gap,runin'; name = '365-semiannual'; channel = 'SemiAnnual';        product = 'O365ProPlusRetail' }
+            @{ cases = 'hebnum,inert'; name = '2024';           channel = 'PerpetualVL2024';   product = 'ProPlus2024Volume' })
           $v = @($all | Where-Object { -not $env:ONLY -or $_.name -eq $env:ONLY })
           if (-not $v) { throw "no version '$env:ONLY'" }
           "versions=$(ConvertTo-Json -Compress -InputObject $v)" >> $env:GITHUB_OUTPUT
@@ -78,7 +78,8 @@ jobs:
         run: ./ci/install-word.ps1 -Channel $env:CHANNEL -Product $env:PRODUCT -Edition 32
       - name: Test
         timeout-minutes: 12
-        run: ./ci/test-word32.ps1 -Dll dll -Out out
+        env: { CASES: '${{ matrix.v.cases }}' }
+        run: ./ci/test-word32.ps1 -Dll dll -Out out -Case ($env:CASES -split ',')
       - uses: actions/upload-artifact@v4
         if: always()
         with:
