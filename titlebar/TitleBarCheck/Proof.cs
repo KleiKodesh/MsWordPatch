@@ -81,7 +81,7 @@ namespace TitleBarCheck
 
             static void OnOurs()
             {
-                for (int round = 1; round <= 5; round++)
+                for (int round = 1; round <= 10; round++)
                 {
                     Open(); var all = Bars(1, default, 20000); if (all.Count != 1) throw new Exception("our bar: " + all.Count);
                     var o = all[0]; Park();
@@ -94,6 +94,12 @@ namespace TitleBarCheck
                         var px = Painted(o.Bar); var hide = o.Box(3, _rtl); hide.Intersect(o.BarR);
                         Say("round " + round + ", our bar " + (trial == "" ? "as the add-in made it" : trial) + ": " + (host == IntPtr.Zero ? "no title window beside it" : !order.Contains(host) ? "Office's title hidden" : order.IndexOf(o.Bar) < order.IndexOf(host) ? "over Office's title" : "under Office's title")
                             + ", mouse " + (Win.At(Pane.Mid(o.Box(4, _rtl))) == o.Bar) + ", our hide button on the screen " + Seen(o) + ", in the shared surface " + (px.Ink(hide, px.Common(o.BarR), out _) > 5));
+                        if (trial == "" && host == IntPtr.Zero && !Seen(o))
+                        {   // nothing beside it and still not seen: not painted at all, or only late?
+                            Report.Shot("ours-not-seen-" + round, Rectangle.Inflate(new Rectangle(o.StripR.Left, o.StripR.Top, o.StripR.Width, 100), 6, 6));
+                            var t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 5000 && !Seen(o)) Thread.Sleep(100);
+                            Say("round " + round + ", our bar as the add-in made it, not seen after 0.5 s: " + (Seen(o) ? "seen " + t.ElapsedMilliseconds + " ms later by itself" : "still not seen 5 s later"));
+                        }
                         if (round == 1) Report.Shot("ours-" + (trial == "" ? "as-made" : trial), Rectangle.Inflate(new Rectangle(o.StripR.Left, o.StripR.Top, o.StripR.Width, 100), 6, 6));
                         if (trial == "layered") Win.Layered(o.Bar, false);
                         if (trial == "hidden") Win.ShowWindow(host, 8);
