@@ -102,6 +102,22 @@ jobs:
         run: |
           & built/TitleBarCheck/TitleBarCheck.exe out $env:PARTS | Out-Host
           exit $LASTEXITCODE
+      # Which features Microsoft switched on for this product: only read, to compare two products of one build.
+      - name: Office's feature switches
+        if: always()
+        timeout-minutes: 2
+        run: |
+          $rows = foreach ($k in 'ExperimentConfigs', 'ExperimentEcs', 'ExperimentTas', 'Experiment') {
+            $root = "HKCU:\Software\Microsoft\Office\16.0\Common\$k"
+            if (-not (Test-Path $root)) { "$k : not there"; continue }
+            foreach ($key in @(Get-Item $root) + @(Get-ChildItem $root -Recurse)) {
+              $short = $key.Name -replace '^.*\\16\.0\\Common\\', ''
+              foreach ($n in $key.GetValueNames()) { $x = $key.GetValue($n); if ($x -is [byte[]]) { $x = [Convert]::ToHexString($x) }; "$short | $n = $($x -join ' ; ')" }
+            }
+          }
+          New-Item -ItemType Directory -Force out | Out-Null
+          $rows | Set-Content out/switches.txt -Encoding utf8
+          "$(@($rows).Count) lines"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
