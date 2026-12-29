@@ -1,6 +1,6 @@
 # test-word32.ps1 : the 32-bit patches in a real 32-bit Word. Every case has its own hidden Word: first Word alone, then
 # with the patch, so a check that would pass without the patch is seen. Exit 1 when a case fails.
-param([string]$Dll = 'dll', [string]$Out = 'out', [string[]]$Case = @('hebnum', 'centerlast', 'gap', 'runin'))
+param([string]$Dll = 'dll', [string]$Out = 'out', [string[]]$Case = @('hebnum', 'centerlast', 'gap', 'runin'), [int]$Hooks = 3)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = Split-Path $PSScriptRoot; $Dll = (Resolve-Path $Dll).Path
@@ -76,7 +76,7 @@ function Test-Gap($w, $wpid) {
     foreach ($v in $all) { if (-not $cols -or $v - $cols[-1] -gt 6) { $cols += $v } }; , $cols }
   foreach ($c in 2, 3) {
     $d.Sections.Item(1).Range.FootnoteOptions.LayoutColumns = $c
-    $hooks = Remote $wpid 'ftnlay.dll' FtnLayRemote 0; if ($c -eq 2) { Check 'ftnlay hooks installed (3 = gap and run-in)' ($hooks -eq 3) $hooks }
+    $got = Remote $wpid 'ftnlay.dll' FtnLayRemote 0; if ($c -eq 2) { Check "ftnlay hooks installed (1 = gap, 2 = run-in), expected $Hooks" ($got -eq $Hooks) $got }
     $x0 = Xs; Write-Host "  cols=$c Word gap: $($x0 -join ' / ')"
     foreach ($g in 0, 1440, 288) {
       [void](Remote $wpid 'ftnlay.dll' FtnLayRemote ($g + 1)); $x = Xs
@@ -86,15 +86,6 @@ function Test-Gap($w, $wpid) {
       Check "gap cols=$c $g twips" $ok "$($x -join ' / ') (expected $($want -join ' / '))"
     }
   }
-}
-# a Word whose code the patches do not know: they load, change nothing and say so
-function Test-Inert($w, $wpid) {
-  $r = Remote $wpid 'ftnlay.dll' FtnLayRemote 0x10001; Check 'ftnlay stays off' ($r -eq 0) $r
-  $see = @(); $d = $w.Documents.Add(); $d.Content.Text = (('word ' * 23) + 'alpha beta gamma') + "`rend"; $d.Paragraphs.Item(1).Format.Alignment = 4; $d.Repaginate()
-  $l = Get-Lines $w "$Out\inert0.png"; $see += ($l | ForEach-Object { $_ -join '-' }) -join ', '; Inject $wpid 'centerlast.dll'
-  $d.Content.InsertAfter('.'); $d.Paragraphs.Item(1).Format.Alignment = 0; $d.Paragraphs.Item(1).Format.Alignment = 4; $d.Undo(3) | Out-Null; $d.Repaginate()
-  $l = Get-Lines $w "$Out\inert1.png"; $see += ($l | ForEach-Object { $_ -join '-' }) -join ', '
-  Check 'centerlast stays off' ($see[0] -match '\d+-\d+, \d+-\d+' -and $see[0] -eq $see[1]) ($see -join ' / ')
 }
 function Test-Runin($w, $wpid) {
   $d = $w.Documents.Add(); $d.Content.Text = 'Main text.'

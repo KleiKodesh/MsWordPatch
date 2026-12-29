@@ -807,3 +807,36 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
   Result (`snap\snaptest.ps1` + `vjust\snapmeas.py`): bug and mixA p1-p5 both columns within 1pt (669/669, 669/670,
   704/705, 669/669, 669/669). Also fixed: a page with a continuous section start (mixA p1, LTR heading above the RTL
   body) is snapped by its LAST section; it was skipped as "last page of the section".
+
+# Case 6: 32-bit Word, and many Word builds (2026-12-29)
+
+## 1. Reading any Word build without installing it - VERIFIED (tools\builds)
+- Office's public CDN: `officecdn.microsoft.com/pr/<channel guid>/Office/Data/<build>/stream.<x86|x64>.x-none.dat` =
+  zlib streams one after the other; `v32.cab` names the build. `getdlls.py <build> <arch> <outdir>` (env CH = channel
+  guid) takes wwlib.dll and mso out of it. Never commit or upload Microsoft's DLLs: this repo is public.
+- Symbols (msdl): wwlib and mso of the 365 builds. DEAD END: none for mspts70 in any build tried, none for Word 2024
+  (17932.21236) or 17932.20114.
+
+## 2. 32-bit facts - VERIFIED (static; builds 20625.x, 20729, and 17932 where named)
+- Line services / PTLS callbacks and mso exports are `__stdcall`; Word's own functions are `__fastcall` (ecx, edx, rest on
+  the stack, callee pops), also where the symbol name says otherwise.
+- mso exports: MsoCchFormatLongNfc = ordinal 3981, MsoNfcFirstLast = 33424 (64-bit: 12096, 42491); also in Word 2024.
+- DOD kind at +48h (64-bit +90h). CA = {cpFirst +0, cpLim +4, DOD* +8}. CHP dword 0 bit 16 = hidden, as in 64-bit.
+  fsclient resolution +DCh / +E0h; Word 2024 +25Ch / +260h (the patch reads both from the code).
+- Hooks: 5-byte `jmp rel32`, found by a byte pattern with wildcards that must match exactly once (hook32.h in the app repo).
+
+## 3. Word 2024 (17932) has other code - VERIFIED statically
+- None of the 365 patterns match it, except hebnum's. Functions were found through structure:
+  - Last line justification: slot 12 of the line services callback table (static array of function pointers). The table is
+    found by the stack bytes its functions pop: 8 8 12 44(40 in 2024) 52 28 20 20 16 12 28 32 32 24 (`cbtab3.py`).
+    The slot numbers in 365 are named by symbols, so any other callback can be found this way.
+  - FserrGetFootnoteColumnInfo: `ret 1Ch` with the constants 2D0h and 5A0h.
+- Open: GetCaFromCmnmseg and GetNm1 (run-in footnotes). A search for a function comparing the DOD kinds 400h, 800h, 4000h,
+  8000h, 10000h close together does not find the first (it does not find it in 365 either: 365 uses a subtract chain).
+
+## 4. Real Word on clean machines - .github\workflows\word-check.yml
+- One machine per version; it installs that Word (32-bit) and compares Word alone with Word plus the patch.
+- Passed 2026-12-29 (run 52614372046): hebnum, centerlast, gap, run-in in 365 Current 20729.20116, Monthly 20625.20254 and
+  Semi-Annual 20625.20262; hebnum in Word 2024 17932.21236.
+- Word itself reports some footnotes of a column 3 pt further right (Information(5)), with and without the patch.
+- Not ported to 32-bit yet: hanging window, vertical justify.
