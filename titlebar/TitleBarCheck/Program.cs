@@ -12,7 +12,7 @@ using Microsoft.Win32;
 namespace TitleBarCheck
 {
     /// <summary>TitleBarCheck &lt;out folder&gt; [main,themes,live,rtl,scale]: exit 0 all passed, 1 failures, 2 cannot run here.</summary>
-    static class Program
+    static partial class Program
     {
         const string OurId = "KleiKodesh", StockId = "TitleBarTest.StockPane", View = "RegexFind", OtherView = "Torah Design", OtherViewId = "DocDesign";
         const string OfficeCommon = @"Software\Microsoft\Office\16.0\Common";
@@ -56,6 +56,8 @@ namespace TitleBarCheck
                 switch (part.Trim())
                 {
                     case "main": Everyday(); break;
+                    case "proof": Proof.Run(); break;
+                    case "layered": case "hidden": _trial = part.Trim(); Everyday(); _trial = null; break;
                     case "macros": InWord("macros", () => Step("macros", MacroCommands)); break;
                     case "themes": Themes(); break;
                     case "live": LiveTheme(); break;
@@ -208,6 +210,15 @@ namespace TitleBarCheck
             return InFront(stage, all.Last());
         }
         static string _ordered;
+        /// <summary>Set only in the trial parts: what the test itself does to our bar when it is not seen. Null everywhere else: then the test only looks.</summary>
+        static string _trial;
+        internal static IntPtr OfficesTitle(Pane o) => Win.Inside(o.Strip).FirstOrDefault(h => Win.Class(h) == "NetUINativeHWNDHost" && Win.Rect(h).IntersectsWith(o.Title));
+        internal static void Apply(Pane o, string trial)
+        {
+            if (trial == "layered") Win.Layered(o.Bar, true);
+            if (trial == "hidden") { var t = OfficesTitle(o); if (t != IntPtr.Zero) Win.ShowWindow(t, 0); }
+            Win.ToFront(o.Bar); Win.Redraw(o.Bar);
+        }
         /// <summary>Is our hide button on the screen? Office's own strip has none, so it tells whose title is seen.</summary>
         static bool Seen(Pane o) { var px = new Pixels(o.BarR); return px.Ink(o.Box(3, _rtl), px.Common(o.BarR), out _) > 5; }
         /// <summary>
@@ -226,6 +237,12 @@ namespace TitleBarCheck
             bool ok = Report.Check(stage + ": our bar gets the mouse, not Office's title", front, front ? "" : "in front: " + Win.Describe(over));
             ok &= Report.Check(stage + ": our bar is what the user sees", seen, seen ? "" : "no hide button on the screen");
             if (!ok) Report.Shot(stage + "-behind");
+            if (!ok && _trial != null)
+            {
+                Apply(o, _trial); Thread.Sleep(500);
+                Report.Note(stage + ": trial \"" + _trial + "\" applied by the test: mouse " + (Win.At(at) == o.Bar) + ", seen " + Seen(o));
+                Watch.Say("the test applied its trial"); Report.Trial = true;
+            }
             return o.Read();
         }
         /// <summary>Office remembers a pane left floating: docks it as a user does, by a double click on its title.</summary>
@@ -333,7 +350,7 @@ namespace TitleBarCheck
 
         // ================= the everyday use of the bar =================
 
-        static void Everyday() => InWord("main", () =>
+        static void Everyday() => InWord(_trial == null ? "main" : "trial " + _trial, () =>
         {
             Pane o = null, s = null;
             if (!Step("both panes open", () =>

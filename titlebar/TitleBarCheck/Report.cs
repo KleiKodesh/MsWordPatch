@@ -14,10 +14,12 @@ namespace TitleBarCheck
         static int _shot;
         public static int Failures;
         public static string Part = "";
+        public static bool Trial;                                  // the test put its hand to our bar in this Word session: every later line says so
 
         static string Flat(string s) => (s ?? "").Replace("\r", "").Replace("\n", " / ").Replace("|", "!");
         static void Add(string state, string name, string detail)
         {
+            if (Trial && state != "NOTE") detail = "[trial] " + detail;
             lock (Lines)
             {
                 Lines.Add(state + "|" + Flat(Part) + "|" + Flat(name) + "|" + Flat(detail));
@@ -29,7 +31,7 @@ namespace TitleBarCheck
         public static bool Check(string name, bool ok, string detail = "") { Watch.Say((ok ? "pass " : "FAIL ") + name); if (!ok) Failures++; Add(ok ? "PASS" : "FAIL", name, detail); return ok; }
         public static void Skip(string name, string why) => Add("SKIP", name, why);
         public static void Note(string text) => Add("NOTE", text, "");
-        public static void Begin(string part) { Part = part; Console.WriteLine(); Console.WriteLine("=== " + part); }
+        public static void Begin(string part) { Part = part; Trial = false; Console.WriteLine(); Console.WriteLine("=== " + part); }
 
         public static void Shot(string name, Rectangle? area = null)
         {

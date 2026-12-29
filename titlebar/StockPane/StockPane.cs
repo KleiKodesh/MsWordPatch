@@ -82,6 +82,37 @@ namespace TitleBarTest
             }
             catch (Exception ex) { ex = ex.InnerException ?? ex; return ex.GetType().Name + " 0x" + ex.HResult.ToString("X8") + " " + ex.Message; }
         });
+        // ── for the proof: why a piece of ours is not seen on Office's title ──
+
+        /// <summary>
+        /// Asks Windows whether a window already has a DirectComposition layer: only one may exist for each of "over its children" and
+        /// "under its children", and only the window's own process may ask. "ok" = none there (the one just made is let go at once).
+        /// </summary>
+        public string Layer(long hwnd) => Ui(() => Dcomp.Ask((IntPtr)hwnd));
+        /// <summary>The same question about a window of ours: before, while we hold a layer on it, and after. Shows that the question works.</summary>
+        public string LayerControl() => Ui(() => { using (var c = new Control()) return Dcomp.Control(c.Handle); });
+
+        sealed class Piece : Control
+        {
+            readonly IntPtr _in; readonly Rectangle _at;
+            public Piece(IntPtr parent, Rectangle at) { _in = parent; _at = at; BackColor = Color.Magenta; CreateControl(); }
+            protected override CreateParams CreateParams
+            {
+                get { var p = base.CreateParams; p.Parent = _in; p.X = _at.X; p.Y = _at.Y; p.Width = _at.Width; p.Height = _at.Height; p.Style |= 0x40000000 | 0x10000000 | 0x04000000 /*CHILD|VISIBLE|CLIPSIBLINGS: as our bar*/; return p; }
+            }
+        }
+        Piece _piece;
+        [DllImport("user32.dll")] static extern bool ScreenToClient(IntPtr h, ref Point p);
+        /// <summary>A plain magenta window made as our bar is made: a child of the strip, at a place of the screen.</summary>
+        public long PutPiece(long strip, int x, int y, int width, int height) => Ui(() =>
+        {
+            _piece?.Dispose();
+            var at = new Point(x, y); ScreenToClient((IntPtr)strip, ref at);
+            _piece = new Piece((IntPtr)strip, new Rectangle(at, new Size(width, height)));
+            return _piece.Handle.ToInt64();
+        });
+        public void RemovePiece() => Ui(() => { _piece?.Dispose(); _piece = null; return 0; });
+
         public object Names(bool hebrew) => hebrew ? (object)new HebrewNames() : new EnglishNames();
         public long Content() => Ui(() => _content != null && !_content.IsDisposed ? _content.Handle.ToInt64() : 0L);
         public void SetVisible(bool on) => Ui(() => { _pane.Visible = on; return 0; });
@@ -90,5 +121,47 @@ namespace TitleBarTest
         public void SetDock(int dock) => Ui(() => { _pane.DockPosition = dock; return 0; });
         public void Close() => Ui(() => { Remove(); return 0; });
         void Remove() { if (_pane == null) return; try { _pane.Delete(); } catch { } _pane = null; _content = null; }
+    }
+
+    static class Dcomp
+    {
+        [ComImport, Guid("C37EA93A-E7AA-450D-B16F-9746CB0407F3"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IDCompositionDevice
+        {
+            [PreserveSig] int Commit();
+            [PreserveSig] int WaitForCommitCompletion();
+            [PreserveSig] int GetFrameStatistics(IntPtr statistics);
+            [PreserveSig] int CreateTargetForHwnd(IntPtr hwnd, [MarshalAs(UnmanagedType.Bool)] bool topmost, out IntPtr target);
+        }
+        [DllImport("dcomp.dll")] static extern int DCompositionCreateDevice(IntPtr dxgiDevice, [In] ref Guid iid, [MarshalAs(UnmanagedType.Interface)] out IDCompositionDevice device);
+
+        static IDCompositionDevice Device(out string why)
+        {
+            var iid = typeof(IDCompositionDevice).GUID;
+            int hr = DCompositionCreateDevice(IntPtr.Zero, ref iid, out var d);
+            why = hr == 0 ? "" : "no device: " + Name(hr);
+            return hr == 0 ? d : null;
+        }
+        static string Name(int hr) => hr == 0 ? "ok" : hr == unchecked((int)0x88980800) ? "ALREADY COMPOSED" : "0x" + hr.ToString("X8");
+        static string One(IDCompositionDevice d, IntPtr h, bool over) { int hr = d.CreateTargetForHwnd(h, over, out var t); if (t != IntPtr.Zero) Marshal.Release(t); return Name(hr); }
+        static string Both(IDCompositionDevice d, IntPtr h) => "over children: " + One(d, h, true) + ", under children: " + One(d, h, false);
+        public static string Ask(IntPtr h) { try { var d = Device(out var why); if (d == null) return why; try { return Both(d, h); } finally { Marshal.ReleaseComObject(d); } } catch (Exception ex) { return ex.GetType().Name + " " + ex.Message; } }
+        public static string Control(IntPtr h)
+        {
+            try
+            {
+                var d = Device(out var why); if (d == null) return why;
+                try
+                {
+                    string before = Both(d, h);
+                    int hr = d.CreateTargetForHwnd(h, true, out var held);
+                    string during = Both(d, h);
+                    if (held != IntPtr.Zero) Marshal.Release(held);
+                    return "before [" + before + "]; while we hold one over the children (" + Name(hr) + ") [" + during + "]; after [" + Both(d, h) + "]";
+                }
+                finally { Marshal.ReleaseComObject(d); }
+            }
+            catch (Exception ex) { return ex.GetType().Name + " " + ex.Message; }
+        }
     }
 }

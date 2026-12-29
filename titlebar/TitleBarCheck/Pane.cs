@@ -83,11 +83,17 @@ namespace TitleBarCheck
         public Pixels(Rectangle area)
         {
             area.Intersect(Win.Screen); Area = area;
-            using (var b = Win.Shot(area))
+            using (var b = Win.Shot(area)) _p = Read(b);
+        }
+        public Pixels(Bitmap b, Point at) { Area = new Rectangle(at, b.Size); _p = Read(b); }
+        /// <summary>How much of r has this colour, in percent.</summary>
+        public int Share(Rectangle r, int colour) { r.Intersect(Area); if (r.Width < 1 || r.Height < 1) return -1; int n = 0; for (int y = r.Top; y < r.Bottom; y++) for (int x = r.Left; x < r.Right; x++) if (Diff(At(x, y), colour) < 8) n++; return n * 100 / (r.Width * r.Height); }
+        static int[] Read(Bitmap b)
+        {
             {
-                _p = new int[b.Width * b.Height];
+                var p = new int[b.Width * b.Height];
                 var d = b.LockBits(new Rectangle(0, 0, b.Width, b.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
-                Marshal.Copy(d.Scan0, _p, 0, _p.Length); b.UnlockBits(d);
+                Marshal.Copy(d.Scan0, p, 0, p.Length); b.UnlockBits(d); return p;
             }
         }
         public int At(int x, int y) => _p[(y - Area.Top) * Area.Width + (x - Area.Left)] & 0xFFFFFF;

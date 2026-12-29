@@ -123,6 +123,30 @@ namespace TitleBarCheck
         [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
         [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
         [DllImport("gdi32.dll")] static extern bool BitBlt(IntPtr dst, int x, int y, int w, int h, IntPtr src, int sx, int sy, int rop);
+        [DllImport("user32.dll", EntryPoint = "SetWindowLong")] static extern int SetWindowLong(IntPtr h, int index, int value);
+        [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h, int key, byte alpha, int flags);
+        [DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr h, IntPtr rect, IntPtr region, int flags);
+        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, int flags);
+        // only for the parts "proof", "layered" and "hidden"
+        public static bool ToFront(IntPtr child) => SetWindowPos(child, IntPtr.Zero, 0, 0, 0, 0, 0x13 /*NOSIZE|NOMOVE|NOACTIVATE*/);
+        public static bool Redraw(IntPtr h) => RedrawWindow(h, IntPtr.Zero, IntPtr.Zero, 0x0185 /*INVALIDATE|ERASE|ALLCHILDREN|UPDATENOW*/);
+        public static bool Layered(IntPtr h, bool on)
+        {
+            int ex = ExStyle(h); SetWindowLong(h, -20, on ? ex | 0x80000 : ex & ~0x80000);
+            return on ? SetLayeredWindowAttributes(h, 0, 255, 2 /*ALPHA*/) : (ExStyle(h) & 0x80000) == 0;
+        }
+        /// <summary>What a window has painted into the surface it shares with its top window: what the screen would show if nothing were laid over it.</summary>
+        public static Bitmap Painted(IntPtr h)
+        {
+            var r = Client(h); var b = new Bitmap(Math.Max(1, r.Width), Math.Max(1, r.Height));
+            using (var g = Graphics.FromImage(b))
+            {
+                IntPtr to = g.GetHdc(), from = GetDC(h);
+                try { BitBlt(to, 0, 0, b.Width, b.Height, from, 0, 0, 0x00CC0020); }
+                finally { ReleaseDC(h, from); g.ReleaseHdc(to); }
+            }
+            return b;
+        }
         public static Bitmap Shot(Rectangle area)
         {
             area.Intersect(Screen);
