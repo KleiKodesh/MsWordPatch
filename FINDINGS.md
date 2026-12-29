@@ -831,12 +831,23 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
     found by the stack bytes its functions pop: 8 8 12 44(40 in 2024) 52 28 20 20 16 12 28 32 32 24 (`cbtab3.py`).
     The slot numbers in 365 are named by symbols, so any other callback can be found this way.
   - FserrGetFootnoteColumnInfo: `ret 1Ch` with the constants 2D0h and 5A0h.
-- Open: GetCaFromCmnmseg and GetNm1 (run-in footnotes). A search for a function comparing the DOD kinds 400h, 800h, 4000h,
-  8000h, 10000h close together does not find the first (it does not find it in 365 either: 365 uses a subtract chain).
+- Page layout callback table (`fstab.py <build dir> <rva of FserrGetFootnoteColumnInfo>` prints it round that slot; 365 with
+  names): the entries of 2024 line up with 365 by order and stack bytes, though not slot by slot. Addresses in 17932.21236
+  x86: FserrGetFirstPara 155843, FserrGetNextPara 187584, FserrGetFootnoteSegment C3F42C, FserrGetTextProperties 15EFDF.
+- DEAD END: searching for GetCaFromCmnmseg by the DOD kinds it compares. The hits in 2024 are flag-copying functions.
+- Run-in, OBSERVED (static only): 2024 has no function that returns the segment's CA there. In 365 GetFirstPara and GetNextPara
+  call GetCaFromCmnmseg; in 2024 both ask 1594A5 (ecx = client, edx = cp, stack: segment, cpFirst; ret 8): nonzero = cp is at or past
+  the segment's end, then there is no (next) paragraph. cpFirst comes from 159493 (ecx = segment). The run-in hook for 2024
+  must therefore answer "past the end": yes from the start for a joined note, no at the end of a note whose mark is hidden.
+  Not checked: other callers of 1594A5, the second route (717E03 / 717E42), and that this is enough.
+- GetNm1 is inlined in FserrGetFootnoteSegment (client, note reference, out; ret 0Ch).
 
 ## 4. Real Word on clean machines - .github\workflows\word-check.yml
 - One machine per version; it installs that Word (32-bit) and compares Word alone with Word plus the patch.
 - Passed 2026-12-29 (run 52614372046): hebnum, centerlast, gap, run-in in 365 Current 20729.20116, Monthly 20625.20254 and
   Semi-Annual 20625.20262; hebnum in Word 2024 17932.21236.
+- Same day: hebnum, centerlast and gap in LTSC 2024 17932.21236 (run 52617308641). Office 2024 Home and Pro from shops
+  (Home2024Retail, ProPlus2024Retail, channel Current) are build 20729.20116, the same as 365 Current: all four pass
+  (runs 52618092893, 52620588950). The edition does not matter, the build does.
 - Word itself reports some footnotes of a column 3 pt further right (Information(5)), with and without the patch.
 - Not ported to 32-bit yet: hanging window, vertical justify.
