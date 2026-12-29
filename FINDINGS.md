@@ -851,3 +851,77 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
   (runs 52618092893, 52620588950). The edition does not matter, the build does.
 - Word itself reports some footnotes of a column 3 pt further right (Information(5)), with and without the patch.
 - Not ported to 32-bit yet: hanging window, vertical justify.
+
+---
+
+# Case 7: our title bar on Word task panes, every Word version
+
+Question: does the bar of the add-in (KleiKodeshVsto, OfficePaneChrome\OfficeTitleStrip.cs) work in every Word that can be installed,
+and where not, why. Test: `.github\workflows\titlebar-check.yml`, `titlebar\`: the published add-in (setup v11.2.0) in real Word on a
+clean machine per version, a real mouse, beside a stock Office pane. 2026-12-29. The add-in was not changed.
+
+## 1. Which versions - VERIFIED (runs 52628000973, 52638438660 for 2016)
+| Word | build | bits | Office's own title window | our bar: mouse | our bar: seen |
+|---|---|---|---|---|---|
+| 2016 ProPlus retail, as installed today | 16.0.19127.21032 | 32, 64 | no | 59/59 | 58/59 |
+| 2019 volume | 16.0.10417.20251 | 32, 64 | no | 64/64 | 63/64 |
+| LTSC 2021 | 16.0.14334.21116 | 32, 64 | no | 64/64 | 63/64 |
+| LTSC 2024 | 16.0.17932.21236 | 32, 64 | no | 64/64 | 63/64 |
+| 2024 ProPlus retail | 16.0.20729.20116 | 32 | no | 64/64 | 63/64 |
+| 2024 Home retail | 16.0.20729.20116 | 64 | no | 64/64 | 63/64 |
+| 365 Current | 16.0.20729.20116 | 32, 64 | yes | 0/36 | 0/36 |
+| 365 Monthly Enterprise | 16.0.20625.20254 | 32, 64 | yes | 0/36 | 0/36 |
+| 365 Semi-Annual | 16.0.20625.20262 | 32, 64 | yes | 0/36 | 0/36 |
+- Checks per job. The one miss of the working versions is the live change to 150% (section 5). "Back to 100%" is not counted: its
+  close box is off the screen there, so the check passed for nothing.
+- It follows the product, not the build: 2024 retail and 365 Current are the same build, one works and one does not.
+- The add-in's log says "attached" and "built" in 365 too, with no error: it cannot tell that nobody sees the bar.
+
+## 2. Why - VERIFIED (part `proof`, run 52635248409: all six 365 jobs alike, all others have neither cause)
+Two causes, both needed:
+1. Order. In 365 the title is a window of its own in the strip (NetUINativeHWNDHost > NetUIHWND in MsoCommandBar), there before our bar.
+   A new child window goes to the bottom of its siblings, and OfficeTitleStrip.Place keeps the order (SWP_NOZORDER). Under it 18 of 18 times
+   in each job.
+2. Layer. That window draws through DirectComposition, above everything in the surface that ordinary windows share.
+   - Its ink: 417 px on the screen, 0 px in the shared surface. In the others all of the title's ink is in the shared surface.
+   - CreateTargetForHwnd(NetUIHWND, under children) answers "already composed". Control on a window of ours: free, taken while held, free.
+   - A plain coloured window on a stock pane, none of our code: moved to the front it gets the mouse and is fully painted in the shared
+     surface, and 0% of it is on the screen.
+
+## 3. What shows the bar in 365 - only TRIED by the test, nothing decided
+| the test does to our bar | mouse | seen (5 rounds, each of six 365 jobs) |
+|---|---|---|
+| nothing | 0/5 | 0/5 |
+| front | 5/5 | 0/5 |
+| front + layered (WS_EX_LAYERED, alpha 255) | 5/5 | 5/5 |
+| front + Office's title window hidden | 5/5 | 5/5 |
+
+The everyday checks with each, 365 Current 64-bit only (run 52633455412), done again by the test after each new creation:
+- Layered: 11 of 11 times seen with the mouse; buttons, pop-out, hide, docking, dragging, width, two windows work.
+- Title hidden: 5 of 5, but Office's title came back over the bar after a width change, and dragging the pane failed (why: not checked).
+- NOT covered by either: scaling, themes, Hebrew, 32-bit. The rounds above cover 32-bit for "seen" and "mouse" only.
+
+## 4. Dead ends
+- Why only 365: NOT PROVEN. Word's downloaded switches (HKCU ...\16.0\Common\ExperimentConfigs\Ecs\word\ConfigContextData: hex pieces, joined
+  they are a list of "F" name, "V" value), 365 Current against 2024 Home, same build: about 1,800 each, about 50 differ, none names a pane,
+  title, chrome or composition. Office records PerpetualLicenseInfo 0 / 2024 and SubscriptionCustomerLicenseInfo 1 / 0: fits
+  "by licence type", proves nothing.
+- Front alone, and front with a redraw: the mouse, never seen.
+- "UI Theme" in the registry is not taken when Word starts: the test picks the theme in Word's Options.
+
+## 5. Smaller findings, also where the bar works
+- Scale 100 -> 150% with the pane open: the bar keeps its size (584 px on a pane of 884), the hide button is not seen; back at 100% the
+  close box is off the screen.
+- Pane dragged wider: the bar stays 8-16 px short (4 px in 365).
+- Double click on the empty part of the floating bar does not dock it; on the stock pane it does.
+- Our X stands 5 px across and 1-4 px down from the place of Office's.
+- Check "only the selector beside the buttons" fails in every job and is probably too strict: not a finding.
+- One time in 2024 Home close and pop-out did not light up under the mouse; not seen again in two more passes.
+- NOT EXPLAINED, seen now and then, all without a window over the bar: in 2016 64-bit the bar was not painted about half a second after it came,
+  2 of 5 times in one run, 0 of 10 in the next (with the mouse each time); in 2016 64-bit close, once, did not light up under the
+  mouse (as in 2024 Home above). Late painting on a slow machine is possible, not shown.
+
+## 6. Not tested
+- Word 2016 as it first came: its build 16.0.4229.1024 is refused by the installer (30029). Word 2013: the installer takes it, not tested.
+- The Black theme in Word 2016: its list offers Colorful, Dark Gray, White and "Use system setting" only; the checks named "theme Black" ran in Dark Gray.
+- 200% scaling (175% is the largest the machines offer), an activated or signed-in Word, more than one screen, a touch screen.

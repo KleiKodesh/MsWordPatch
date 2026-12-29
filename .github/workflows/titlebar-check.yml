@@ -12,7 +12,7 @@ on:
         description: '32, 64 or both'
         default: 'both'
       parts:
-        description: 'main,themes,live,rtl,scale (empty = all)'
+        description: 'main,macros,themes,live,rtl,scale (empty = all of these); proof; the trials layered, hidden'
         default: ''
       setup:
         description: 'The add-in to test: a KleiKodeshProject release tag, or the https address of a setup exe'
@@ -58,7 +58,7 @@ jobs:
             @{ name = '2024';           channel = 'PerpetualVL2024';   product = 'ProPlus2024Volume'; version = '' }
             @{ name = '2021';           channel = 'PerpetualVL2021';   product = 'ProPlus2021Volume'; version = '' }
             @{ name = '2019';           channel = 'PerpetualVL2019';   product = 'ProPlus2019Volume'; version = '' }
-            @{ name = '2016';           channel = 'Current';           product = 'ProPlusRetail';     version = '16.0.4229.1024' }
+            @{ name = '2016';           channel = 'Current';           product = 'ProPlusRetail';     version = '' }
             # other editions of a version above, one bitness each: the same Office files, so the same result is expected
             @{ name = '2024-retail';    channel = 'Current';           product = 'ProPlus2024Retail'; version = ''; one = '32' }
             @{ name = '2024-home';      channel = 'Current';           product = 'Home2024Retail';    version = ''; one = '64' })
@@ -102,6 +102,22 @@ jobs:
         run: |
           & built/TitleBarCheck/TitleBarCheck.exe out $env:PARTS | Out-Host
           exit $LASTEXITCODE
+      # Which features Microsoft switched on for this product: only read, to compare two products of one build.
+      - name: Office's feature switches
+        if: always()
+        timeout-minutes: 2
+        run: |
+          $rows = foreach ($k in 'ExperimentConfigs', 'ExperimentEcs', 'ExperimentTas', 'Experiment') {
+            $root = "HKCU:\Software\Microsoft\Office\16.0\Common\$k"
+            if (-not (Test-Path $root)) { "$k : not there"; continue }
+            foreach ($key in @(Get-Item $root) + @(Get-ChildItem $root -Recurse)) {
+              $short = $key.Name -replace '^.*\\16\.0\\Common\\', ''
+              foreach ($n in $key.GetValueNames()) { $x = $key.GetValue($n); if ($x -is [byte[]]) { $x = [Convert]::ToHexString($x) }; "$short | $n = $($x -join ' ; ')" }
+            }
+          }
+          New-Item -ItemType Directory -Force out | Out-Null
+          $rows | Set-Content out/switches.txt -Encoding utf8
+          "$(@($rows).Count) lines"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
