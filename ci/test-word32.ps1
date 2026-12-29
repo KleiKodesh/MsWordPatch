@@ -91,10 +91,10 @@ function Test-Gap($w, $wpid) {
 function Test-Inert($w, $wpid) {
   $r = Remote $wpid 'ftnlay.dll' FtnLayRemote 0x10001; Check 'ftnlay stays off' ($r -eq 0) $r
   $see = @(); $d = $w.Documents.Add(); $d.Content.Text = (('word ' * 23) + 'alpha beta gamma') + "`rend"; $d.Paragraphs.Item(1).Format.Alignment = 4; $d.Repaginate()
-  $see += (Get-Lines $w "$Out\inert0.png" | ForEach-Object { $_ -join '-' }) -join ', '; Inject $wpid 'centerlast.dll'
+  $l = Get-Lines $w "$Out\inert0.png"; $see += ($l | ForEach-Object { $_ -join '-' }) -join ', '; Inject $wpid 'centerlast.dll'
   $d.Content.InsertAfter('.'); $d.Paragraphs.Item(1).Format.Alignment = 0; $d.Paragraphs.Item(1).Format.Alignment = 4; $d.Undo(3) | Out-Null; $d.Repaginate()
-  $see += (Get-Lines $w "$Out\inert1.png" | ForEach-Object { $_ -join '-' }) -join ', '
-  Check 'centerlast stays off' ($see[0] -eq $see[1]) ($see -join ' / ')
+  $l = Get-Lines $w "$Out\inert1.png"; $see += ($l | ForEach-Object { $_ -join '-' }) -join ', '
+  Check 'centerlast stays off' ($see[0] -match '\d+-\d+, \d+-\d+' -and $see[0] -eq $see[1]) ($see -join ' / ')
 }
 function Test-Runin($w, $wpid) {
   $d = $w.Documents.Add(); $d.Content.Text = 'Main text.'

@@ -36,6 +36,11 @@ jobs:
       - name: Build the 32-bit patches
         shell: cmd
         run: KleiKodeshVsto\DocDesign\DocDesignTaskPane\Native32\build32.cmd
+      - uses: actions/checkout@v4
+        with: { path: tests, persist-credentials: false }
+      - name: The add-in's loader in a 32-bit process
+        shell: cmd
+        run: C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\ci\test-loader.ps1 -Src KleiKodeshVsto\DocDesign\DocDesignTaskPane -Dll32 KleiKodeshVsto\DocDesign\DocDesignTaskPane\Native32\x86
       - uses: actions/upload-artifact@v4
         with:
           name: patches-x86
