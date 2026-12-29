@@ -45,6 +45,8 @@ namespace TitleBarCheck
 
             Registry.SetValue(@"HKEY_CURRENT_USER\Software\VB and VBA Program Settings\KleiKodesh\Ribbon", "DefaultButton", View);   // the user's own setting "Main button"
             Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Word\Security", "AccessVBOM", 1);                    // for the macro check
+            // A fresh Word asks its first-start questions late, over whatever is being done: a start of its own takes them.
+            InWord("first start", () => { for (int i = 0; i < 20; i++) { Thread.Sleep(1000); _w.Dismiss(); } });
             foreach (var part in parts)
                 switch (part.Trim())
                 {
@@ -97,6 +99,7 @@ namespace TitleBarCheck
         /// <summary>Opens our pane as a user does: a real click on our big ribbon button (set to the view, as in the add-in's settings).</summary>
         static void Open()
         {
+            _w.Dismiss();
             string why = ClickRibbon();
             if (Report.Check("our ribbon button is there and clicked", why == "", why)) return;
             Report.Shot("no-ribbon-button");
