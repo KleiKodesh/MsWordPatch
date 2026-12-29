@@ -1,0 +1,87 @@
+# The patches in real Word: each version on its own clean machine (GitHub gives a new Windows to every job).
+# The native code is the one the add-in ships (KleiKodeshProject, DocDesignTaskPane); it is built here once and shared.
+# Office's own DLLs are never uploaded: this repository, its logs and artifacts are public.
+name: Patches in real Word
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'KleiKodeshProject branch or commit with the native code'
+        default: 'master'
+      only:
+        description: 'One version only: 365-current, 365-monthly, 365-semiannual, 2024 (empty = all)'
+        default: ''
+
+concurrency:
+  group: word-check-${{ inputs.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    outputs:
+      versions: ${{ steps.v.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: KleiKodesh/KleiKodeshProject
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          sparse-checkout: KleiKodeshVsto/DocDesign/DocDesignTaskPane
+      - name: Build the 32-bit patches
+        shell: cmd
+        run: KleiKodeshVsto\DocDesign\DocDesignTaskPane\Native32\build32.cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: patches-x86
+          path: KleiKodeshVsto/DocDesign/DocDesignTaskPane/Native32/x86/*.dll
+          if-no-files-found: error
+      - id: v
+        shell: pwsh
+        env: { ONLY: '${{ inputs.only }}' }
+        run: |
+          $all = @(
+            @{ name = '365-current';    channel = 'Current';           product = 'O365ProPlusRetail' }
+            @{ name = '365-monthly';    channel = 'MonthlyEnterprise'; product = 'O365ProPlusRetail' }
+            @{ name = '365-semiannual'; channel = 'SemiAnnual';        product = 'O365ProPlusRetail' }
+            @{ name = '2024';           channel = 'PerpetualVL2024';   product = 'ProPlus2024Volume' })
+          $v = @($all | Where-Object { -not $env:ONLY -or $_.name -eq $env:ONLY })
+          if (-not $v) { throw "no version '$env:ONLY'" }
+          "versions=$(ConvertTo-Json -Compress -InputObject $v)" >> $env:GITHUB_OUTPUT
+
+  word:
+    needs: build
+    name: Word ${{ matrix.v.name }} 32-bit
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ${{ fromJson(needs.build.outputs.versions) }}
+    defaults:
+      run: { shell: pwsh }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: patches-x86, path: dll }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', architecture: x86 }     # a 32-bit process, to load a DLL into 32-bit Word
+      - name: Word
+        timeout-minutes: 15
+        env: { CHANNEL: '${{ matrix.v.channel }}', PRODUCT: '${{ matrix.v.product }}' }
+        run: ./ci/install-word.ps1 -Channel $env:CHANNEL -Product $env:PRODUCT -Edition 32
+      - name: Test
+        timeout-minutes: 12
+        run: ./ci/test-word32.ps1 -Dll dll -Out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ matrix.v.name }}-x86
+          path: out
+          if-no-files-found: ignore
