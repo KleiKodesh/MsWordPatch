@@ -1,0 +1,126 @@
+# Klei Kodesh's own title bar on Word task panes, in real Word: each version on its own clean machine, a real mouse, beside a
+# stock Office pane. The add-in is the published one (its setup). Pictures and results are artifacts; Office's files never are.
+name: Task pane title bar in real Word
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Versions, comma separated: 365-current, 365-monthly, 365-semiannual, 2024, 2021, 2019, 2016, 2024-retail, 2024-home (empty = all)'
+        default: ''
+      bits:
+        description: '32, 64 or both'
+        default: 'both'
+      parts:
+        description: 'main,themes,live,rtl,scale (empty = all)'
+        default: ''
+      setup:
+        description: 'The add-in to test: a KleiKodeshProject release tag, or the https address of a setup exe'
+        default: 'v11.2.0'
+
+concurrency:
+  group: titlebar-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    outputs:
+      versions: ${{ steps.v.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Build the test
+        shell: pwsh
+        run: |
+          foreach ($p in 'StockPane', 'TitleBarCheck') { dotnet build titlebar/$p -c Release -o built/$p --nologo -v q; if ($LASTEXITCODE) { exit 1 } }
+      - name: The published setup
+        shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}', SETUP: '${{ inputs.setup }}' }
+        run: |
+          if ($env:SETUP -like 'https://*') { Invoke-WebRequest $env:SETUP -OutFile built/setup.exe }
+          else { gh release download $env:SETUP --repo KleiKodesh/KleiKodeshProject --pattern 'KleiKodeshSetup-*.exe' --output built/setup.exe; if ($LASTEXITCODE) { exit 1 } }
+          "$env:SETUP $((Get-FileHash built/setup.exe).Hash)" | Tee-Object built/setup.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: test-program, path: built, retention-days: 3, if-no-files-found: error }
+      - id: v
+        shell: pwsh
+        env: { ONLY: '${{ inputs.only }}', BITS: '${{ inputs.bits }}' }
+        run: |
+          $all = @(
+            @{ name = '365-current';    channel = 'Current';           product = 'O365ProPlusRetail'; version = '' }
+            @{ name = '365-monthly';    channel = 'MonthlyEnterprise'; product = 'O365ProPlusRetail'; version = '' }
+            @{ name = '365-semiannual'; channel = 'SemiAnnual';        product = 'O365ProPlusRetail'; version = '' }
+            @{ name = '2024';           channel = 'PerpetualVL2024';   product = 'ProPlus2024Volume'; version = '' }
+            @{ name = '2021';           channel = 'PerpetualVL2021';   product = 'ProPlus2021Volume'; version = '' }
+            @{ name = '2019';           channel = 'PerpetualVL2019';   product = 'ProPlus2019Volume'; version = '' }
+            @{ name = '2016';           channel = 'Current';           product = 'ProPlusRetail';     version = '16.0.4229.1024' }
+            # other editions of a version above, one bitness each: the same Office files, so the same result is expected
+            @{ name = '2024-retail';    channel = 'Current';           product = 'ProPlus2024Retail'; version = ''; one = '32' }
+            @{ name = '2024-home';      channel = 'Current';           product = 'Home2024Retail';    version = ''; one = '64' })
+          $only = @($env:ONLY -split ',' | ForEach-Object Trim | Where-Object { $_ })
+          $v = @(foreach ($a in $all) { if ($only -and $a.name -notin $only) { continue }; foreach ($b in '64', '32') { if ($env:BITS -in 'both', $b -and $a.one -in $null, $b) { $a + @{ bits = $b } } } })
+          if (-not $v) { throw "no version '$env:ONLY' $env:BITS" }
+          "versions=$(ConvertTo-Json -Compress -InputObject $v)" >> $env:GITHUB_OUTPUT
+
+  word:
+    needs: build
+    name: Word ${{ matrix.v.name }} ${{ matrix.v.bits }}-bit
+    runs-on: windows-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 5            # the account's runners are shared
+      matrix:
+        v: ${{ fromJson(needs.build.outputs.versions) }}
+    defaults:
+      run: { shell: pwsh }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: test-program, path: built }
+      - name: Word
+        timeout-minutes: 20
+        env: { CHANNEL: '${{ matrix.v.channel }}', PRODUCT: '${{ matrix.v.product }}', VERSION: '${{ matrix.v.version }}', BITS: '${{ matrix.v.bits }}' }
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          ./titlebar/install-word.ps1 -Channel $env:CHANNEL -Product $env:PRODUCT -Edition $env:BITS -Version $env:VERSION
+          $c = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration'
+          "$($c.VersionToReport) $($c.Platform), $($c.ProductReleaseIds), channel $env:CHANNEL" | Set-Content out/build.txt
+          Copy-Item built/setup.txt out
+      - name: Klei Kodesh and the stock pane
+        timeout-minutes: 6
+        run: ./titlebar/install-addin.ps1 -Setup built/setup.exe -StockDll built/StockPane/StockPane.dll
+      - name: Test
+        timeout-minutes: 30
+        env: { PARTS: '${{ inputs.parts }}' }
+        run: |
+          & built/TitleBarCheck/TitleBarCheck.exe out $env:PARTS | Out-Host
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: titlebar-${{ matrix.v.name }}-${{ matrix.v.bits }}
+          path: out
+          if-no-files-found: ignore
+
+  summary:
+    needs: word
+    if: always() && needs.word.result != 'skipped' && needs.word.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'titlebar-*', path: all }
+      - run: |
+          python3 titlebar/summary.py all summary.md
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: summary, path: summary.md }
