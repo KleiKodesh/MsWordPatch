@@ -71,8 +71,8 @@ namespace TitleBarCheck
         }
         public static Point Mid(Rectangle r) => new Point(r.Left + r.Width / 2, r.Top + r.Height / 2);
         public Point SelectorPoint(bool rtl) => rtl ? new Point(BarR.Right - Px(28), BarR.Bottom - Px(16)) : new Point(BarR.Left + Px(28), BarR.Bottom - Px(16));
-        /// <summary>The empty part beside the hide button.</summary>
-        public Point Empty(bool rtl) { var hide = Box(3, rtl); return new Point(rtl ? hide.Right + Px(20) : hide.Left - Px(20), BarR.Bottom - Px(16)); }
+        /// <summary>The empty part beside the hide button: 6 dip that stay empty also on a narrow pane, where the selector fills the rest.</summary>
+        public Point Empty(bool rtl) { var hide = Box(3, rtl); return new Point(rtl ? hide.Right + Px(3) : hide.Left - Px(3), BarR.Bottom - Px(16)); }
     }
 
     /// <summary>The pixels of a screen part, by screen coordinates.</summary>

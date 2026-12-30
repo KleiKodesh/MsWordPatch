@@ -31,7 +31,18 @@ namespace TitleBarCheck
                 var middle = new Point(Win.Screen.Width / 2, Win.Screen.Height / 2);
                 Point Blank(Pane p) => new Point(p.WorkR.Left + p.WorkR.Width / 2, p.WorkR.Top - p.Px(14));
                 string Hear(Action act) { Word.Try(() => { add.Listen(); return 0; }); act(); Thread.Sleep(1500); return Word.Try(() => (string)add.Heard()); }
-                foreach (var way in new[] { "no piece over it", "no piece over it", "a piece that lets the mouse through", "a piece that lets the mouse through", "told by a message" })
+                for (int i = 0; i < 2; i++)
+                    Step("double click on our bar", () =>
+                    {
+                        if (i == 0) Open();
+                        var o = Bars(1, default, 20000).Single();
+                        if (!Floats(o)) { Win.Drag(o.Empty(_rtl), middle); Thread.Sleep(1200); o = Bars(1).Single(); }
+                        if (!Floats(o)) { Say("double click on our bar: our pane does not float"); return; }
+                        var at = o.Empty(_rtl); string boxes = "bar " + o.BarR + ", hide " + o.Box(3, _rtl);
+                        string heard = Hear(() => Win.DoubleClick(at));
+                        o = Bars(1).Single();
+                        Say("double click on our bar: docks " + !Floats(o) + ", at " + at + ", " + boxes + "; " + heard);
+                        foreach (var way in new[] { "no piece over it", "no piece over it", "a piece that lets the mouse through", "a piece that lets the mouse through", "told by a message" })
                     Step("double click, " + way, () =>
                     {
                         Word.Try(() => (long)add.Show(0, 420)); Thread.Sleep(1500);
@@ -49,18 +60,7 @@ namespace TitleBarCheck
                         Say("double click, " + way + ": docks " + (s != null && !Floats(s)) + ", at " + at + " window " + Win.Class(under) + " place " + place + "; " + heard);
                         Word.Try(() => { add.RemovePiece(); return 0; });
                     });
-                for (int i = 0; i < 2; i++)
-                    Step("double click on our bar", () =>
-                    {
-                        if (i == 0) Open();
-                        var o = Bars(1, default, 20000).Single();
-                        if (!Floats(o)) { Win.Drag(o.Empty(_rtl), middle); Thread.Sleep(1200); o = Bars(1).Single(); }
-                        if (!Floats(o)) { Say("double click on our bar: our pane does not float"); return; }
-                        var at = o.Empty(_rtl); string boxes = "bar " + o.BarR + ", hide " + o.Box(3, _rtl);
-                        string heard = Hear(() => Win.DoubleClick(at));
-                        o = Bars(1).Single();
-                        Say("double click on our bar: docks " + !Floats(o) + ", at " + at + ", " + boxes + "; " + heard);
-                    });
+            });
             });
 
             static int Ink(Pixels p) => p.Ink(p.Area, p.Common(p.Area), out _);
