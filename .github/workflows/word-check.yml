@@ -162,6 +162,9 @@ jobs:
           path: app
           persist-credentials: false
           sparse-checkout: KleiKodeshVsto/DocDesign/DocDesignTaskPane
+      - uses: actions/setup-python@v5
+        if: always() && startsWith(matrix.v.name, '365')
+        with: { python-version: '3.12', architecture: x64 }     # capstone has no ready build for a 32-bit python; this step only reads files
       - name: The patched functions in Microsoft's symbols
         if: always() && startsWith(matrix.v.name, '365')
         timeout-minutes: 8
