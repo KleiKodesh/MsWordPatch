@@ -1,9 +1,11 @@
 # test-word32.ps1 : the 32-bit patches in a real 32-bit Word. Every case has its own hidden Word: first Word alone, then
 # with the patch, so a check that would pass without the patch is seen. Exit 1 when a case fails.
-param([string]$Dll = 'dll', [string]$Out = 'out', [string[]]$Case = @('hebnum', 'centerlast', 'gap', 'runin'), [int]$Hooks = 3)
+# -AddIn: nothing is injected; the installed Klei Kodesh add-in is switched on in the running Word and loads its own patches,
+# with the settings its pane would have saved. The case 'startup' is an ordinary start of Word with the add-in on.
+param([string]$Dll = 'dll', [string]$Out = 'out', [string[]]$Case = @('hebnum', 'centerlast', 'gap', 'runin'), [int]$Hooks = 3, [switch]$AddIn)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-$root = Split-Path $PSScriptRoot; $Dll = (Resolve-Path $Dll).Path
+$root = Split-Path $PSScriptRoot; if (-not $AddIn) { $Dll = (Resolve-Path $Dll).Path }
 New-Item -ItemType Directory -Force $Out | Out-Null; $Out = (Resolve-Path $Out).Path
 . "$root\tools\ownword.ps1"
 Add-Type -AssemblyName System.Drawing
@@ -11,6 +13,26 @@ $script:bad = 0
 function Check($name, $ok, $detail) { if (-not $ok) { $script:bad++ }; Write-Host ("{0} {1}: {2}" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $name, $detail) }
 function Inject($wpid, $file) { python "$root\hook\inject.py" $wpid "$Dll\$file" | Write-Host }
 function Remote($wpid, $file, $export, $arg) { $r = python "$root\runin\call.py" $wpid "$Dll\$file" $export $arg; $r | Write-Host; [int64](($r | Select-Object -Last 1) -replace '.*returned ', '') }
+
+# ---- the patches through the installed add-in ----
+$addinKey = 'HKCU:\Software\Microsoft\Office\Word\Addins\KleiKodesh'
+$settings = 'HKCU:\Software\VB and VBA Program Settings\KleiKodesh\DocDesign'
+function Set-Pane($h) { if (-not (Test-Path $settings)) { New-Item $settings -Force | Out-Null }; foreach ($k in $h.Keys) { Set-ItemProperty $settings $k "$($h[$k])" } }
+function Get-AddIn($w) { foreach ($a in $w.COMAddIns) { if ($a.ProgId -eq 'KleiKodesh') { return $a } }; throw 'Word does not list the add-in' }
+# Off and on again: the add-in reads its settings when it starts.
+function Connect-AddIn($w, $wpid, $file) {
+  $a = Get-AddIn $w
+  if ($a.Connect) { $a.Connect = $false }
+  $a.Connect = $true
+  Check "add-in is on in Word" ([bool](Get-AddIn $w).Connect) ''
+  Check-Module $wpid $file
+}
+function Check-Module($wpid, $file) {
+  # asked from a 32-bit process: a 64-bit one may not see the DLLs of a 32-bit Word
+  $m = @(& "$env:WINDIR\SysWOW64\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "(Get-Process -Id $wpid).Modules | Where-Object ModuleName -eq '$file' | ForEach-Object FileName")
+  Check "$file loaded once, by the add-in, the 32-bit one" ($m.Count -eq 1 -and $m[0] -match '\\x86\\[^\\]+$') ($m -join '; ')
+}
+
 function HexOf($s) { ($s.ToCharArray() | ForEach-Object { '{0:x4}' -f [int]$_ }) -join ' ' }
 
 function Test-Hebnum($w, $wpid) {
@@ -23,7 +45,7 @@ function Test-Hebnum($w, $wpid) {
   $w.ScreenUpdating = $false; $d = $w.Documents.Add(); $base = @{}; $docs = @{}
   foreach ($f in 'hebrew1', 'hebrew2') { $docs[$f] = $w.Documents.Add(); $base[$f] = Get-Results $docs[$f] $f (1..392) }
   $big0 = Get-Results $d 'hebrew1' (400, 5787)
-  Inject $wpid 'hebnum.dll'
+  if ($AddIn) { Set-Pane @{ HebNumEnabled = 1 }; Connect-AddIn $w $wpid 'hebnum.dll' } else { Inject $wpid 'hebnum.dll' }
   foreach ($f in 'hebrew1', 'hebrew2') {
     [void]$docs[$f].Fields.Update(); $h = @($docs[$f].Fields | ForEach-Object { $_.Result.Text }); $diff = @(0..391 | Where-Object { $h[$_] -cne $base[$f][$_] })
     Check "hebnum $f 1..392 as Word" ($diff.Count -eq 0) "$($diff.Count) differ$(if ($diff) { ', first ' + ($diff[0] + 1) + ': ' + (HexOf $base[$f][$diff[0]]) + ' / ' + (HexOf $h[$diff[0]]) })"
@@ -52,7 +74,7 @@ function Get-Lines($w, $png) {
 function Test-Centerlast($w, $wpid) {
   $see = @{}
   foreach ($on in 0, 1) {
-    if ($on) { Inject $wpid 'centerlast.dll' }
+    if ($on) { if ($AddIn) { Set-Pane @{ CenterLastLineMode = 1 }; Connect-AddIn $w $wpid 'centerlast.dll' } else { Inject $wpid 'centerlast.dll' } }
     $d = $w.Documents.Add(); $tail = 'alpha beta gamma'
     $d.Content.Text = (('word ' * 23) + $tail) + "`r" + $tail
     $d.Paragraphs.Item(1).Format.Alignment = 4; $d.Paragraphs.Item(2).Format.Alignment = 1; $d.Repaginate()
@@ -76,10 +98,12 @@ function Test-Gap($w, $wpid) {
     foreach ($v in $all) { if (-not $cols -or $v - $cols[-1] -gt 6) { $cols += $v } }; , $cols }
   foreach ($c in 2, 3) {
     $d.Sections.Item(1).Range.FootnoteOptions.LayoutColumns = $c
-    $got = Remote $wpid 'ftnlay.dll' FtnLayRemote 0; if ($c -eq 2) { Check "ftnlay hooks installed (1 = gap, 2 = run-in), expected $Hooks" ($got -eq $Hooks) $got }
+    if ($AddIn) { if ($c -eq 3) { Set-Pane @{ FtnGapEnabled = 0 }; Connect-AddIn $w $wpid 'ftnlay.dll' } }
+    else { $got = Remote $wpid 'ftnlay.dll' FtnLayRemote 0; if ($c -eq 2) { Check "ftnlay hooks installed (1 = gap, 2 = run-in), expected $Hooks" ($got -eq $Hooks) $got } }
     $x0 = Xs; Write-Host "  cols=$c Word gap: $($x0 -join ' / ')"
     foreach ($g in 0, 1440, 288) {
-      [void](Remote $wpid 'ftnlay.dll' FtnLayRemote ($g + 1)); $x = Xs
+      if ($AddIn) { Set-Pane @{ FtnGapEnabled = 1; FtnGapTwips = $g }; Connect-AddIn $w $wpid 'ftnlay.dll' } else { [void](Remote $wpid 'ftnlay.dll' FtnLayRemote ($g + 1)) }
+      $x = Xs
       # the gap grows by (g-720) twips and the columns share the loss: column k moves k*(g-720)/c twips
       $want = @(0..($c - 1) | ForEach-Object { $x0[$_] + $_ * ($g - 720) / 20 / $c })
       $ok = $x.Count -eq $c -and $x0.Count -eq $c -and -not (0..($c - 1) | Where-Object { [Math]::Abs($x[$_] - $want[$_]) -gt 1.5 })
@@ -90,23 +114,41 @@ function Test-Gap($w, $wpid) {
 function Test-Runin($w, $wpid) {
   $d = $w.Documents.Add(); $d.Content.Text = 'Main text.'
   foreach ($i in 1..4) { $e = $d.Content.End - 1; $f = $d.Footnotes.Add($d.Range($e, $e)); $f.Range.Text = "Note$i text." }
-  $e1 = $d.Footnotes.Item(1).Range.End; $m = $d.StoryRanges.Item(2); $m.SetRange($e1, $e1 + 1); $m.Font.Hidden = 1
+  function Mark($i) { $e1 = $d.Footnotes.Item($i).Range.End; $m = $d.StoryRanges.Item(2); $m.SetRange($e1, $e1 + 1); $m }
+  if (-not $AddIn) { (Mark 1).Font.Hidden = 1 }
   $w.ActiveWindow.View.ShowAll = $false; $w.ActiveWindow.View.ShowHiddenText = $false
   function Ys($tag) {
     $d.Footnotes.Item(1).Range.InsertAfter('y'); $d.Repaginate(); $pdf = "$Out\runin-$tag.pdf"; $d.SaveAs2([string]$pdf, 17)
     python "$root\ci\notelines.py" $pdf | ForEach-Object { Write-Host "  $tag $_"; $_ }
   }
-  $a = @(Ys 'word'); $r = Remote $wpid 'ftnlay.dll' FtnLayRemote 0x10000; Check 'run-in hook' (($r -band 2) -ne 0) $r
+  $a = @(Ys 'word')
+  if ($AddIn) {   # the document says run-in; the add-in hides the marks itself when the document is saved
+    Connect-AddIn $w $wpid 'ftnlay.dll'; [void]$d.Variables.Add('KleiKodeshRunInFootnotes', '1')
+  } else { $r = Remote $wpid 'ftnlay.dll' FtnLayRemote 0x10000; Check 'run-in hook' (($r -band 2) -ne 0) $r }
   $b = @(Ys 'patch')
+  if ($AddIn) { $hid = @(1..3 | ForEach-Object { (Mark $_).Font.Hidden }); Check 'run-in the add-in joined notes 1-3 to the next' (-not ($hid | Where-Object { $_ -ne -1 })) ($hid -join ' ') }
   $count = { param($l, $n) @($l | Where-Object { $_ -match "Note$n" }).Count }
   Check 'run-in Word alone does not join them once' (-not (@($a | Where-Object { $_ -match 'Note1.*Note2' }).Count -eq 1 -and (& $count $a 2) -eq 1)) ''
   Check 'run-in notes 1 and 2 on one line' (@($b | Where-Object { $_ -match 'Note1.*Note2' }).Count -eq 1) ''
   Check 'run-in every note once' (-not (1..4 | Where-Object { (& $count $b $_) -ne 1 })) ''
 }
 
+# An ordinary start with everything on: Word itself loads the add-in, the add-in its patches.
+function Test-Startup($w, $wpid) {
+  $a = Get-AddIn $w; Check 'startup add-in is on by itself' ([bool]$a.Connect) ''
+  foreach ($f in 'hebnum.dll', 'centerlast.dll', 'ftnlay.dll') { Check-Module $wpid $f }
+  $d = $w.Documents.Add(); $f = $d.Fields.Add($d.Range(0, 0), -1, '= 400 \* hebrew1', $false)
+  Check 'startup 400 in Hebrew' ($f.Result.Text -ceq [string][char]0x05EA) (HexOf $f.Result.Text)
+}
+
 foreach ($c in $Case) {
   Write-Host "=== $c"; $w = $null; $wpid = 0
   try {
+    if ($AddIn) {
+      Remove-Item $settings -Recurse -ErrorAction SilentlyContinue
+      if ($c -eq 'startup') { Set-Pane @{ CenterLastLineMode = 1; FtnGapEnabled = 1; FtnGapTwips = 288 } }
+      Set-ItemProperty $addinKey LoadBehavior $(if ($c -eq 'startup') { 3 } else { 0 }) -Type DWord
+    }
     $w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0
     $wpid = Get-OwnWordPid $w; $m = (Get-Process -Id $wpid).MainModule.FileName; Write-Host "Word $($w.Build) pid $wpid $m"
     $t = [Diagnostics.Stopwatch]::StartNew(); & "Test-$c" $w $wpid

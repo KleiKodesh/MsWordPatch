@@ -12,6 +12,9 @@ on:
       only:
         description: 'One version only: 365-current, 365-monthly, 365-semiannual, 2024 (= LTSC), 2024-home, 2024-pro; several with commas (empty = all)'
         default: ''
+      setup:
+        description: 'Empty: the patches are injected. Else through the installed add-in: the id of a Release test run of KleiKodeshProject, or a release tag'
+        default: ''
 
 concurrency:
   group: word-check-${{ inputs.ref }}
@@ -41,6 +44,19 @@ jobs:
       - name: The add-in's loader in a 32-bit process
         shell: cmd
         run: C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\ci\test-loader.ps1 -Src KleiKodeshVsto\DocDesign\DocDesignTaskPane -Dll32 KleiKodeshVsto\DocDesign\DocDesignTaskPane\Native32\x86
+      - name: The add-in's setup
+        if: inputs.setup != ''
+        shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}', SETUP: '${{ inputs.setup }}' }
+        run: |
+          New-Item -ItemType Directory -Force setup | Out-Null
+          if ($env:SETUP -match '^\d+$') {
+            gh run download $env:SETUP --repo KleiKodesh/KleiKodeshProject --pattern 'test-release-*' --dir run; if ($LASTEXITCODE) { exit 1 }
+            Get-ChildItem run -Recurse -Filter 'KleiKodeshSetup-*.exe' | Select-Object -First 1 | Move-Item -Destination setup/setup.exe
+          } else { gh release download $env:SETUP --repo KleiKodesh/KleiKodeshProject --pattern 'KleiKodeshSetup-*.exe' --output setup/setup.exe; if ($LASTEXITCODE) { exit 1 } }
+      - uses: actions/upload-artifact@v4
+        if: inputs.setup != ''
+        with: { name: setup, path: setup, retention-days: 3, if-no-files-found: error }
       - uses: actions/upload-artifact@v4
         with:
           name: patches-x86
@@ -85,9 +101,22 @@ jobs:
         env: { CHANNEL: '${{ matrix.v.channel }}', PRODUCT: '${{ matrix.v.product }}' }
         run: ./ci/install-word.ps1 -Channel $env:CHANNEL -Product $env:PRODUCT -Edition 32
       - name: Test
+        if: inputs.setup == ''
         timeout-minutes: 12
         env: { CASES: '${{ matrix.v.cases }}' }
         run: ./ci/test-word32.ps1 -Dll dll -Out out -Case ($env:CASES -split ',') -Hooks ${{ matrix.v.hooks }}
+      - uses: actions/download-artifact@v4
+        if: inputs.setup != ''
+        with: { name: setup, path: setup }
+      - name: Klei Kodesh
+        if: inputs.setup != ''
+        timeout-minutes: 6
+        run: ./titlebar/install-addin.ps1 -Setup setup/setup.exe
+      - name: Test through the add-in
+        if: inputs.setup != ''
+        timeout-minutes: 15
+        env: { CASES: '${{ matrix.v.cases }}' }
+        run: ./ci/test-word32.ps1 -AddIn -Out out -Case (@('startup') + ($env:CASES -split ','))
       - uses: actions/upload-artifact@v4
         if: always()
         with:
