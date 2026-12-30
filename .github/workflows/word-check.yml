@@ -3,14 +3,18 @@
 # Office's own DLLs are never uploaded: this repository, its logs and artifacts are public.
 name: Patches in real Word
 
+# Once a week by itself: 365 in every channel, Preview and Beta too, which show a new Word weeks before most users get it. When something
+# fails it opens an issue here, with what Microsoft's symbols say about each function the patches need (tools/builds/symcheck.py).
 on:
+  schedule:
+    - cron: '17 5 * * 0'       # Sunday morning in Israel
   workflow_dispatch:
     inputs:
       ref:
         description: 'KleiKodeshProject branch or commit with the native code'
         default: 'master'
       only:
-        description: 'One version only: 365-current, 365-monthly, 365-semiannual, 2024 (= LTSC), 2024-home, 2024-pro, 2021 (= LTSC), 2021-pro, 2021-home, 2019 (= volume), 2019-pro, 2019-home, 2016-pro, 2016-home, 2013-pro, 2013-home; several with commas (empty = all)'
+        description: 'One version only: 365-beta, 365-preview (these two only by name), 365-current, 365-monthly, 365-semiannual, 2024 (= LTSC), 2024-home, 2024-pro, 2021 (= LTSC), 2021-pro, 2021-home, 2019 (= volume), 2019-pro, 2019-home, 2016-pro, 2016-home, 2013-pro, 2013-home; several with commas (empty = all)'
         default: ''
       bits:
         description: '32, 64 or both'
@@ -21,6 +25,14 @@ on:
       cases:
         description: 'Only these cases, with commas (empty = all the version has)'
         default: ''
+
+      report:
+        description: 'Open an issue when something fails, as the weekly run does'
+        type: boolean
+        default: false
+
+env:
+  WEEKLY: '365-beta,365-preview,365-current,365-monthly,365-semiannual'
 
 concurrency:
   group: word-check-${{ inputs.ref }}-${{ inputs.cases }}-${{ inputs.only }}-${{ inputs.bits }}
@@ -39,7 +51,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: KleiKodesh/KleiKodeshProject
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || 'master' }}
           persist-credentials: false
           sparse-checkout: KleiKodeshVsto/DocDesign/DocDesignTaskPane
       - name: Build the patches (one DLL for 32-bit, one for 64-bit Word) and their unit tests
@@ -72,7 +84,7 @@ jobs:
         with: { name: patches, path: KleiKodeshVsto/DocDesign/DocDesignTaskPane/Native/*.dll, if-no-files-found: error }
       - id: v
         shell: pwsh
-        env: { ONLY: '${{ inputs.only }}', BITS: '${{ inputs.bits }}' }
+        env: { ONLY: "${{ github.event_name == 'schedule' && env.WEEKLY || inputs.only }}", BITS: "${{ inputs.bits || 'both' }}" }
         run: |
           $all = @(
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '365-current';    channel = 'Current';           product = 'O365ProPlusRetail' }
@@ -93,7 +105,10 @@ jobs:
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2016-home';      channel = 'Current';           product = 'HomeStudentRetail' }
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2013-pro';       channel = '2013';              product = 'ProPlusRetail' }
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2013-home';      channel = '2013';              product = 'HomeStudentRetail' })
-          $v = @($all | Where-Object { -not $env:ONLY -or $_.name -in ($env:ONLY -split ',') })
+          $early = @(
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '365-beta';       channel = 'BetaChannel';       product = 'O365ProPlusRetail' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '365-preview';    channel = 'CurrentPreview';    product = 'O365ProPlusRetail' })
+          $v = @(if ($env:ONLY) { ($early + $all) | Where-Object { $_.name -in ($env:ONLY -split ',') } } else { $all })
           $v = @(foreach ($b in '32', '64') { if ($env:BITS -in 'both', $b) { foreach ($a in $v) { $a + @{ bits = $b; arch = if ($b -eq '32') { 'x86' } else { 'x64' } } } } })
           if (-not $v) { throw "no version '$env:ONLY'" }
           "versions=$(ConvertTo-Json -Compress -InputObject $v)" >> $env:GITHUB_OUTPUT
@@ -138,9 +153,53 @@ jobs:
         timeout-minutes: 15
         env: { CASES: '${{ inputs.cases || matrix.v.cases }}' }
         run: ./ci/test-word.ps1 -Bits ${{ matrix.v.bits }} -AddIn -Out out -Case (@('startup') + ($env:CASES -split ','))
+      # 365 only: Microsoft has no symbols of the other Words. Word's own files and the symbols stay on this machine.
+      - uses: actions/checkout@v4
+        if: always() && startsWith(matrix.v.name, '365')
+        with:
+          repository: KleiKodesh/KleiKodeshProject
+          ref: ${{ inputs.ref || 'master' }}
+          path: app
+          persist-credentials: false
+          sparse-checkout: KleiKodeshVsto/DocDesign/DocDesignTaskPane
+      - name: The patched functions in Microsoft's symbols
+        if: always() && startsWith(matrix.v.name, '365')
+        timeout-minutes: 8
+        run: |
+          python -m pip install -q capstone==5.0.6; if ($LASTEXITCODE) { exit 1 }
+          $office = "C:\Program Files${{ matrix.v.bits == '32' && ' (x86)' || '' }}\Microsoft Office\root"
+          New-Item -ItemType Directory -Force out | Out-Null
+          python -X utf8 tools/builds/symcheck.py app/KleiKodeshVsto/DocDesign/DocDesignTaskPane $office out/symbols.md; if ($LASTEXITCODE) { exit 1 }
+          Get-Content out/symbols.md -Encoding utf8 >> $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: result-${{ matrix.v.name }}-${{ matrix.v.arch }}
           path: out
           if-no-files-found: ignore
+
+  report:
+    needs: [build, word]
+    if: always() && (github.event_name == 'schedule' || inputs.report)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write             # GitHub stops the weekly run after 60 days without a commit: enabling it again starts the count anew (GitHub's API)
+      contents: read
+      issues: write
+    env: { GH_TOKEN: '${{ github.token }}', R: '${{ github.repository }}', RUN: '${{ github.run_id }}' }
+    steps:
+      - run: gh api -X PUT "repos/$R/actions/workflows/word-check.yml/enable"
+      - name: Issue
+        if: contains(needs.*.result, 'failure')
+        run: |
+          gh run download "$RUN" --repo "$R" --pattern 'result-365*' --dir r || true
+          title='The Word patches need work for a new Word 365'
+          { echo "Failed in https://github.com/$R/actions/runs/$RUN"; echo
+            gh api "repos/$R/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | "- " + .name + ": " + ([.steps[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .name] | join(", "))'
+            echo; echo 'Only LOST functions of each build (all of them: the summary of the run). None = the bytes still fit: something else changed, see the log.'
+            for f in r/*/symbols.md; do [ -f "$f" ] || continue
+              echo; echo "### $(basename "$(dirname "$f")")"; grep -E '^\*\*|^No symbols|LOST|\| \? \|' "$f" || true; sed -n '/^New signatures/,/^$/p' "$f"; done
+          } | head -c 60000 > body.md
+          n=$(gh api "repos/$R/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          if [ -n "$n" ]; then gh api "repos/$R/issues/$n/comments" -F body=@body.md --silent; else gh api "repos/$R/issues" -f title="$title" -F body=@body.md --silent; fi

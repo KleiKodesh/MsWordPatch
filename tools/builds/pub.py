@@ -22,7 +22,7 @@ if len(dbg)>10 and dbg[10]>0 and dbg[4]>0:
 import bisect
 keys=[a for a,_ in om] if om else None
 r=S(sym); o=0; c=0
-with open(sys.argv[2],'w') as f:
+with open(sys.argv[2],'w',encoding='utf-8') as f:
     while o+4<=len(r):
         l,t=struct.unpack_from('<HH',r,o)
         if t==0x110e:
