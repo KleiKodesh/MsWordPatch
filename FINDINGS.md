@@ -835,11 +835,14 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
   names): the entries of 2024 line up with 365 by order and stack bytes, though not slot by slot. Addresses in 17932.21236
   x86: FserrGetFirstPara 155843, FserrGetNextPara 187584, FserrGetFootnoteSegment C3F42C, FserrGetTextProperties 15EFDF.
 - DEAD END: searching for GetCaFromCmnmseg by the DOD kinds it compares. The hits in 2024 are flag-copying functions.
-- Run-in, OBSERVED (static only): 2024 has no function that returns the segment's CA there. In 365 GetFirstPara and GetNextPara
-  call GetCaFromCmnmseg; in 2024 both ask 1594A5 (ecx = client, edx = cp, stack: segment, cpFirst; ret 8): nonzero = cp is at or past
-  the segment's end, then there is no (next) paragraph. cpFirst comes from 159493 (ecx = segment). The run-in hook for 2024
-  must therefore answer "past the end": yes from the start for a joined note, no at the end of a note whose mark is hidden.
-  Not checked: other callers of 1594A5, the second route (717E03 / 717E42), and that this is enough.
+- Run-in, VERIFIED (run 52713565083, 17932.21236; 365 Current beside it unchanged): 2024 has no function that returns a segment's CA.
+  In 365 GetFirstPara and GetNextPara call GetCaFromCmnmseg; in 2024 both, and nobody else, ask 1594A5 (ecx = client, edx = cp, stack:
+  segment, cpFirst; ret 8): nonzero = cp is at or past the segment's end. For a footnote (kind 0x800) it takes the end from C401A9
+  (ecx = out {first, end}, edx = the notes' PLC [DOD+2F4], stack: cp; ret 4). The hook on 1594A5 answers yes from the start for a note
+  after a hidden mark, and for the first note of a chain the end of the last joined note.
+- The DOD's kind is at +2A8 there (+48 in 365), with the same values: found by the masks 148FFh, 4800h, 4900h, 4FFh.
+- XchSafeFetchPdodCp = 5A0297 there: same arguments, the CHP copied out the same way, fSpec bit 20 of dword 0.
+- Not checked: the second route (717E03 / 717E42), taken when 96DFD answers 1; it did not get in the way in the test.
 - GetNm1 is inlined in FserrGetFootnoteSegment (client, note reference, out; ret 0Ch).
 
 ## 4. Real Word on clean machines - .github\workflows\word-check.yml
@@ -850,7 +853,14 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
   (Home2024Retail, ProPlus2024Retail, channel Current) are build 20729.20116, the same as 365 Current: all four pass
   (runs 52618092893, 52620588950). The edition does not matter, the build does.
 - Word itself reports some footnotes of a column 3 pt further right (Information(5)), with and without the patch.
-- Not ported to 32-bit yet: hanging window, vertical justify.
+- 2026-12-30: through the installed add-in (test setup, run 52708098902 of the app repo), each DLL loaded once from its x86 folder,
+  0 failed in all six: 365 Current (run 52711010248), Monthly, Semi-Annual, 2024 LTSC, Home, Pro (run 52712090863).
+
+## 5. Vertical justify in 32-bit mspts70 (case 5) - static; see section 4 for the test
+- FsQuerySectionDetails is an export; the band function K is `55 8B EC 53 8B DA 56 57 8B F9 8B 0B 39 4B 04 75 ?? 6A 1E 5A E8`,
+  `__fastcall`(ctx, list, shift, rect*), called by E only (4 sites in 365, 5 in 2024). E = `__fastcall`(ctx, dir, info, ..), info as in
+  64-bit with 4-byte pointers. RVAs (E / K): 20625 28B6 / 9216E, 20729 41E20 / 8770F, 17932 80DA1 / 81EE4. The three are hooked whole.
+- New x86 DLLs need `/EXPORT:Name=_Name@n`: without it GetProcAddress does not find the name (runs 52712345113, 52712958058).
 
 ---
 
