@@ -947,6 +947,8 @@ An edition is only a name: what counts is the build. Builds the installer gives 
 - **Final run 52776939886 (2026-12-30), VERIFIED**: installer of release test run 52772392125, all patches through the add-in, 16 versions / editions
   (365 Current, Monthly, Semi-Annual; 2024 LTSC, Home, Pro; 2021 LTSC, Home, Pro; 2019 volume, Home, Pro; 2016 Home, Pro; 2013 Home, Pro) x 32 and 64-bit:
   32 jobs, 2560 PASS, 0 failed.
+- **One DLL (user, 2026-12-30), VERIFIED**: the five patches are one file, WordPatches64.dll, and WordPatches32.dll for 32-bit Word; each hooks at the first call of its
+  own function. Injected: run 52784337614 (365, 2019, 2013, 330 PASS). Through the add-in, same 32 jobs: run 52787565443, 2433 PASS, 0 failed (setup: run 52784733844).
 - `WordRows(wwlib)` (hook32.h, hook64.h) reads the file version in memory and leaves out signature rows of other Words; an unlisted version tries all rows.
 - Word 2013 differs: Line Services and the page engine are in msptls.dll (Ptls6). centerlast: in compatibility mode 15 argument 3 (kjust) is always 4, the real one is in the
   paraclient (argument 1) at +c8 (x64) / +a8 (x86) (wwlib v2013.x64 fb81c / fb823, read at 1763d1). hangwin: lslinerestr has no first-line bit; one function prepares the
