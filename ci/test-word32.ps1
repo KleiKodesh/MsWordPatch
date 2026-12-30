@@ -2,7 +2,7 @@
 # with the patch, so a check that would pass without the patch is seen. Exit 1 when a case fails.
 # -AddIn: nothing is injected; the installed Klei Kodesh add-in is switched on in the running Word and loads its own patches,
 # with the settings its pane would have saved. The case 'startup' is an ordinary start of Word with the add-in on.
-param([string]$Dll = 'dll', [string]$Out = 'out', [string[]]$Case = @('hebnum', 'centerlast', 'gap', 'runin'), [int]$Hooks = 3, [switch]$AddIn)
+param([string]$Dll = 'dll', [string]$Out = 'out', [string[]]$Case = @('hebnum', 'centerlast', 'gap', 'runin', 'hangwin'), [int]$Hooks = 3, [switch]$AddIn)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = Split-Path $PSScriptRoot; if (-not $AddIn) { $Dll = (Resolve-Path $Dll).Path }
@@ -133,10 +133,53 @@ function Test-Runin($w, $wpid) {
   Check 'run-in every note once' (-not (1..4 | Where-Object { (& $count $b $_) -ne 1 })) ''
 }
 
+# Window: line 1 full, the next k lines start under the end of the first word, the rest full again. Stored as a hanging indent
+# (first -W, left W + 0.1 pt for each window line); Word alone indents every line after the first.
+function Test-Hangwin($w, $wpid) {
+  $heb = { param([int[]]$c) -join [char[]]$c }
+  $first = & $heb 0x05D1, 0x05E8, 0x05D0, 0x05E9, 0x05D9, 0x05EA; $word = & $heb 0x05DE, 0x05D9, 0x05DC, 0x05D4
+  $paras = @(
+    @{ name = 'English, 1 line'; k = 1; rtl = $false; text = 'Beginning ' + ('word ' * 75).Trim() }
+    @{ name = 'English, 2 lines'; k = 2; rtl = $false; text = 'Beginning ' + ('word ' * 75).Trim() }
+    @{ name = 'Hebrew, 1 line'; k = 1; rtl = $true; text = "$first " + ("$word " * 75).Trim() }
+    @{ name = 'plain hanging indent'; k = 0; rtl = $false; text = 'Beginning ' + ('word ' * 75).Trim() })
+  function Width($p) {   # start of the paragraph -> after its first space, pt
+    $a = $p.Range; $a.Collapse(1); $b = $p.Range; $b.Collapse(1); [void]$b.MoveUntil(' '); [void]$b.Move()
+    [Math]::Abs([double]$b.Information(5) - [double]$a.Information(5)) }
+  # how far each line's start stands in from line 1's, px at 100 dpi
+  function Starts($p, $png) { $l = Get-Lines $w $png; $l0 = $l[0]; @($l | ForEach-Object { if ($p.rtl) { $l0[1] - $_[1] } else { $_[0] - $l0[0] } }) }
+  function Is($s, $px, $k) { $s.Count -ge 4 -and -not (1..($s.Count - 1) | Where-Object { [Math]::Abs($s[$_] - $(if ($_ -le $k) { $px } else { 0 })) -gt 4 }) }
+  $on = 0
+  foreach ($q in $paras) {
+    $d = $w.Documents.Add(); $d.Content.Text = $q.text; $p = $d.Paragraphs.Item(1); $w.ActiveWindow.View.Type = 3
+    $p.Format.ReadingOrder = $(if ($q.rtl) { 0 } else { 1 }); $p.Format.Alignment = 3; $d.Repaginate()
+    $wpt = [Math]::Round((Width $p) * 20) / 20; $p.Format.FirstLineIndent = -$wpt; $p.Format.LeftIndent = [single]($wpt + 0.1 * $q.k); $d.Repaginate()
+    $q.d = $d; $q.p = $p; $q.w = $wpt; $s = Starts $q "$Out\hangwin-$on-0.png"; $on++
+    Check "hangwin $($q.name): Word alone indents every line" (Is $s ($wpt / 0.72) 99) "W $wpt pt = $([int]($wpt / 0.72)) px; $($s -join ' ')"
+  }
+  if ($AddIn) { Set-Pane @{ HangingWindowMode = 1 }; Connect-AddIn $w $wpid 'hangwin.dll' }
+  else { $r = Remote $wpid 'hangwin.dll' HangWinRemote 1; Check 'hangwin hooks installed' ($r -eq 1) $r }
+  $on = 0
+  foreach ($q in $paras) {
+    $q.d.Activate(); $q.p.Range.InsertAfter(' x'); $q.d.Repaginate(); $s = Starts $q "$Out\hangwin-$on-1.png"
+    Check "hangwin $($q.name): with the patch" (Is $s ($q.w / 0.72) $(if ($q.k) { $q.k } else { 99 })) "W $([int]($q.w / 0.72)) px; $($s -join ' ')"
+    if ($q.k) {   # a longer first word: the window follows, though the stored indent stays
+      $q.p.Range.InsertBefore($(if ($q.rtl) { $word } else { 'Extra' })); $q.d.Repaginate(); $s = Starts $q "$Out\hangwin-$on-2.png"; $w2 = Width $q.p
+      Check "hangwin $($q.name): follows a changed first word" ((Is $s ($w2 / 0.72) $q.k) -and $w2 -gt $q.w + 10 -and [Math]::Abs($q.p.FirstLineIndent + $q.w) -lt 0.06) "W $([int]($w2 / 0.72)) px; $($s -join ' '); stored $($q.p.FirstLineIndent)"
+    }
+    $on++
+  }
+  if (-not $AddIn) {
+    foreach ($i in 1..4) { Write-Host "  count $($i): $(Remote $wpid 'hangwin.dll' HangWinRemote (100 + $i))" }
+    $n = Remote $wpid 'hangwin.dll' HangWinRemote 105; foreach ($q in $paras) { $q.d.Close(0) }; $m = Remote $wpid 'hangwin.dll' HangWinRemote 105
+    Check 'hangwin closed documents are forgotten' ($n -ge 3 -and $m -eq 0) "$n -> $m"
+  }
+}
+
 # An ordinary start with everything on: Word itself loads the add-in, the add-in its patches.
 function Test-Startup($w, $wpid) {
   $a = Get-AddIn $w; Check 'startup add-in is on by itself' ([bool]$a.Connect) ''
-  foreach ($f in 'hebnum.dll', 'centerlast.dll', 'ftnlay.dll') { Check-Module $wpid $f }
+  foreach ($f in 'hebnum.dll', 'centerlast.dll', 'ftnlay.dll', 'hangwin.dll') { Check-Module $wpid $f }
   $d = $w.Documents.Add(); $f = $d.Fields.Add($d.Range(0, 0), -1, '= 400 \* hebrew1', $false)
   Check 'startup 400 in Hebrew' ($f.Result.Text -ceq [string][char]0x05EA) (HexOf $f.Result.Text)
 }
@@ -146,7 +189,7 @@ foreach ($c in $Case) {
   try {
     if ($AddIn) {
       Remove-Item $settings -Recurse -ErrorAction SilentlyContinue
-      if ($c -eq 'startup') { Set-Pane @{ CenterLastLineMode = 1; FtnGapEnabled = 1; FtnGapTwips = 288 } }
+      if ($c -eq 'startup') { Set-Pane @{ CenterLastLineMode = 1; FtnGapEnabled = 1; FtnGapTwips = 288; HangingWindowMode = 1 } }
       Set-ItemProperty $addinKey LoadBehavior $(if ($c -eq 'startup') { 3 } else { 0 }) -Type DWord
     }
     $w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0

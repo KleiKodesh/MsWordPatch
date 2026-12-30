@@ -15,6 +15,9 @@ on:
       setup:
         description: 'Empty: the patches are injected. Else through the installed add-in: the id of a Release test run of KleiKodeshProject, or a release tag'
         default: ''
+      cases:
+        description: 'Only these cases, with commas (empty = all the version has)'
+        default: ''
 
 concurrency:
   group: word-check-${{ inputs.ref }}
@@ -67,13 +70,13 @@ jobs:
         env: { ONLY: '${{ inputs.only }}' }
         run: |
           $all = @(
-            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin'; name = '365-current';    channel = 'Current';           product = 'O365ProPlusRetail' }
-            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin'; name = '365-monthly';    channel = 'MonthlyEnterprise'; product = 'O365ProPlusRetail' }
-            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin'; name = '365-semiannual'; channel = 'SemiAnnual';        product = 'O365ProPlusRetail' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,hangwin'; name = '365-current';    channel = 'Current';           product = 'O365ProPlusRetail' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,hangwin'; name = '365-monthly';    channel = 'MonthlyEnterprise'; product = 'O365ProPlusRetail' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,hangwin'; name = '365-semiannual'; channel = 'SemiAnnual';        product = 'O365ProPlusRetail' }
             @{ hooks = 1; cases = 'hebnum,centerlast,gap'; name = '2024';           channel = 'PerpetualVL2024';   product = 'ProPlus2024Volume' }
             # the editions sold in shops: the same Word 2024 by name, but on the Current channel
-            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin'; name = '2024-home';      channel = 'Current';           product = 'Home2024Retail' }
-            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin'; name = '2024-pro';       channel = 'Current';           product = 'ProPlus2024Retail' })
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,hangwin'; name = '2024-home';      channel = 'Current';           product = 'Home2024Retail' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,hangwin'; name = '2024-pro';       channel = 'Current';           product = 'ProPlus2024Retail' })
           $v = @($all | Where-Object { -not $env:ONLY -or $_.name -in ($env:ONLY -split ',') })
           if (-not $v) { throw "no version '$env:ONLY'" }
           "versions=$(ConvertTo-Json -Compress -InputObject $v)" >> $env:GITHUB_OUTPUT
@@ -103,7 +106,7 @@ jobs:
       - name: Test
         if: inputs.setup == ''
         timeout-minutes: 12
-        env: { CASES: '${{ matrix.v.cases }}' }
+        env: { CASES: '${{ inputs.cases || matrix.v.cases }}' }
         run: ./ci/test-word32.ps1 -Dll dll -Out out -Case ($env:CASES -split ',') -Hooks ${{ matrix.v.hooks }}
       - uses: actions/download-artifact@v4
         if: inputs.setup != ''
@@ -115,7 +118,7 @@ jobs:
       - name: Test through the add-in
         if: inputs.setup != ''
         timeout-minutes: 15
-        env: { CASES: '${{ matrix.v.cases }}' }
+        env: { CASES: '${{ inputs.cases || matrix.v.cases }}' }
         run: ./ci/test-word32.ps1 -AddIn -Out out -Case (@('startup') + ($env:CASES -split ','))
       - uses: actions/upload-artifact@v4
         if: always()
