@@ -271,6 +271,7 @@ namespace TitleBarCheck
             Report.Check(stage + ": covers the strip", Math.Abs(o.BarR.Left - o.WorkR.Left) <= 1 && Math.Abs(o.BarR.Right - o.WorkR.Right) <= 1 && Math.Abs(o.BarR.Bottom - o.WorkR.Top) <= 1 && Math.Abs(o.BarR.Top - top) <= 1, at);
             var seen = Win.At(Pane.Mid(o.Box(4, _rtl)));
             Report.Check(stage + ": nothing lies over it", seen == o.Bar, Win.Describe(seen));
+            Report.Check(stage + ": a layer of its own, in front, as in every Word", (Win.ExStyle(o.Bar) & 0x80000) != 0 && Win.Inside(o.Strip).FirstOrDefault() == o.Bar, "ex style " + Win.ExStyle(o.Bar).ToString("X8") + ", first in the strip: " + Win.Class(Win.Inside(o.Strip).FirstOrDefault()));
 
             var px = new Pixels(Rectangle.Inflate(o.StripR, 4, 4));
             var hide = o.Box(3, _rtl); var pop = o.Box(1, _rtl); var close = o.Box(4, _rtl);
