@@ -187,9 +187,13 @@ function Test-Hangwin($w, $wpid) {
   else { $r = Remote $wpid 'hangwin.dll' HangWinRemote 1; Check 'hangwin hooks installed' ($r -eq 1) $r }
   $on = 0
   foreach ($q in $paras) {
+    $c = { (1..4 | ForEach-Object { (Remote $wpid 'hangwin.dll' HangWinRemote (100 + $_)) }) -join ' ' }
+    Write-Host "  count before: $(& $c)"
     $q.d.Activate(); $q.p.Range.InsertAfter(' x'); $q.d.Repaginate(); $s = Starts $q "$Out\hangwin-$on-1.png"
     $x = if ($q.rtl) { Word2 $q "$Out\hangwin-$on-1.png" } else { $q.w / 0.72 }
     Check "hangwin $($q.name): with the patch" (Is $s $x $(if ($q.k) { $q.k } else { 99 })) "second word at $([int]$x) px; $($s -join ' ')"
+    Write-Host "  count after the x: $(& $c)"
+    $q.p.Format.RightIndent = 1; $q.d.Repaginate(); $q.p.Format.RightIndent = 0; $q.d.Repaginate(); $t = Starts $q "$Out\hangwin-$on-9.png"; Write-Host "  count $($q.name) laid out whole: $($t -join ' '); second word $(if ($q.rtl) { Word2 $q "$Out\hangwin-$on-9.png" }); $(& $c)"
     if ($q.k) {   # a longer first word: the window follows, though the stored indent stays
       $q.p.Range.InsertBefore($(if ($q.rtl) { $word } else { 'Extra' })); if ($q.rtl) { $q.p.Range.Select(); $w.Selection.RtlRun() }; $q.d.Repaginate(); $s = Starts $q "$Out\hangwin-$on-2.png"; $x2 = if ($q.rtl) { Word2 $q "$Out\hangwin-$on-2.png" } else { (Width $q.p) / 0.72 }
       Check "hangwin $($q.name): follows a changed first word" ((Is $s $x2 $q.k) -and $x2 -gt $x + 14 -and [Math]::Abs($q.p.FirstLineIndent + $q.w) -lt 0.06) "second word at $([int]$x2) px; $($s -join ' '); stored $($q.p.FirstLineIndent)"
