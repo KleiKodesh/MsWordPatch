@@ -1,8 +1,8 @@
-# test-word32.ps1 : the 32-bit patches in a real 32-bit Word. Every case has its own hidden Word: first Word alone, then
+# test-word.ps1 : the patches in a real Word, 32-bit or 64-bit (-Bits; python and the DLLs must be of the same kind). Every case has its own hidden Word: first Word alone, then
 # with the patch, so a check that would pass without the patch is seen. Exit 1 when a case fails.
 # -AddIn: nothing is injected; the installed Klei Kodesh add-in is switched on in the running Word and loads its own patches,
 # with the settings its pane would have saved. The case 'startup' is an ordinary start of Word with the add-in on.
-param([string]$Dll = 'dll', [string]$Out = 'out', [string[]]$Case = @('hebnum', 'centerlast', 'gap', 'runin', 'fntable', 'hangwin', 'vjust'), [int]$Hooks = 3, [switch]$AddIn)
+param([string]$Dll = 'dll', [string]$Out = 'out', [string[]]$Case = @('hebnum', 'centerlast', 'gap', 'runin', 'fntable', 'hangwin', 'vjust'), [int]$Hooks = 3, [switch]$AddIn, [ValidateSet('32', '64')][string]$Bits = '32')
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = Split-Path $PSScriptRoot; if (-not $AddIn) { $Dll = (Resolve-Path $Dll).Path }
@@ -28,9 +28,9 @@ function Connect-AddIn($w, $wpid, $file) {
   Check-Module $wpid $file
 }
 function Check-Module($wpid, $file) {
-  # asked from a 32-bit process: a 64-bit one may not see the DLLs of a 32-bit Word
-  $m = @(& "$env:WINDIR\SysWOW64\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "(Get-Process -Id $wpid).Modules | Where-Object ModuleName -eq '$file' | ForEach-Object FileName")
-  Check "$file loaded once, by the add-in, the 32-bit one" ($m.Count -eq 1 -and $m[0] -match '\\x86\\[^\\]+$') ($m -join '; ')
+  # asked from a process of Word's own kind: a 64-bit one may not see the DLLs of a 32-bit Word
+  $m = @(& "$env:WINDIR\$(if ($Bits -eq '32') { 'SysWOW64' } else { 'System32' })\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "(Get-Process -Id $wpid).Modules | Where-Object ModuleName -eq '$file' | ForEach-Object FileName")
+  Check "$file loaded once, by the add-in, the $Bits-bit one" ($m.Count -eq 1 -and ($m[0] -match '\\x86\\[^\\]+$') -eq ($Bits -eq '32')) ($m -join '; ')
 }
 
 function HexOf($s) { ($s.ToCharArray() | ForEach-Object { '{0:x4}' -f [int]$_ }) -join ' ' }
@@ -238,6 +238,7 @@ foreach ($c in $Case) {
     }
     $w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0
     $wpid = Get-OwnWordPid $w; $m = (Get-Process -Id $wpid).MainModule.FileName; Write-Host "Word $($w.Build) pid $wpid $m"
+    if (($m -match 'Program Files \(x86\)') -ne ($Bits -eq '32')) { throw "this Word is not $Bits-bit" }
     # what is on the screen after 1, 2, 3 minutes, to see what a Word that hangs waits for
     $eye = Start-Job -ArgumentList "$Out\screen-$c" { param($o) Add-Type -AssemblyName System.Drawing, System.Windows.Forms
       foreach ($i in 1..3) { Start-Sleep 60; $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $r.Width, $r.Height

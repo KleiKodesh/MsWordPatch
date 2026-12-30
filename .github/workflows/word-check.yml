@@ -12,6 +12,9 @@ on:
       only:
         description: 'One version only: 365-current, 365-monthly, 365-semiannual, 2024 (= LTSC), 2024-home, 2024-pro; several with commas (empty = all)'
         default: ''
+      bits:
+        description: '32, 64 or both'
+        default: 'both'
       setup:
         description: 'Empty: the patches are injected. Else through the installed add-in: the id of a Release test run of KleiKodeshProject, or a release tag'
         default: ''
@@ -20,7 +23,7 @@ on:
         default: ''
 
 concurrency:
-  group: word-check-${{ inputs.ref }}-${{ inputs.cases }}
+  group: word-check-${{ inputs.ref }}-${{ inputs.cases }}-${{ inputs.only }}-${{ inputs.bits }}
   cancel-in-progress: true
 
 permissions:
@@ -42,6 +45,12 @@ jobs:
       - name: Build the 32-bit patches
         shell: cmd
         run: KleiKodeshVsto\DocDesign\DocDesignTaskPane\Native32\build32.cmd
+      - name: Build the 64-bit patches
+        shell: cmd
+        run: |
+          call KleiKodeshVsto\DocDesign\DocDesignTaskPane\Native64\build64.cmd || exit /b 1
+          mkdir x64
+          for %%d in (HebrewNumbering CenterLastLinePatch FootnoteLayout HangingWindowPatch VerticalJustifyPatch) do copy KleiKodeshVsto\DocDesign\DocDesignTaskPane\%%d\native\*.dll x64\ || exit /b 1
       - uses: actions/checkout@v4
         with: { path: tests, persist-credentials: false }
       - name: The add-in's loader in a 32-bit process
@@ -65,9 +74,11 @@ jobs:
           name: patches-x86
           path: KleiKodeshVsto/DocDesign/DocDesignTaskPane/Native32/x86/*.dll
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with: { name: patches-x64, path: x64/*.dll, if-no-files-found: error }
       - id: v
         shell: pwsh
-        env: { ONLY: '${{ inputs.only }}' }
+        env: { ONLY: '${{ inputs.only }}', BITS: '${{ inputs.bits }}' }
         run: |
           $all = @(
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '365-current';    channel = 'Current';           product = 'O365ProPlusRetail' }
@@ -78,16 +89,18 @@ jobs:
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2024-home';      channel = 'Current';           product = 'Home2024Retail' }
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2024-pro';       channel = 'Current';           product = 'ProPlus2024Retail' })
           $v = @($all | Where-Object { -not $env:ONLY -or $_.name -in ($env:ONLY -split ',') })
+          $v = @(foreach ($b in '32', '64') { if ($env:BITS -in 'both', $b) { foreach ($a in $v) { $a + @{ bits = $b; arch = if ($b -eq '32') { 'x86' } else { 'x64' } } } } })
           if (-not $v) { throw "no version '$env:ONLY'" }
           "versions=$(ConvertTo-Json -Compress -InputObject $v)" >> $env:GITHUB_OUTPUT
 
   word:
     needs: build
-    name: Word ${{ matrix.v.name }} 32-bit
+    name: Word ${{ matrix.v.name }} ${{ matrix.v.bits }}-bit
     runs-on: windows-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 6            # the account's runners are shared
       matrix:
         v: ${{ fromJson(needs.build.outputs.versions) }}
     defaults:
@@ -96,18 +109,18 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - uses: actions/download-artifact@v4
-        with: { name: patches-x86, path: dll }
+        with: { name: 'patches-${{ matrix.v.arch }}', path: dll }
       - uses: actions/setup-python@v5
-        with: { python-version: '3.12', architecture: x86 }     # a 32-bit process, to load a DLL into 32-bit Word
+        with: { python-version: '3.12', architecture: '${{ matrix.v.arch }}' }     # Word's own kind, to load a DLL into it
       - name: Word
         timeout-minutes: 15
         env: { CHANNEL: '${{ matrix.v.channel }}', PRODUCT: '${{ matrix.v.product }}' }
-        run: ./ci/install-word.ps1 -Channel $env:CHANNEL -Product $env:PRODUCT -Edition 32
+        run: ./ci/install-word.ps1 -Channel $env:CHANNEL -Product $env:PRODUCT -Edition ${{ matrix.v.bits }}
       - name: Test
         if: inputs.setup == ''
         timeout-minutes: 12
         env: { CASES: '${{ inputs.cases || matrix.v.cases }}' }
-        run: ./ci/test-word32.ps1 -Dll dll -Out out -Case ($env:CASES -split ',') -Hooks ${{ matrix.v.hooks }}
+        run: ./ci/test-word.ps1 -Bits ${{ matrix.v.bits }} -Dll dll -Out out -Case ($env:CASES -split ',') -Hooks ${{ matrix.v.hooks }}
       - uses: actions/download-artifact@v4
         if: inputs.setup != ''
         with: { name: setup, path: setup }
@@ -119,10 +132,10 @@ jobs:
         if: inputs.setup != ''
         timeout-minutes: 15
         env: { CASES: '${{ inputs.cases || matrix.v.cases }}' }
-        run: ./ci/test-word32.ps1 -AddIn -Out out -Case (@('startup') + ($env:CASES -split ','))
+        run: ./ci/test-word.ps1 -Bits ${{ matrix.v.bits }} -AddIn -Out out -Case (@('startup') + ($env:CASES -split ','))
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: result-${{ matrix.v.name }}-x86
+          name: result-${{ matrix.v.name }}-${{ matrix.v.arch }}
           path: out
           if-no-files-found: ignore
