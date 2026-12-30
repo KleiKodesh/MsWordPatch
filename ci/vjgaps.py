@@ -2,8 +2,8 @@
 # Body text is 11.5 pt and up, footnotes 9 to 11.5. Under 12 pt = the body runs into the footnotes. Last line: overlaps N.
 import sys, collections
 try: import pymupdf
-except ImportError:
-    import subprocess; subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "pymupdf"]); import pymupdf
+except ImportError:   # the last version with a wheel for 32-bit Windows; without one pip would compile it for a quarter of an hour
+    import subprocess; subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--only-binary=:all:", "pymupdf==1.28.2"]); import pymupdf
 n = int(sys.argv[2]) if len(sys.argv) > 2 else 2; L, R = 90, 506; bad = 0
 for pg, page in enumerate(pymupdf.open(sys.argv[1]), 1):
     body, note = {}, {}
