@@ -921,8 +921,8 @@ An edition is only a name: what counts is the build. Builds the installer gives 
 | 16.0.17932 | 2024 LTSC | done, 32 and 64 |
 | 16.0.20326.20498 | 2021 retail (Home, Student, Pro) | done, 32 and 64, injected; not yet through the add-in |
 | 16.0.19127.21032 | 2019 and 2016 retail (Home, Student, Pro) | done, 32 and 64, injected (2016 Pro); not yet through the add-in |
-| 16.0.14334.21116 | 2021 LTSC | to do |
-| 16.0.10417.20251 | 2019 volume | to do |
+| 16.0.14334.21116 | 2021 LTSC | done, 32 and 64, injected; not yet through the add-in |
+| 16.0.10417.20251 | 2019 volume | done, 32 and 64, injected; not yet through the add-in |
 | 16.0.5xxx (MSI) | 2016 volume; its files come in the monthly updates (Microsoft Update Catalog) | to do |
 | 15.0.5603.1000 | 2013 (channel 39168D7E-077B-48E7-872C-B232C3E72675 on the Office CDN) | to do |
 
@@ -944,6 +944,9 @@ An edition is only a name: what counts is the build. Builds the installer gives 
 - 20326 has two sets of indents in the paraclient; Word's own getter says which one is in use. 20326 and 19127 have both AtSegmentEnd and
   GetCaFromCmnmseg and choose at run time: both are hooked. 20326 x64: FsQuerySectionDetails is inlined where vjfix needs it, so the
   direction is asked when Word asks for the section's column lists.
+- 2021 LTSC and 2019 volume, 32 and 64-bit: hebnum, gap, runin, fntable, vjust 0 failed (run 52763208361); centerlast 0 failed (52762803578).
+  hangwin: a paragraph already on screen when the patch is switched on keeps the stored indent until its first line is laid out again
+  (Hebrew: 43 px instead of 48); laid out whole it is exact, 48 / 48 (run 52763703208). These Words keep line 1 after an edit further on.
 - 14334 (2021 LTSC) and 10417 (2019 volume): the page layout is inside wwlib, there is no mspts70.dll. 2013 loads msptls.dll.
 - Word 2013 installs in Actions with its own deployment tool (`word-check.yml`, 2013-pro). The 2016 volume edition (MSI): no public
   source to install it from found.

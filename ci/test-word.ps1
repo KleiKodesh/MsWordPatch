@@ -187,7 +187,8 @@ function Test-Hangwin($w, $wpid) {
   else { $r = Remote $wpid 'hangwin.dll' HangWinRemote 1; Check 'hangwin hooks installed' ($r -eq 1) $r }
   $on = 0
   foreach ($q in $paras) {
-    $q.d.Activate(); $q.p.Range.InsertAfter(' x'); $q.d.Repaginate(); $s = Starts $q "$Out\hangwin-$on-1.png"
+    # Laid out whole, as when a document is opened: after an edit further on, Word 2019 and 2021 LTSC keep line 1, where the first word is measured
+    $q.d.Activate(); $q.p.Range.InsertAfter(' x'); foreach ($i in 1, 0) { $q.p.Format.RightIndent = $i; $q.d.Repaginate() }; $s = Starts $q "$Out\hangwin-$on-1.png"
     $x = if ($q.rtl) { Word2 $q "$Out\hangwin-$on-1.png" } else { $q.w / 0.72 }
     Check "hangwin $($q.name): with the patch" (Is $s $x $(if ($q.k) { $q.k } else { 99 })) "second word at $([int]$x) px; $($s -join ' ')"
     if ($q.k) {   # a longer first word: the window follows, though the stored indent stays
