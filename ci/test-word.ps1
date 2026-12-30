@@ -59,17 +59,23 @@ function Test-Hebnum($w, $wpid) {
 # x extents of the ink of every text line on page 1
 function Get-Lines($w, $png) {
   $w.ActiveWindow.View.Type = 3
-  # Pages holds the pages the window shows: in Word 2013 none until the window is drawn, or while it is too small
-  $pages = $w.ActiveWindow.Panes.Item(1).Pages
-  for ($try = 1; $pages.Count -eq 0 -and $try -le 20; $try++) {
-    if ($try -eq 1) { $v = $w.ActiveWindow; Write-Host "  no pages yet: visible $($w.Visible), state $($v.WindowState), $($v.Width) x $($v.Height), view $($v.View.Type), screen updating $($w.ScreenUpdating)" }
-    if ($try -eq 5) { $w.Visible = $true; $w.ActiveWindow.WindowState = 0; $w.ActiveWindow.Width = 700; $w.ActiveWindow.Height = 500 }
-    if ($try -eq 10) { $w.ActiveWindow.WindowState = 1 }
-    if ($try -eq 15) { $w.ActiveWindow.View.Type = 1; $w.ActiveWindow.View.Type = 3 }
-    $w.Activate(); $w.ScreenRefresh(); Start-Sleep -Milliseconds 300; $pages = $w.ActiveWindow.Panes.Item(1).Pages
-    if ($pages.Count) { Write-Host "  pages there after try $try" }
+  # Word 2013 has no page picture until its window is drawn
+  $bits = $null
+  for ($try = 0; -not $bits -and $try -le 20; $try++) {
+    $v = $w.ActiveWindow
+    if ($try) {
+      if ($try -eq 1 -or $try % 5 -eq 0) { Write-Host "  try $($try): $why; pages '$($v.Panes.Item(1).Pages.Count)' of $($v.Panes.Count) panes, visible $($w.Visible), state $($v.WindowState), $($v.Width) x $($v.Height), view $($v.View.Type), screen updating $($w.ScreenUpdating)" }
+      if ($try -eq 3) { $w.ScreenUpdating = $true; $w.Visible = $true; $v.Visible = $true }
+      if ($try -eq 7) { $v.WindowState = 0; $v.Width = 700; $v.Height = 500 }
+      if ($try -eq 11) { $v.WindowState = 1 }
+      if ($try -eq 15) { $v.View.Type = 1; $v.View.Type = 3 }
+      try { $v.Activate(); $w.ScreenRefresh() } catch { Write-Host "  $_" }; Start-Sleep -Milliseconds 300
+    }
+    try { $bits = [byte[]]$w.ActiveWindow.Panes.Item(1).Pages.Item(1).EnhMetaFileBits } catch { $why = "$_" }
   }
-  $mf = New-Object Drawing.Imaging.Metafile((New-Object IO.MemoryStream(, [byte[]]$pages.Item(1).EnhMetaFileBits)))
+  if (-not $bits) { throw "no page picture: $why" }
+  if ($try -gt 1) { Write-Host "  page picture at try $($try - 1)" }
+  $mf = New-Object Drawing.Imaging.Metafile((New-Object IO.MemoryStream(, $bits)))
   $bmp = New-Object Drawing.Bitmap 850, 300; $g = [Drawing.Graphics]::FromImage($bmp); $g.Clear([Drawing.Color]::White)
   $g.DrawImage($mf, (New-Object Drawing.Rectangle 0, 0, 850, 1100)); $bmp.Save($png)
   $rows = foreach ($y in 60..299) {
