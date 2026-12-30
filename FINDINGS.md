@@ -919,12 +919,12 @@ An edition is only a name: what counts is the build. Builds the installer gives 
 |---|---|---|
 | 16.0.20729, 20625 | 365 (all plans and channels), 2024 retail (Home, Business, Pro) | done, 32 and 64 |
 | 16.0.17932 | 2024 LTSC | done, 32 and 64 |
-| 16.0.20326.20498 | 2021 retail (Home, Student, Pro) | done, 32 and 64, injected; not yet through the add-in |
-| 16.0.19127.21032 | 2019 and 2016 retail (Home, Student, Pro) | done, 32 and 64, injected (2016 Pro); not yet through the add-in |
-| 16.0.14334.21116 | 2021 LTSC | done, 32 and 64, injected; not yet through the add-in |
-| 16.0.10417.20251 | 2019 volume | done, 32 and 64, injected; not yet through the add-in |
-| 16.0.5xxx (MSI) | 2016 volume; its files come in the monthly updates (Microsoft Update Catalog) | to do |
-| 15.0.5603.1000 | 2013 (channel 39168D7E-077B-48E7-872C-B232C3E72675 on the Office CDN) | to do |
+| 16.0.20326.20498 | 2021 retail (Home, Student, Pro) | done, 32 and 64, through the add-in too (run 52776939886) |
+| 16.0.19127.21032 | 2019 and 2016 retail (Home, Student, Pro) | done, 32 and 64, through the add-in too (run 52776939886) |
+| 16.0.14334.21116 | 2021 LTSC | done, 32 and 64, through the add-in too (run 52776939886) |
+| 16.0.10417.20251 | 2019 volume | done, 32 and 64, through the add-in too (run 52776939886) |
+| 16.0.5xxx (MSI) | 2016 volume; its files come in the monthly updates (Microsoft Update Catalog) | written; only disassembly and emulation (16.0.5569): an MSI Word cannot be installed in CI. TRY IT ON A REAL ONE |
+| 15.0.5603.1000 | 2013 (channel 39168D7E-077B-48E7-872C-B232C3E72675 on the Office CDN) | done, 32 and 64, through the add-in too (run 52776939886) |
 
 - App branch `wip/word-old` (2a4c5ee5c), not on master yet. Runs 52759510122 (centerlast, hangwin) and 52759623829 (hebnum, gap, runin, fntable,
   vjust): Word 2021 Pro and 2016 Pro retail, 32 and 64-bit, 0 failed.
@@ -944,6 +944,16 @@ An edition is only a name: what counts is the build. Builds the installer gives 
 - 20326 has two sets of indents in the paraclient; Word's own getter says which one is in use. 20326 and 19127 have both AtSegmentEnd and
   GetCaFromCmnmseg and choose at run time: both are hooked. 20326 x64: FsQuerySectionDetails is inlined where vjfix needs it, so the
   direction is asked when Word asks for the section's column lists.
+- **Final run 52776939886 (2026-12-30), VERIFIED**: installer of release test run 52772392125, all patches through the add-in, 16 versions / editions
+  (365 Current, Monthly, Semi-Annual; 2024 LTSC, Home, Pro; 2021 LTSC, Home, Pro; 2019 volume, Home, Pro; 2016 Home, Pro; 2013 Home, Pro) x 32 and 64-bit:
+  32 jobs, 2560 PASS, 0 failed.
+- `WordRows(wwlib)` (hook32.h, hook64.h) reads the file version in memory and leaves out signature rows of other Words; an unlisted version tries all rows.
+- Word 2013 differs: Line Services and the page engine are in msptls.dll (Ptls6). centerlast: in compatibility mode 15 argument 3 (kjust) is always 4, the real one is in the
+  paraclient (argument 1) at +c8 (x64) / +a8 (x86) (wwlib v2013.x64 fb81c / fb823, read at 1763d1). hangwin: lslinerestr has no first-line bit; one function prepares the
+  paraclient per line (Install2013). ftnlay: AtSegmentEnd is __stdcall (client, &cp, seg, flag). hebnum ordinals: 832 / 7803 (x86), 9807 / 5742 (x64); 2016 MSI 3483 / 3161, 2194 / 4422.
+- rva, x86 / x64. ftnlay gap: m2016 7e0da3 / 9d6fc4, v2013 84b791 / 8358bc; AtSegmentEnd: m2016 b504c / 18ae44, v2013 73fe1 / 81f94. centerlast: v2021 265119 / 36bd10, v2019 1ba981 / 40f330,
+  m2016 3e9305 / 28b12c, v2013 1ee7dc / 15de54. hangwin 2013: prepare 78054 / 877ac, FetchRun 79e9b / 885e4, FormatLineCore's chooser 76c1d / 85b90, ~DOD 23c7c0 / 15932c, query 9cfe6 / b2070.
+- Test traps: Word 2013 gives no page picture (Pages.Item(1)) until its window is drawn, and once drawn it opens a hidden "Sign In" dialog that rejects every call: test-word.ps1 closes it.
 - 2021 LTSC and 2019 volume, 32 and 64-bit: hebnum, gap, runin, fntable, vjust 0 failed (run 52763208361); centerlast 0 failed (52762803578).
   hangwin: a paragraph already on screen when the patch is switched on keeps the stored indent until its first line is laid out again
   (Hebrew: 43 px instead of 48); laid out whole it is exact, 48 / 48 (run 52763703208). These Words keep line 1 after an edit further on.
