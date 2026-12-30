@@ -148,6 +148,13 @@ function Test-Hangwin($w, $wpid) {
     [Math]::Abs([double]$b.Information(5) - [double]$a.Information(5)) }
   # how far each line's start stands in from line 1's, px at 100 dpi
   function Starts($p, $png) { $l = Get-Lines $w $png; $l0 = $l[0]; @($l | ForEach-Object { if ($p.rtl) { $l0[1] - $_[1] } else { $_[0] - $l0[0] } }) }
+  # where line 1's second word is drawn, px from the line's start: Word's Information(5) is a space off there in Hebrew
+  function Word2($p, $png) {
+    $b = New-Object Drawing.Bitmap $png; $dark = { param($x, $y) $b.GetPixel($x, $y).GetBrightness() -lt 0.6 }
+    $y0 = 60; while (-not (60..790 | Where-Object { & $dark $_ $y0 } | Select-Object -First 1)) { $y0++ }
+    $y1 = $y0; while (60..790 | Where-Object { & $dark $_ $y1 } | Select-Object -First 1) { $y1++ }
+    $xs = @($(if ($p.rtl) { 790..60 } else { 60..790 }) | Where-Object { $x = $_; ($y0..($y1 - 1)) | Where-Object { & $dark $x $_ } | Select-Object -First 1 }); $b.Dispose()
+    foreach ($i in 1..($xs.Count - 1)) { if ([Math]::Abs($xs[$i] - $xs[$i - 1]) -ge 3) { return [Math]::Abs($xs[$i] - $xs[0]) } } }
   function Is($s, $px, $k) { $s.Count -ge 4 -and -not (1..($s.Count - 1) | Where-Object { [Math]::Abs($s[$_] - $(if ($_ -le $k) { $px } else { 0 })) -gt 4 }) }
   $on = 0
   foreach ($q in $paras) {
@@ -164,10 +171,11 @@ function Test-Hangwin($w, $wpid) {
   $on = 0
   foreach ($q in $paras) {
     $q.d.Activate(); $q.p.Range.InsertAfter(' x'); $q.d.Repaginate(); $s = Starts $q "$Out\hangwin-$on-1.png"
-    Check "hangwin $($q.name): with the patch" (Is $s ($q.w / 0.72) $(if ($q.k) { $q.k } else { 99 })) "W $([int]($q.w / 0.72)) px; $($s -join ' ')"
+    $x = if ($q.k) { Word2 $q "$Out\hangwin-$on-1.png" } else { $q.w / 0.72 }
+    Check "hangwin $($q.name): with the patch" (Is $s $x $(if ($q.k) { $q.k } else { 99 })) "second word at $([int]$x) px; $($s -join ' ')"
     if ($q.k) {   # a longer first word: the window follows, though the stored indent stays
-      $q.p.Range.InsertBefore($(if ($q.rtl) { $word } else { 'Extra' })); if ($q.rtl) { $q.p.Range.Select(); $w.Selection.RtlRun() }; $q.d.Repaginate(); $s = Starts $q "$Out\hangwin-$on-2.png"; $w2 = Width $q.p
-      Check "hangwin $($q.name): follows a changed first word" ((Is $s ($w2 / 0.72) $q.k) -and $w2 -gt $q.w + 10 -and [Math]::Abs($q.p.FirstLineIndent + $q.w) -lt 0.06) "W $([int]($w2 / 0.72)) px; $($s -join ' '); stored $($q.p.FirstLineIndent)"
+      $q.p.Range.InsertBefore($(if ($q.rtl) { $word } else { 'Extra' })); if ($q.rtl) { $q.p.Range.Select(); $w.Selection.RtlRun() }; $q.d.Repaginate(); $s = Starts $q "$Out\hangwin-$on-2.png"; $x2 = Word2 $q "$Out\hangwin-$on-2.png"
+      Check "hangwin $($q.name): follows a changed first word" ((Is $s $x2 $q.k) -and $x2 -gt $x + 14 -and [Math]::Abs($q.p.FirstLineIndent + $q.w) -lt 0.06) "second word at $x2 px; $($s -join ' '); stored $($q.p.FirstLineIndent)"
     }
     $on++
   }
