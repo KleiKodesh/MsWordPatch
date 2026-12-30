@@ -847,7 +847,8 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
 
 Question: does the bar of the add-in (KleiKodeshVsto, OfficePaneChrome\OfficeTitleStrip.cs) work in every Word that can be installed,
 and where not, why. Test: `.github\workflows\titlebar-check.yml`, `titlebar\`: the published add-in (setup v11.2.0) in real Word on a
-clean machine per version, a real mouse, beside a stock Office pane. 2026-12-29. The add-in was not changed.
+clean machine per version, a real mouse, beside a stock Office pane. Sections 1-6, 2026-12-29: the published add-in, not changed.
+**Section 7, 2026-12-30: the add-in changed; the bar is seen and works in every Word tested, 365 included.**
 
 ## 1. Which versions - VERIFIED (runs 52628000973, 52638438660 for 2016)
 | Word | build | bits | Office's own title window | our bar: mouse | our bar: seen |
@@ -902,7 +903,8 @@ The everyday checks with each, 365 Current 64-bit only (run 52633455412), done a
 - Scale 100 -> 150% with the pane open: the bar keeps its size (584 px on a pane of 884), the hide button is not seen; back at 100% the
   close box is off the screen.
 - Pane dragged wider: the bar stays 8-16 px short (4 px in 365).
-- Double click on the empty part of the floating bar does not dock it; on the stock pane it does.
+- WITHDRAWN (run 52664109993): "a double click on the empty part of the floating bar does not dock it". The test had clicked our selector,
+  which fills a 200 px pane up to 6 dip before the hide button. A double click in those 6 dip docks it (section 7).
 - Our X stands 5 px across and 1-4 px down from the place of Office's.
 - Check "only the selector beside the buttons" fails in every job and is probably too strict: not a finding.
 - One time in 2024 Home close and pop-out did not light up under the mouse; not seen again in two more passes.
@@ -914,3 +916,33 @@ The everyday checks with each, 365 Current 64-bit only (run 52633455412), done a
 - Word 2016 as it first came: its build 16.0.4229.1024 is refused by the installer (30029). Word 2013: the installer takes it, not tested.
 - The Black theme in Word 2016: its list offers Colorful, Dark Gray, White and "Use system setting" only; the checks named "theme Black" ran in Dark Gray.
 - 200% scaling (175% is the largest the machines offer), an activated or signed-in Word, more than one screen, a touch screen.
+
+## 7. The changed add-in - VERIFIED in all 16 jobs (run 52674067197, test 105e6620, setup from app commit baaae560, Release test run 52671162367)
+| Word | bits | mouse | seen | fits the strip | checks failed |
+|---|---|---|---|---|---|
+| 2016 | 32, 64 | 59/59 | 59/59 | 31/31 | 52, all the check's own fault (below) |
+| 2019, LTSC 2021, LTSC 2024 | 32, 64 | 63/63 | 63/63 | 34/34 | 58, the same |
+| 2024 retail (32), 2024 Home (64) | | 63/63 | 63/63 | 34/34 | 0 |
+| 365 Current, Monthly Enterprise, Semi-Annual | 32, 64 | 63/63 | 63/63 | 34/34 | 0 |
+Checks per job; builds as in section 1. Live scale change included. The proof rounds "as the add-in made it": 10 of 10 in each job.
+
+What was changed (OfficeTitleStrip.cs):
+- 365: where a visible window of Office's own lies over the title area, our bar becomes layered (alpha 255) and goes to the front. Decided by what
+  is there, not by version; the other Words keep a plain window. Looked for at each fit, at each paint of the strip and when a window is created in it:
+  Office moves one and the same title window from strip to strip (windows.log), and the strip gets no create message for that.
+- Size: fitted again when the pane's content is laid out (Office sizes the strip first), with the scale of that moment.
+- Colour: under Office's title window the strip's middle holds an older colour (#262626 where Black is #181818, #666666 where Dark Gray is #525252;
+  who left it there: not proven). There the strip's edges beside the pane are read. Found by run 52668355429.
+- X: centre 16 dip from the pane's edge, 7 px + 16 dip below the strip's top. Off by at most 0.5 px in every job, except 2024 retail and Home at
+  100%: ours 2 px higher than Office's (left so).
+- The bar's cut round corners are gone: a click there went to the window under it. The X's outermost corner pixel now closes our pane.
+
+The 452 failures, in 8 jobs, are one check, "glyph in its box" of close and pop-out: it still wanted the glyphs at half the bar + 3 px, the place before
+the change. Judged again from the recorded positions against the X's line: none of the 1,662 glyphs measured is wrong, at most 0.5 dip off. The check is
+corrected; the corrected check has not run.
+
+- Double click on the empty part of our floating bar docks it: 2 of 2 in the ten others, 1 of 1 in each 365 job (there the second try did not
+  run: our pane did not float again; why: not checked).
+- Close, pop-out and hide lit up under the mouse in every job, after 16-79 ms; in one job (365 Semi-Annual 64) after 101-648 ms. The older test
+  looked once, after 200 ms: so slow machines may explain the misses of section 5, not proven. The unpainted bar was not seen again.
+- Still not tested: section 6; Windows 10 (the machines are Windows Server 2025); a first pane that opens partly off the screen in Black.

@@ -287,9 +287,9 @@ namespace TitleBarCheck
             foreach (var (name, b) in new[] { ("pop-out", pop), ("hide", hide), ("close", close) })
             {
                 int n = px.Ink(b, back, out var ink);
-                // the glyph's line is OfficeTitleStrip's: half the bar and 3 px
-                int dx = ink.Left + ink.Right - b.Left - b.Right, line = o.BarR.Top + (int)Math.Round(o.BarR.Height / 2f + 3), dy = ink.Top + ink.Bottom - 2 * line;
-                Report.Check(stage + ": " + name + " glyph in its box", n > 5 && Math.Abs(dx) <= o.Px(4) && (name == "hide" || Math.Abs(dy) <= o.Px(6)) && ink.Width < b.Width - 2, n + " px at " + ink + ", box " + b + ", off centre " + dx / 2.0 + "," + dy / 2.0);
+                // the glyph's line is OfficeTitleStrip's, which is Office's X's: 7 px and 16 dip below the strip's top
+                int dx = ink.Left + ink.Right - b.Left - b.Right, line = o.StripR.Top + 7 + o.Px(16), dy = ink.Top + ink.Bottom - 2 * line;
+                Report.Check(stage + ": " + name + " glyph in its box", n > 5 && Math.Abs(dx) <= o.Px(4) && (name == "hide" || Math.Abs(dy) <= o.Px(4)) && ink.Width < b.Width - 2, n + " px at " + ink + ", box " + b + ", off centre " + dx / 2.0 + "," + dy / 2.0);
             }
             Report.Shot(stage + "-bar", Rectangle.Inflate(new Rectangle(o.StripR.Left, o.StripR.Top, o.StripR.Width, o.StripR.Height > 200 ? 200 : o.StripR.Height), 6, 6));
 
