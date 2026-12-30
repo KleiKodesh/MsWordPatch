@@ -883,6 +883,9 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
     FLILS CpMin +3A0, paraclient +3A8; the formatter's lspap getter at vtable +2C.
   - Seen, not chased: in Hebrew the window has the stored width (54 px, the word is drawn at 58) until line 1 is laid out again.
 
+- 2026-12-30, all five patches and all cases (table in a footnote included) through the installed add-in, run 52727516316, setup run
+  52723326370 (app 64f78f4bc): 0 failed in 32-bit 365 Current, Monthly, Semi-Annual, 2024 LTSC, Home and Pro.
+
 ## 7. A table inside a footnote, Word 2024 LTSC - bug found in review, VERIFIED, fixed
 - 1594A5 is asked about table cells too (depth [seg+10] > 0, flags 200h / 400h at [seg+14]) and then takes the end from the cell caches.
   The run-in hook gave it the note's end: every cell was drawn again after the first (22 lines instead of 12, run 52719237667).
