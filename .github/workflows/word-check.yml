@@ -224,7 +224,7 @@ jobs:
           failed() { gh api "repos/$R/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | "- " + .name + ": " + ([.steps[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .name] | join(", "))'; }
           if [ -n "$FIXING" ]; then
             gh run download "$RUN" --repo "$R" --name autofix --dir fix || true
-            if [ "$OK" = true ]; then echo "**The automatic fix passed every test** in real Word ($ONLY, $BITS-bit, ${CASES:-all cases}): https://github.com/$R/actions/runs/$RUN"; echo; echo 'It is not in the add-in yet: it waits for an OK. The change to KleiKodeshProject (then build Native/build.cmd again):'
+            if [ "$OK" = true ]; then echo "**The automatic fix passed every test** in real Word ($ONLY; bits: $BITS; ${CASES:-all cases}): https://github.com/$R/actions/runs/$RUN"; echo; echo 'It is not in the add-in yet: it waits for an OK. The change to KleiKodeshProject (then build Native/build.cmd again):'
             else echo "The automatic fix is not enough: https://github.com/$R/actions/runs/$RUN"; echo; failed; echo; echo 'What it changed:'; fi > body.md
             [ -f fix/autofix.diff ] && { echo; echo '```diff'; head -c 55000 fix/autofix.diff; echo; echo '```'; } >> body.md
           else

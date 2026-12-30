@@ -918,6 +918,7 @@ An edition is only a name: what counts is the build. Builds the installer gives 
 | Build | Sold as | Patches |
 |---|---|---|
 | 16.0.20729, 20625 | 365 (all plans and channels), 2024 retail (Home, Business, Pro) | done, 32 and 64 |
+| 16.0.20827 | 365 Beta (section 10) | done, 32 and 64 |
 | 16.0.17932 | 2024 LTSC | done, 32 and 64 |
 | 16.0.20326.20498 | 2021 retail (Home, Student, Pro) | done, 32 and 64, through the add-in too (run 52776939886) |
 | 16.0.19127.21032 | 2019 and 2016 retail (Home, Student, Pro) | done, 32 and 64, through the add-in too (run 52776939886) |
@@ -968,8 +969,16 @@ An edition is only a name: what counts is the build. Builds the installer gives 
   patches need by their names in Microsoft's symbols, against our signatures. LOST = no signature fits; its place and a new signature are printed. A failure opens an issue
   here (or adds a comment to the open one).
 - Symbols exist for wwlib and mso of 20625, 20729 and Beta 20827; none for mspts70 (vjfix) and none for LTSC 2024.
-- **Beta 16.0.20827.20000, OBSERVED: needs new rows.** hebnum works; centerlast, hangwin, vjfix off in both; ftnlay off in 32-bit, in 64-bit only the column gap works. No crash.
-  Lost functions and new signatures: issue 1. All released channels: 0 failed.
+- **Beta 16.0.20827.20000 - VERIFIED, all five patches, 32 and 64-bit** (run 52846101223: Beta, Preview, Current, Monthly, Semi-Annual, 10 of 10 jobs; the final source:
+  run 52848297187). Same functions, arguments and structures as 20729, other code shape; issue 1. What differs:
+  - hangwin 64-bit: CpFirstLineTemp is asked of the core got by ParaContentExtrapropCoreGetOrCreate (as 20625 does), Pdod still through the facade. 32-bit: both facade.
+  - ftnlay: the resolution is at +1b0 / +1b4 in 64-bit, +144 / +148 in 32-bit; it is read from the code. vjfix: only E changed shape; K, its callee, is byte for byte the same.
+- **The automatic fix (tools/builds/autofix.py), VERIFIED**: with the 20827 rows taken out again, run 52847444608 failed on Beta, wrote 11 rows by itself, and started run 52848368925,
+  which built and tested them: all passed, 32 and 64-bit. It also makes 20729's hangwin row again (emulator only). The result goes to the issue; it is never put into the add-in
+  by itself (this repo has no right to write there, and a person reads the change first).
+  - What it can: new code shapes of known functions; hangwin's places inside them (by the names of what is called); vjfix's E as the one function that calls K.
+  - What it cannot: a function that is gone, split or takes other arguments, a structure that moved where the patch has a fixed offset, K itself, a build without symbols.
+    Then it says what is missing, or the test run fails, and the issue says so.
 - Beta's package on the CDN has an empty manifest (getdlls.py cannot take single DLLs from it); the installer works.
 
 # Case 7: our title bar on Word task panes, every Word version
