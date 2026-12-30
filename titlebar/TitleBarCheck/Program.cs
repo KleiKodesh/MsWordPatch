@@ -190,7 +190,7 @@ namespace TitleBarCheck
 
         /// <summary>Our bars in a window (zero: any), once there are n and they stand still.</summary>
         /// <summary>
-        /// Looks at our bar on the screen all the time while the action runs and 1.5 s after it: a flash of black (the theme is
+        /// Looks at our bar on the screen all the time while the action runs and 1.5 s after it, or after the bar came on a slow machine: a flash of black (the theme is
         /// light in these steps), and how long after it came its buttons are seen. A layered window is empty until it is painted.
         /// </summary>
         static void Watching(string stage, Action act)
@@ -213,8 +213,10 @@ namespace TitleBarCheck
                     catch { }                                               // the pane went away while we looked
                 }
             });
-            try { act(); Thread.Sleep(1500); } finally { Volatile.Write(ref stop, true); eye.Wait(5000); }
+            try { act(); Word.Until(() => Volatile.Read(ref looks) > 0, 20000, 50); Thread.Sleep(1500); } finally { Volatile.Write(ref stop, true); eye.Wait(5000); }
             Report.Check(stage + ": no black flash of our bar", looks > 5 && dark == 0, looks + " looks, " + dark + " black, at worst " + worst + "%; buttons seen " + painted + " ms after the bar came");
+            // until it is painted, Office's own title shows through it
+            Report.Check(stage + ": our bar is painted as soon as it is there", painted >= 0 && painted <= 250, painted + " ms");
             if (picture != null) { picture.Save(System.IO.Path.Combine(Report.Folder, stage.Replace(' ', '-') + "-black-flash.png")); picture.Dispose(); }
         }
 
@@ -473,7 +475,7 @@ namespace TitleBarCheck
                 Win.Click(Pane.Mid(o.Box(3, _rtl)));
                 Report.Check("hide: the pane is hidden", Bars(0).Count == 0);
                 int from = Word.Log().Length;
-                Open();
+                Watching("showing again", Open);
                 Verify("after hide and show", Bar("after hide and show"), Stock());
                 Report.Check("hide: the views were kept", !Word.Log().Skip(from).Any(l => l.Contains(View + ": view built")));
             });
