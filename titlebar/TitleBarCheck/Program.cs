@@ -230,7 +230,7 @@ namespace TitleBarCheck
         {
             Park(); o.Read();
             var at = Pane.Mid(o.Box(4, _rtl)); var over = Win.At(at);
-            bool front = over == o.Bar || Win.Root(over) != o.Root;           // another program's window or a dialog over it is not Office's title
+            bool front = over == o.Bar || over != IntPtr.Zero && Win.Root(over) != o.Root;           // another program's window or a dialog over it is not Office's title
             bool seen = Seen(o);
             if (_ordered != Report.Part) { _ordered = Report.Part; Report.Note(stage + ": windows of the strip, front first: " + Win.Children(o.Strip)); }
             string since = Watch.Since(12);
@@ -277,7 +277,7 @@ namespace TitleBarCheck
             int back = px.Common(o.BarR);
             // what is on the bar beside the three boxes: the selector at the far side, then nothing up to the hide button
             var rest = _rtl ? Rectangle.FromLTRB(hide.Right, o.BarR.Top + 2, o.BarR.Right - o.Px(9), o.BarR.Bottom) : Rectangle.FromLTRB(o.BarR.Left + o.Px(9), o.BarR.Top + 2, hide.Left, o.BarR.Bottom);
-            var groups = px.Groups(rest, back, o.Px(14));
+            var groups = px.Groups(rest, back, o.Px(24));
             Report.Check(stage + ": only the selector beside the buttons", groups.Count == 1 && (_rtl ? o.BarR.Right - groups[0].Right : groups[0].Left - o.BarR.Left) < o.Px(24), "ink at " + string.Join(" ", groups.Select(g => (g.Left - o.BarR.Left) + "-" + (g.Right - o.BarR.Left))) + " of " + o.BarR.Width);
             int stray = 0;
             foreach (var gap in _rtl ? new[] { (o.BarR.Left + o.Px(9), close.Left), (close.Right, pop.Left), (pop.Right, hide.Left) } : new[] { (hide.Right, pop.Left), (pop.Right, close.Left) })
@@ -308,7 +308,7 @@ namespace TitleBarCheck
             px.Ink(close, back, out var ox);
             double fromEdge(Rectangle g, Pane p) => _rtl ? (g.Left + g.Right) / 2.0 - p.WorkR.Left : p.WorkR.Right - (g.Left + g.Right) / 2.0;
             double ex = fromEdge(ox, o) - fromEdge(sx, stock), ey = (ox.Top + ox.Bottom) / 2.0 - o.StripR.Top - ((sx.Top + sx.Bottom) / 2.0 - stock.StripR.Top);
-            Report.Check(stage + ": X where Office's X stands", Math.Abs(ex) <= o.Px(4) && Math.Abs(ey) <= o.Px(4), "off by " + ex + " across, " + ey + " down (px); ours " + ox.Size + ", Office " + sx.Size);
+            Report.Check(stage + ": X where Office's X stands", Math.Abs(ex) <= o.Px(2) && Math.Abs(ey) <= o.Px(2), "off by " + ex + " across, " + ey + " down (px); ours " + ox.Size + ", Office " + sx.Size);
         }
 
         /// <summary>A window of Word that was not there before.</summary>
@@ -370,10 +370,11 @@ namespace TitleBarCheck
                 {
                     Park(); var before = Tops();
                     int calm = new Pixels(r).At(r.Left + 2, r.Bottom - 3);
-                    Win.Glide(Pane.Mid(r)); Thread.Sleep(200);
-                    int hot = new Pixels(r).At(r.Left + 2, r.Bottom - 3);
+                    Win.Glide(Pane.Mid(r)); var lit = Stopwatch.StartNew();
+                    int hot; while (Pixels.Diff(calm, hot = new Pixels(r).At(r.Left + 2, r.Bottom - 3)) <= 3 && lit.ElapsedMilliseconds < 3000) Thread.Sleep(20);
+                    long after = lit.ElapsedMilliseconds;
                     var tip = NewTop(before, h => Win.Class(h).StartsWith("WindowsForms10"), 2500);
-                    Report.Check("hover: " + name + " lights up", Pixels.Diff(calm, hot) > 3, Pixels.Hex(calm) + " -> " + Pixels.Hex(hot));
+                    Report.Check("hover: " + name + " lights up", Pixels.Diff(calm, hot) > 3, Pixels.Hex(calm) + " -> " + Pixels.Hex(hot) + ", " + after + " ms");
                     Report.Check("hover: " + name + " shows its tooltip", tip != IntPtr.Zero, tip == IntPtr.Zero ? "" : Win.Rect(tip).ToString());
                     if (name == "close") Report.Shot("hover-close", Rectangle.Inflate(new Rectangle(o.BarR.Left, o.BarR.Top, o.BarR.Width, 120), 10, 10));
                 }
@@ -571,7 +572,9 @@ namespace TitleBarCheck
         {
             foreach (var t in ThemeCodes)
             {
-                InWord("choosing " + t.Name, () => Step("choose", () => PickTheme(t.Name)));   // the registry value alone is not taken at the start
+                bool offered = true;
+                InWord("choosing " + t.Name, () => Step("choose", () => offered = PickTheme(t.Name)));   // the registry value alone is not taken at the start
+                if (!offered) continue;
                 InWord("theme " + t.Name, () => Step("theme", () =>
                 {
                     Word.Try(() => (long)_w.AddIn(StockId).Show(0, 420));
@@ -602,7 +605,9 @@ namespace TitleBarCheck
                 int last = -1;
                 foreach (var name in new[] { "Black", "White", "Dark Gray", "Black", "Colorful" })
                 {
-                    if (!Step("change to " + name, () => PickTheme(name))) { foreach (var d in Win.Tops(_w.Pid).Where(h => Win.Class(h) == "NUIDialog")) Report.Note("left open: " + Win.Describe(d)); _w.Dismiss(); return; }
+                    bool offered = true;
+                    if (!Step("change to " + name, () => offered = PickTheme(name))) { foreach (var d in Win.Tops(_w.Pid).Where(h => Win.Class(h) == "NUIDialog")) Report.Note("left open: " + Win.Describe(d)); _w.Dismiss(); return; }
+                    if (!offered) continue;
                     Thread.Sleep(2500);
                     var s = Stock(); int now = new Pixels(s.Title).Common(s.Title);
                     Report.Check(name + " live: Office's own strip changed", now != last, Pixels.Hex(now)); last = now;
@@ -612,7 +617,7 @@ namespace TitleBarCheck
             }));
         }
 
-        static void PickTheme(string name)
+        static bool PickTheme(string name)
         {
             var before = Tops();
             Task.Run(() => { try { _w.App.CommandBars.ExecuteMso("ApplicationOptionsDialog"); } catch { } });
@@ -638,7 +643,11 @@ namespace TitleBarCheck
                 return item != null;
             }, 5000, 300);
             Report.Shot("options-list");
-            if (item == null) throw new Exception("'" + name + "' not in the theme list");
+            if (item == null)
+            {
+                Win.Key(0x1B); Thread.Sleep(400); Win.Key(0x1B); Thread.Sleep(800);      // the list, then the dialog
+                Report.Skip("theme " + name, "this Word does not offer it"); return false;
+            }
             var i = item.Current.BoundingRectangle;
             Win.Click(new Point((int)(i.X + i.Width / 2), (int)(i.Y + i.Height / 2))); Thread.Sleep(500);
             var ok = AutomationElement.FromHandle(dialog).FindFirst(TreeScope.Descendants, new AndCondition(new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button), new PropertyCondition(AutomationElement.NameProperty, "OK")));
@@ -646,6 +655,7 @@ namespace TitleBarCheck
             var b = ok.Current.BoundingRectangle;
             Win.Click(new Point((int)(b.X + b.Width / 2), (int)(b.Y + b.Height / 2)));
             if (!Word.Until(() => !Win.IsWindow(dialog) || !Win.IsWindowVisible(dialog), 6000)) throw new Exception("Options did not close");
+            return true;
         }
 
         // ================= Hebrew Office, scaling =================

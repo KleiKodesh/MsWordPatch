@@ -66,8 +66,8 @@ namespace TitleBarCheck
         // where OfficeTitleStrip.Relayout puts its parts: 1 pop-out, 3 hide, 4 close
         public Rectangle Box(int part, bool rtl)
         {
-            int i = part == 4 ? 0 : part == 1 ? 1 : 2, box = Math.Min(BarR.Height, Px(32)), edge = Px(5), step = Px(40), top = BarR.Bottom - box;
-            return rtl ? new Rectangle(BarR.Left + edge + i * step, top, box, box) : new Rectangle(BarR.Right - edge - box - i * step, top, box, box);
+            int i = part == 4 ? 0 : part == 1 ? 1 : 2, box = Math.Min(BarR.Height, Px(32)), step = Px(40), top = BarR.Bottom - box;
+            return rtl ? new Rectangle(BarR.Left + i * step, top, box, box) : new Rectangle(BarR.Right - box - i * step, top, box, box);
         }
         public static Point Mid(Rectangle r) => new Point(r.Left + r.Width / 2, r.Top + r.Height / 2);
         public Point SelectorPoint(bool rtl) => rtl ? new Point(BarR.Right - Px(28), BarR.Bottom - Px(16)) : new Point(BarR.Left + Px(28), BarR.Bottom - Px(16));
