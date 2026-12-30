@@ -939,7 +939,15 @@ What was changed (OfficeTitleStrip.cs):
 
 The 452 failures, in 8 jobs, are one check, "glyph in its box" of close and pop-out: it still wanted the glyphs at half the bar + 3 px, the place before
 the change. Judged again from the recorded positions against the X's line: none of the 1,662 glyphs measured is wrong, at most 0.5 dip off. The check is
-corrected; the corrected check has not run.
+corrected; the corrected check has not run. "Off centre" in the old check's text is the distance from that old line, NOT from the middle of the box.
+From the middle of the box, by the recorded positions, X at 100% (+ is too low; section 1's run before, this run after):
+| | before | after |
+|---|---|---|
+| 2019, LTSC 2021, LTSC 2024 | +3 px | -1 to -0.5 px |
+| 2024 retail and Home | +2.5 px | -0.5 px |
+| 365 | not seen | +1.5 px (150%: +2.5 to 3, 175%: +3 to 3.5) |
+A second check now measures this for close, pop-out and hide, within 2 dip; on the recorded positions it passes for all 1,662. In 365 the strip is 27 px high
+and Office's own X is not in its middle: our boxes keep the full height, so that no click beside them reaches Office's X.
 
 - Double click on the empty part of our floating bar docks it: 2 of 2 in the ten others, 1 of 1 in each 365 job (there the second try did not
   run: our pane did not float again; why: not checked).

@@ -289,7 +289,9 @@ namespace TitleBarCheck
                 int n = px.Ink(b, back, out var ink);
                 // the glyph's line is OfficeTitleStrip's, which is Office's X's: 7 px and 16 dip below the strip's top
                 int dx = ink.Left + ink.Right - b.Left - b.Right, line = o.StripR.Top + 7 + o.Px(16), dy = ink.Top + ink.Bottom - 2 * line;
-                Report.Check(stage + ": " + name + " glyph in its box", n > 5 && Math.Abs(dx) <= o.Px(4) && (name == "hide" || Math.Abs(dy) <= o.Px(4)) && ink.Width < b.Width - 2, n + " px at " + ink + ", box " + b + ", off centre " + dx / 2.0 + "," + dy / 2.0);
+                Report.Check(stage + ": " + name + " glyph in its box", n > 5 && Math.Abs(dx) <= o.Px(4) && (name == "hide" || Math.Abs(dy) <= o.Px(4)) && ink.Width < b.Width - 2, n + " px at " + ink + ", box " + b + ", off its line " + dx / 2.0 + "," + dy / 2.0);
+                double mid = (ink.Top + ink.Bottom - b.Top - b.Bottom) / 2.0;      // what the user sees when the button is lit: the glyph in the middle of its box
+                Report.Check(stage + ": " + name + " glyph in the middle of its box", Math.Abs(dx) <= o.Px(2) && Math.Abs(mid) <= o.Px(2), "off by " + dx / 2.0 + " across, " + mid + " down (px)");
             }
             Report.Shot(stage + "-bar", Rectangle.Inflate(new Rectangle(o.StripR.Left, o.StripR.Top, o.StripR.Width, o.StripR.Height > 200 ? 200 : o.StripR.Height), 6, 6));
 
