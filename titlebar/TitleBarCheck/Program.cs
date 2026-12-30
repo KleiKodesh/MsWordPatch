@@ -57,6 +57,7 @@ namespace TitleBarCheck
                 {
                     case "main": Everyday(); break;
                     case "proof": Proof.Run(); break;
+                    case "click": Proof.Clicks(); break;
                     case "layered": case "hidden": _trial = part.Trim(); Everyday(); _trial = null; break;
                     case "macros": InWord("macros", () => Step("macros", MacroCommands)); break;
                     case "themes": Themes(); break;

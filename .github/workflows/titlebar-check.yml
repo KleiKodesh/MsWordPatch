@@ -12,7 +12,7 @@ on:
         description: '32, 64 or both'
         default: 'both'
       parts:
-        description: 'main,macros,themes,live,rtl,scale (empty = all of these); proof; the trials layered, hidden'
+        description: 'main,macros,themes,live,rtl,scale (empty = all of these); proof; click; the trials layered, hidden'
         default: ''
       setup:
         description: 'The add-in to test: a KleiKodeshProject release tag, or the https address of a setup exe'
