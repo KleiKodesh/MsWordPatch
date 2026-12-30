@@ -42,21 +42,19 @@ jobs:
           ref: ${{ inputs.ref }}
           persist-credentials: false
           sparse-checkout: KleiKodeshVsto/DocDesign/DocDesignTaskPane
-      - name: Build the 32-bit patches
-        shell: cmd
-        run: KleiKodeshVsto\DocDesign\DocDesignTaskPane\Native32\build32.cmd
-      - name: Build the 64-bit patches
+      - name: Build the patches (one DLL for 32-bit, one for 64-bit Word) and their unit tests
         shell: cmd
         run: |
-          call KleiKodeshVsto\DocDesign\DocDesignTaskPane\Native64\build64.cmd || exit /b 1
-          cd /d "%GITHUB_WORKSPACE%"
-          mkdir x64
-          for %%d in (HebrewNumbering CenterLastLinePatch FootnoteLayout HangingWindowPatch VerticalJustifyPatch) do copy KleiKodeshVsto\DocDesign\DocDesignTaskPane\%%d\native\*.dll x64\ || exit /b 1
+          cd KleiKodeshVsto\DocDesign\DocDesignTaskPane
+          call Native\build.cmd || exit /b 1
+          cd /d "%GITHUB_WORKSPACE%\KleiKodeshVsto\DocDesign\DocDesignTaskPane"
+          python HebrewNumbering\native\unittest.py || exit /b 1
+          python VerticalJustifyPatch\native\unittest.py || exit /b 1
       - uses: actions/checkout@v4
         with: { path: tests, persist-credentials: false }
       - name: The add-in's loader in a 32-bit process
         shell: cmd
-        run: C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\ci\test-loader.ps1 -Src KleiKodeshVsto\DocDesign\DocDesignTaskPane -Dll32 KleiKodeshVsto\DocDesign\DocDesignTaskPane\Native32\x86
+        run: C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\ci\test-loader.ps1 -Src KleiKodeshVsto\DocDesign\DocDesignTaskPane
       - name: The add-in's setup
         if: inputs.setup != ''
         shell: pwsh
@@ -71,12 +69,7 @@ jobs:
         if: inputs.setup != ''
         with: { name: setup, path: setup, retention-days: 3, if-no-files-found: error }
       - uses: actions/upload-artifact@v4
-        with:
-          name: patches-x86
-          path: KleiKodeshVsto/DocDesign/DocDesignTaskPane/Native32/x86/*.dll
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with: { name: patches-x64, path: x64/*.dll, if-no-files-found: error }
+        with: { name: patches, path: KleiKodeshVsto/DocDesign/DocDesignTaskPane/Native/*.dll, if-no-files-found: error }
       - id: v
         shell: pwsh
         env: { ONLY: '${{ inputs.only }}', BITS: '${{ inputs.bits }}' }
@@ -121,7 +114,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - uses: actions/download-artifact@v4
-        with: { name: 'patches-${{ matrix.v.arch }}', path: dll }
+        with: { name: patches, path: dll }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12', architecture: '${{ matrix.v.arch }}' }     # Word's own kind, to load a DLL into it
       - name: Word
