@@ -96,6 +96,8 @@ namespace TitleBarTest
         {
             readonly IntPtr _in; readonly Rectangle _at;
             public Piece(IntPtr parent, Rectangle at) { _in = parent; _at = at; BackColor = Color.Magenta; CreateControl(); }
+            public bool LetsThrough;                               // its mouse goes to the window under it, as our bar's empty part does
+            protected override void WndProc(ref Message m) { if (LetsThrough && m.Msg == 0x84) { m.Result = (IntPtr)(-1); return; } base.WndProc(ref m); }
             protected override CreateParams CreateParams
             {
                 get { var p = base.CreateParams; p.Parent = _in; p.X = _at.X; p.Y = _at.Y; p.Width = _at.Width; p.Height = _at.Height; p.Style |= 0x40000000 | 0x10000000 | 0x04000000 /*CHILD|VISIBLE|CLIPSIBLINGS: as our bar*/; return p; }
@@ -110,6 +112,44 @@ namespace TitleBarTest
             var at = new Point(x, y); ScreenToClient((IntPtr)strip, ref at);
             _piece = new Piece((IntPtr)strip, new Rectangle(at, new Size(width, height)));
             return _piece.Handle.ToInt64();
+        });
+        public void PieceLetsThrough(bool on) => Ui(() => { if (_piece != null) _piece.LetsThrough = on; return 0; });
+
+        // ── what Word's windows are told by a double click ──
+        delegate IntPtr HookProc(int code, IntPtr w, IntPtr l);
+        [DllImport("user32.dll")] static extern IntPtr SetWindowsHookEx(int id, HookProc p, IntPtr module, uint thread);
+        [DllImport("user32.dll")] static extern bool UnhookWindowsHookEx(IntPtr h);
+        [DllImport("user32.dll")] static extern IntPtr CallNextHookEx(IntPtr h, int code, IntPtr w, IntPtr l);
+        [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n);
+        [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+        [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+        HookProc _got, _sent; IntPtr _gotHook, _sentHook; readonly System.Collections.Generic.List<string> _heard = new System.Collections.Generic.List<string>();
+        static string Told(int m) => m == 0x201 ? "DOWN" : m == 0x202 ? "UP" : m == 0x203 ? "DOUBLE" : m == 0xA1 ? "NC DOWN" : m == 0xA2 ? "NC UP" : m == 0xA3 ? "NC DOUBLE" : m == 0x215 ? "capture lost" : m == 0x112 ? "SYSCOMMAND" : m == 0x210 ? "child clicked" : null;
+        void Hear(string how, IntPtr h, int m, IntPtr w)
+        {
+            string t = Told(m); if (t == null || _heard.Count > 60) return;
+            var c = new System.Text.StringBuilder(100); GetClassName(h, c, 100);
+            _heard.Add(how + " " + t + " " + c + (m == 0x112 || m == 0xA1 || m == 0xA3 ? " " + w.ToInt64().ToString("X") : ""));
+        }
+        /// <summary>Starts to note the clicks Word's windows are told of ("got": from the mouse; "sent": by another window).</summary>
+        public void Listen() => Ui(() =>
+        {
+            _heard.Clear();
+            _got = (c, w, l) => { if (c >= 0 && w.ToInt64() == 1) Hear("got", Marshal.ReadIntPtr(l), Marshal.ReadInt32(l, IntPtr.Size), Marshal.ReadIntPtr(l, IntPtr.Size * 2)); return CallNextHookEx(IntPtr.Zero, c, w, l); };
+            _sent = (c, w, l) => { if (c >= 0) Hear("sent", Marshal.ReadIntPtr(l, IntPtr.Size * 3), Marshal.ReadInt32(l, IntPtr.Size * 2), Marshal.ReadIntPtr(l, IntPtr.Size)); return CallNextHookEx(IntPtr.Zero, c, w, l); };
+            _gotHook = SetWindowsHookEx(3 /*GETMESSAGE*/, _got, IntPtr.Zero, GetCurrentThreadId());
+            _sentHook = SetWindowsHookEx(4 /*CALLWNDPROC*/, _sent, IntPtr.Zero, GetCurrentThreadId());
+            return 0;
+        });
+        public string Heard() => Ui(() => { UnhookWindowsHookEx(_gotHook); UnhookWindowsHookEx(_sentHook); return string.Join(", ", _heard); });
+        /// <summary>Tells a window of a double click at a place of the screen, as Windows would; returns what the window says that place is.</summary>
+        public long TellDouble(long hwnd, int x, int y) => Ui(() =>
+        {
+            var h = (IntPtr)hwnd; var at = new Point(x, y); ScreenToClient(h, ref at);
+            long place = SendMessage(h, 0x84, IntPtr.Zero, (IntPtr)((y << 16) | (x & 0xFFFF))).ToInt64();
+            if (place == 1) PostMessage(h, 0x203, (IntPtr)1, (IntPtr)((at.Y << 16) | (at.X & 0xFFFF))); else PostMessage(h, 0xA3, (IntPtr)place, (IntPtr)((y << 16) | (x & 0xFFFF)));
+            return place;
         });
         public void RemovePiece() => Ui(() => { _piece?.Dispose(); _piece = null; return 0; });
 

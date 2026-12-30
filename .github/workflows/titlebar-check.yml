@@ -12,10 +12,10 @@ on:
         description: '32, 64 or both'
         default: 'both'
       parts:
-        description: 'main,macros,themes,live,rtl,scale (empty = all of these); proof; the trials layered, hidden'
+        description: 'main,macros,themes,live,rtl,scale (empty = all of these); proof; click; the trials layered, hidden'
         default: ''
       setup:
-        description: 'The add-in to test: a KleiKodeshProject release tag, or the https address of a setup exe'
+        description: 'The add-in to test: a KleiKodeshProject release tag, the id of a Release test run there, or the https address of a setup exe'
         default: 'v11.2.0'
 
 concurrency:
@@ -43,6 +43,10 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}', SETUP: '${{ inputs.setup }}' }
         run: |
           if ($env:SETUP -like 'https://*') { Invoke-WebRequest $env:SETUP -OutFile built/setup.exe }
+          elseif ($env:SETUP -match '^\d+$') {
+            gh run download $env:SETUP --repo KleiKodesh/KleiKodeshProject --pattern 'test-release-*' --dir built/run; if ($LASTEXITCODE) { exit 1 }
+            Get-ChildItem built/run -Recurse -Filter 'KleiKodeshSetup-*.exe' | Select-Object -First 1 | Move-Item -Destination built/setup.exe; Remove-Item built/run -Recurse
+          }
           else { gh release download $env:SETUP --repo KleiKodesh/KleiKodeshProject --pattern 'KleiKodeshSetup-*.exe' --output built/setup.exe; if ($LASTEXITCODE) { exit 1 } }
           "$env:SETUP $((Get-FileHash built/setup.exe).Hash)" | Tee-Object built/setup.txt
       - uses: actions/upload-artifact@v4

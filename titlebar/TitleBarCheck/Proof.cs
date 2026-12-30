@@ -24,6 +24,45 @@ namespace TitleBarCheck
                 Step("proof on our bar", OnOurs);
             });
 
+            /// <summary>Part "click": why a double click on our bar's empty part does not dock a floating pane, and whether telling Office's window does.</summary>
+            public static void Clicks() => InWord("click", () =>
+            {
+                dynamic add = Word.Try(() => (object)_w.AddIn(StockId));
+                var middle = new Point(Win.Screen.Width / 2, Win.Screen.Height / 2);
+                Point Blank(Pane p) => new Point(p.WorkR.Left + p.WorkR.Width / 2, p.WorkR.Top - p.Px(14));
+                string Hear(Action act) { Word.Try(() => { add.Listen(); return 0; }); act(); Thread.Sleep(1500); return Word.Try(() => (string)add.Heard()); }
+                for (int i = 0; i < 2; i++)
+                    Step("double click on our bar", () =>
+                    {
+                        if (i == 0) Open();
+                        var o = Bars(1, default, 20000).Single();
+                        if (!Floats(o)) { Win.Drag(o.Empty(_rtl), middle); Thread.Sleep(1200); o = Bars(1).Single(); }
+                        if (!Floats(o)) { Say("double click on our bar: our pane does not float"); return; }
+                        var at = o.Empty(_rtl); string boxes = "bar " + o.BarR + ", hide " + o.Box(3, _rtl);
+                        string heard = Hear(() => Win.DoubleClick(at));
+                        o = Bars(1).Single();
+                        Say("double click on our bar: docks " + !Floats(o) + ", at " + at + ", " + boxes + "; " + heard);
+                        foreach (var way in new[] { "no piece over it", "no piece over it", "a piece that lets the mouse through", "a piece that lets the mouse through", "told by a message" })
+                    Step("double click, " + way, () =>
+                    {
+                        Word.Try(() => (long)add.Show(0, 420)); Thread.Sleep(1500);
+                        var s = Stock(); if (!Floats(s)) { Win.Drag(Blank(s), middle); Thread.Sleep(1200); s = Stock(); }
+                        if (s == null || !Floats(s)) { Say("double click, " + way + ": the stock pane does not float"); return; }
+                        var at = Blank(s);
+                        if (way.StartsWith("a piece"))
+                        {
+                            var h = (IntPtr)Word.Try(() => (long)add.PutPiece(s.Strip.ToInt64(), s.WorkR.Left, s.StripR.Top + 6, s.WorkR.Width, s.WorkR.Top - s.StripR.Top - 6));
+                            Word.Try(() => { add.PieceLetsThrough(true); return 0; }); Win.ToFront(h); Thread.Sleep(300);
+                        }
+                        long place = 0; var under = Win.At(at);
+                        string heard = Hear(() => { if (way.StartsWith("told")) place = Word.Try(() => (long)add.TellDouble(under.ToInt64(), at.X, at.Y)); else Win.DoubleClick(at); });
+                        s = Stock();
+                        Say("double click, " + way + ": docks " + (s != null && !Floats(s)) + ", at " + at + " window " + Win.Class(under) + " place " + place + "; " + heard);
+                        Word.Try(() => { add.RemovePiece(); return 0; });
+                    });
+            });
+            });
+
             static int Ink(Pixels p) => p.Ink(p.Area, p.Common(p.Area), out _);
             static Pixels Painted(IntPtr h) { using (var b = Win.Painted(h)) return new Pixels(b, Win.Client(h).Location); }
 
