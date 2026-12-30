@@ -926,7 +926,7 @@ An edition is only a name: what counts is the build. Builds the installer gives 
 | 16.0.5xxx (MSI) | 2016 volume; its files come in the monthly updates (Microsoft Update Catalog) | written; only disassembly and emulation (16.0.5569): an MSI Word cannot be installed in CI. TRY IT ON A REAL ONE |
 | 15.0.5603.1000 | 2013 (channel 39168D7E-077B-48E7-872C-B232C3E72675 on the Office CDN) | done, 32 and 64, through the add-in too (run 52776939886) |
 
-- App branch `wip/word-old` (2a4c5ee5c), not on master yet. Runs 52759510122 (centerlast, hangwin) and 52759623829 (hebnum, gap, runin, fntable,
+- Landed on app master (c852c0130). Runs 52759510122 (centerlast, hangwin) and 52759623829 (hebnum, gap, runin, fntable,
   vjust): Word 2021 Pro and 2016 Pro retail, 32 and 64-bit, 0 failed.
 - Getting the DLLs: `tools/builds/getdlls.py` reads the package's own manifest and takes only the DLLs. 16.0.20326.20498 has an empty
   manifest: its DLLs were joined from the whole package. `tools/builds/sigtable.py`: every signature over every build.

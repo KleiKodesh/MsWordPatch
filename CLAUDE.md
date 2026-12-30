@@ -48,6 +48,8 @@ with status labels (VERIFIED / OBSERVED / DEAD END) and a dated log.
 - WinDbg (winget `Microsoft.WinDbg`): `%LOCALAPPDATA%\Microsoft\WindowsApps\cdbX64.exe`. Symbol cache: any scratch folder.
 - MSVC: `C:\Program Files\Microsoft Visual Studio\18\Community` (`hook\build.cmd` runs vcvars64 + cl).
 - Injection for tests only: `hook\inject.py <pid> <dll>` (CreateRemoteThread + LoadLibraryW).
-- Shipping: KleiKodesh repo, `KleiKodeshVsto\DocDesign\DocDesignTaskPane\HebrewNumbering\` (C# loader + settings + native source/dll).
+- Shipping: KleiKodesh repo, `KleiKodeshVsto\DocDesign\DocDesignTaskPane`: one DLL with all patches, `Native\WordPatches64.dll`, and the same for
+  32-bit Word, `WordPatches32.dll` (`Native\build.cmd` builds both). Sources: `*\native\*.c`; each hooks when its own `...Configure` / `...Remote` is first
+  called, so injecting the DLL alone changes nothing. Never commit a DLL not built from the committed sources (word-check.yml builds them: artifact `patches`).
   Find files beside the add-in with `Assembly.CodeBase`, never `Location` (VSTO shadow-copies assemblies).
   End-to-end check through the registered add-in: `hook\addintest.ps1`.
