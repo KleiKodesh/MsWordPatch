@@ -152,8 +152,10 @@ function Test-Hangwin($w, $wpid) {
   $on = 0
   foreach ($q in $paras) {
     $d = $w.Documents.Add(); $d.Content.Text = $q.text; $p = $d.Paragraphs.Item(1); $w.ActiveWindow.View.Type = 3
-    $p.Format.ReadingOrder = $(if ($q.rtl) { 0 } else { 1 }); $p.Format.Alignment = 3; $d.Repaginate()
-    $wpt = [Math]::Round((Width $p) * 20) / 20; $p.Format.FirstLineIndent = -$wpt; $p.Format.LeftIndent = [single]($wpt + 0.1 * $q.k); $d.Repaginate()
+    $p.Format.ReadingOrder = $(if ($q.rtl) { 0 } else { 1 }); $p.Format.Alignment = 3
+    # as typed Hebrew: runs marked right-to-left (text put in through the object model is not, on an English machine)
+    if ($q.rtl) { $p.Range.Select(); $w.Selection.RtlRun() }
+    $d.Repaginate(); $wpt = [Math]::Round((Width $p) * 20) / 20; $p.Format.FirstLineIndent = -$wpt; $p.Format.LeftIndent = [single]($wpt + 0.1 * $q.k); $d.Repaginate()
     $q.d = $d; $q.p = $p; $q.w = $wpt; $s = Starts $q "$Out\hangwin-$on-0.png"; $on++
     Check "hangwin $($q.name): Word alone indents every line" (Is $s ($wpt / 0.72) 99) "W $wpt pt = $([int]($wpt / 0.72)) px; $($s -join ' ')"
   }
@@ -164,7 +166,7 @@ function Test-Hangwin($w, $wpid) {
     $q.d.Activate(); $q.p.Range.InsertAfter(' x'); $q.d.Repaginate(); $s = Starts $q "$Out\hangwin-$on-1.png"
     Check "hangwin $($q.name): with the patch" (Is $s ($q.w / 0.72) $(if ($q.k) { $q.k } else { 99 })) "W $([int]($q.w / 0.72)) px; $($s -join ' ')"
     if ($q.k) {   # a longer first word: the window follows, though the stored indent stays
-      $q.p.Range.InsertBefore($(if ($q.rtl) { $word } else { 'Extra' })); $q.d.Repaginate(); $s = Starts $q "$Out\hangwin-$on-2.png"; $w2 = Width $q.p
+      $q.p.Range.InsertBefore($(if ($q.rtl) { $word } else { 'Extra' })); if ($q.rtl) { $q.p.Range.Select(); $w.Selection.RtlRun() }; $q.d.Repaginate(); $s = Starts $q "$Out\hangwin-$on-2.png"; $w2 = Width $q.p
       Check "hangwin $($q.name): follows a changed first word" ((Is $s ($w2 / 0.72) $q.k) -and $w2 -gt $q.w + 10 -and [Math]::Abs($q.p.FirstLineIndent + $q.w) -lt 0.06) "W $([int]($w2 / 0.72)) px; $($s -join ' '); stored $($q.p.FirstLineIndent)"
     }
     $on++
