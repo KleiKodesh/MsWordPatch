@@ -868,11 +868,20 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
 
 ## 6. Hanging window in 32-bit Word (case 4) - VERIFIED injected, 365 Current and Monthly (run 52719353863)
 - One and two window lines, English and Hebrew, a changed first word (the window follows, the stored indent stays), a plain hanging indent
-  untouched, closed documents forgotten. LTSC 2024: none of the patterns match, the patch stays inactive there (not ported).
+  untouched, closed documents forgotten.
 - Text put in through the object model on an English machine is not marked right-to-left. A Hebrew first word is then a nested run
   (depth 2), and the window keeps the stored width instead of following. Typed Hebrew is marked; the test uses Selection.RtlRun.
 - In Hebrew, Information(5) after the first space is about a space (5 px at 100 dpi) off from where the second word is drawn; the window
   is where the word is drawn. The test measures the picture there.
+
+- LTSC 2024 (17932.21236) has its own patterns and offsets, VERIFIED in Word (run 52722388490, 365 Current beside it unchanged):
+  - FormatLineCore 166A88 (ret 40h), ApplyPapToLine 1693CD (8 arguments, ret 18h; no separate legacy one), LserrFetchRun 16A7EC
+    (10 arguments; LSFETCHRESULT = kind (5 = text), text +4, cch +8), LserrQueryLineCpPpointCore 1C641C, DOD destructor AF4A4.
+  - FetchPap (161AE5) writes the paragraph's stored indents into the paraclient itself, so a W put there before is lost. The hook is on its
+    last step 164569 (`__fastcall`(paraclient, column, left, first, right, _, lspap*)): W goes into the paraclient and the arguments.
+  - Paraclient left / first +144 / +148, or +44 / +48 when 160523 (extra properties) says no; lspap first +18, left +1C; restr flags +28;
+    FLILS CpMin +3A0, paraclient +3A8; the formatter's lspap getter at vtable +2C.
+  - Seen, not chased: in Hebrew the window has the stored width (54 px, the word is drawn at 58) until line 1 is laid out again.
 
 ## 7. A table inside a footnote, Word 2024 LTSC - bug found in review, VERIFIED, fixed
 - 1594A5 is asked about table cells too (depth [seg+10] > 0, flags 200h / 400h at [seg+14]) and then takes the end from the cell caches.
