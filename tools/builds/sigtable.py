@@ -10,7 +10,7 @@ def sigs(f):                                                          # (name, a
     stack=[]; arch=[]
     for ln in s.split('\n'):
         t=ln.strip()
-        if t.startswith('#if'): stack.append(('x86' if re.search(r'_M_IX86|!defined\(_M_X64\)|ndef _M_X64|ndef _WIN64',t) else 'x64' if re.search(r'_M_X64|_WIN64|_M_AMD64',t) else None))
+        if t.startswith('#if'): stack.append(('x64' if re.search(r'ndef _M_IX86|!defined\(_M_IX86\)',t) else 'x86' if re.search(r'_M_IX86|!defined\(_M_X64\)|ndef _M_X64|ndef _WIN64',t) else 'x64' if re.search(r'_M_X64|_WIN64|_M_AMD64',t) else None))
         elif t.startswith('#else') and stack: stack[-1]={'x86':'x64','x64':'x86',None:None}[stack[-1]]
         elif t.startswith('#endif') and stack: stack.pop()
         arch.append(next((a for a in reversed(stack) if a),None))

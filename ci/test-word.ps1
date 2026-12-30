@@ -9,6 +9,25 @@ $root = Split-Path $PSScriptRoot; if (-not $AddIn) { $Dll = (Resolve-Path $Dll).
 New-Item -ItemType Directory -Force $Out | Out-Null; $Out = (Resolve-Path $Out).Path
 . "$root\tools\ownword.ps1"
 Add-Type -AssemblyName System.Drawing
+# A Word that is seen (Word 2013 has to be, Get-Lines) turns calls away while it is busy: ask again for up to 30 s
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+[ComImport, Guid("00000016-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+public interface IOleMessageFilter {
+  [PreserveSig] int HandleInComingCall(int type, IntPtr task, int ticks, IntPtr info);
+  [PreserveSig] int RetryRejectedCall(IntPtr task, int ticks, int reject);
+  [PreserveSig] int MessagePending(IntPtr task, int ticks, int type);
+}
+public class BusyFilter : IOleMessageFilter {
+  [DllImport("ole32.dll")] static extern int CoRegisterMessageFilter(IOleMessageFilter f, out IOleMessageFilter old);
+  static BusyFilter keep;
+  public static int On() { IOleMessageFilter old; keep = new BusyFilter(); return CoRegisterMessageFilter(keep, out old); }
+  public int HandleInComingCall(int type, IntPtr task, int ticks, IntPtr info) { return 0; }
+  public int RetryRejectedCall(IntPtr task, int ticks, int reject) { return ticks < 30000 ? 200 : -1; }
+  public int MessagePending(IntPtr task, int ticks, int type) { return 2; }
+}
+'@
+$hr = [BusyFilter]::On(); if ($hr) { Write-Host "no message filter: $hr, $([Threading.Thread]::CurrentThread.GetApartmentState())" }
 $script:bad = 0
 function Check($name, $ok, $detail) { if (-not $ok) { $script:bad++ }; Write-Host ("{0} {1}: {2}" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $name, $detail) }
 function Inject($wpid, $file) { python "$root\hook\inject.py" $wpid "$Dll\$file" | Write-Host }
@@ -91,19 +110,23 @@ function Test-Centerlast($w, $wpid) {
   $see = @{}
   foreach ($on in 0, 1) {
     if ($on) { if ($AddIn) { Set-Pane @{ CenterLastLineMode = 1 }; Connect-AddIn $w $wpid 'centerlast.dll' } else { Inject $wpid 'centerlast.dll' } }
-    $d = $w.Documents.Add(); $tail = 'alpha beta gamma'
-    $d.Content.Text = (('word ' * 23) + $tail) + "`r" + $tail
-    $d.Paragraphs.Item(1).Format.Alignment = 4; $d.Paragraphs.Item(2).Format.Alignment = 1; $d.Repaginate()
-    $l = Get-Lines $w "$Out\centerlast$on.png"; Write-Host "  patch=$on lines: $(($l | ForEach-Object { $_ -join '-' }) -join ', ')"
-    if ($l.Count -lt 3) { Check "centerlast lines (patch=$on)" $false "$($l.Count) lines"; return }
-    $a = $l[$l.Count - 2]; $b = $l[$l.Count - 1]; $full = $l[0][1] - $l[0][0]
-    # centered = the same middle as the centered paragraph below, and not stretched (it may hold more words than that one)
-    $see[$on] = ([Math]::Abs(($a[0] + $a[1]) - ($b[0] + $b[1])) -le 4 -and ($a[1] - $a[0]) -lt $full - 40)
-    if ($on) { Check 'centerlast full lines stay stretched' (($l[0][1] - $l[0][0]) -gt 550) ($l[0] -join '-') }
-    $d.Close(0)
+    foreach ($mode in 15, 14) {   # a document of Word 2013 and later, and one in the compatibility mode of Word 2010
+      $d = $w.Documents.Add(); $d.SetCompatibilityMode($mode); $tail = 'alpha beta gamma'
+      $d.Content.Text = (('word ' * 23) + $tail) + "`r" + $tail
+      $d.Paragraphs.Item(1).Format.Alignment = 4; $d.Paragraphs.Item(2).Format.Alignment = 1; $d.Repaginate()
+      $l = Get-Lines $w "$Out\centerlast$on-$mode.png"; Write-Host "  patch=$on mode $($d.CompatibilityMode) lines: $(($l | ForEach-Object { $_ -join '-' }) -join ', ')"
+      if ($l.Count -lt 3) { Check "centerlast lines (patch=$on, mode $mode)" $false "$($l.Count) lines"; $d.Close(0); continue }
+      $a = $l[$l.Count - 2]; $b = $l[$l.Count - 1]; $full = $l[0][1] - $l[0][0]
+      # centered = the same middle as the centered paragraph below, and not stretched (it may hold more words than that one)
+      $see["$on $mode"] = ([Math]::Abs(($a[0] + $a[1]) - ($b[0] + $b[1])) -le 4 -and ($a[1] - $a[0]) -lt $full - 40)
+      if ($on) { Check "centerlast mode $mode full lines stay stretched" ($full -gt 550) ($l[0] -join '-') }
+      $d.Close(0)
+    }
   }
-  Check 'centerlast Word alone stretches the last line' (-not $see[0]) ''
-  Check 'centerlast last line stands as a centered one' $see[1] ''
+  foreach ($mode in 15, 14) {
+    Check "centerlast mode $mode Word alone stretches the last line" ($see["0 $mode"] -eq $false) ''
+    Check "centerlast mode $mode last line stands as a centered one" ($see["1 $mode"] -eq $true) ''
+  }
 }
 function Test-Gap($w, $wpid) {
   $d = $w.Documents.Add()
@@ -175,6 +198,7 @@ function Test-Hangwin($w, $wpid) {
     @{ name = 'English, 1 line'; k = 1; rtl = $false; text = 'Beginning ' + ('word ' * 75).Trim() }
     @{ name = 'English, 2 lines'; k = 2; rtl = $false; text = 'Beginning ' + ('word ' * 75).Trim() }
     @{ name = 'Hebrew, 1 line'; k = 1; rtl = $true; text = "$first " + ("$word " * 75).Trim() }
+    @{ name = 'English, 1 line, mode 14'; k = 1; rtl = $false; mode = 14; text = 'Beginning ' + ('word ' * 75).Trim() }
     @{ name = 'plain hanging indent'; k = 0; rtl = $false; text = 'Beginning ' + ('word ' * 75).Trim() })
   function Width($p) {   # start of the paragraph -> after its first space, pt
     $a = $p.Range; $a.Collapse(1); $b = $p.Range; $b.Collapse(1); [void]$b.MoveUntil(' '); [void]$b.Move()
@@ -191,7 +215,7 @@ function Test-Hangwin($w, $wpid) {
   function Is($s, $px, $k) { $s.Count -ge 4 -and -not (1..($s.Count - 1) | Where-Object { [Math]::Abs($s[$_] - $(if ($_ -le $k) { $px } else { 0 })) -gt 4 }) }
   $on = 0
   foreach ($q in $paras) {
-    $d = $w.Documents.Add(); $d.Content.Text = $q.text; $p = $d.Paragraphs.Item(1); $w.ActiveWindow.View.Type = 3
+    $d = $w.Documents.Add(); if ($q.mode) { $d.SetCompatibilityMode($q.mode) }; $d.Content.Text = $q.text; $p = $d.Paragraphs.Item(1); $w.ActiveWindow.View.Type = 3
     $p.Format.ReadingOrder = $(if ($q.rtl) { 0 } else { 1 }); $p.Format.Alignment = 3
     # as typed Hebrew: runs marked right-to-left (text put in through the object model is not, on an English machine)
     if ($q.rtl) { $p.Range.Select(); $w.Selection.RtlRun() }
