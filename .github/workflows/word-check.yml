@@ -73,7 +73,7 @@ jobs:
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,hangwin,vjust'; name = '365-current';    channel = 'Current';           product = 'O365ProPlusRetail' }
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,hangwin,vjust'; name = '365-monthly';    channel = 'MonthlyEnterprise'; product = 'O365ProPlusRetail' }
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,hangwin,vjust'; name = '365-semiannual'; channel = 'SemiAnnual';        product = 'O365ProPlusRetail' }
-            @{ hooks = 1; cases = 'hebnum,centerlast,gap,vjust'; name = '2024';           channel = 'PerpetualVL2024';   product = 'ProPlus2024Volume' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,vjust'; name = '2024';           channel = 'PerpetualVL2024';   product = 'ProPlus2024Volume' }
             # the editions sold in shops: the same Word 2024 by name, but on the Current channel
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,hangwin,vjust'; name = '2024-home';      channel = 'Current';           product = 'Home2024Retail' }
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,hangwin,vjust'; name = '2024-pro';       channel = 'Current';           product = 'ProPlus2024Retail' })
