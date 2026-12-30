@@ -1035,3 +1035,6 @@ After that run (the user's decisions, 2026-12-30) - NOT YET RUN IN WORD:
 - New checks: layered and first in the strip; the selector is there; the free width; no black flash while the pane opens and is widened.
 - New editions in the workflow: 365 Personal / Family and Business, 2024 Home & Business, 2021 Home & Student and Pro Plus retail, 2019 and 2016 the
   same way (their product names are not on Microsoft's list for the installer).
+
+- The final bar (app 211b377d7, one method in every Word, painted at once when placed) - VERIFIED: 25 of 25 jobs, 32-bit and 64-bit, 365 and 2016 to 2024,
+  0 failed; 838 checks a job, 771 in 2016 (run 52732935608, setup from release test 52729071158).
