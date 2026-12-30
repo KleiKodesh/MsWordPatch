@@ -238,7 +238,7 @@ foreach ($c in $Case) {
     }
     $w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0
     $wpid = Get-OwnWordPid $w; $m = (Get-Process -Id $wpid).MainModule.FileName; Write-Host "Word $($w.Build) pid $wpid $m"
-    if (($m -match 'Program Files \(x86\)') -ne ($Bits -eq '32')) { throw "this Word is not $Bits-bit" }
+    if ((Get-WordBits $wpid) -ne $Bits) { throw "this Word is not $Bits-bit" }
     # what is on the screen after 1, 2, 3 minutes, to see what a Word that hangs waits for
     $eye = Start-Job -ArgumentList "$Out\screen-$c" { param($o) Add-Type -AssemblyName System.Drawing, System.Windows.Forms
       foreach ($i in 1..3) { Start-Sleep 60; $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $r.Width, $r.Height
