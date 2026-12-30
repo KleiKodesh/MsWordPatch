@@ -893,6 +893,22 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
 
 ---
 
+## 8. 64-bit Word: the patches were tied to one build - VERIFIED statically (2026-12-30)
+The 64-bit patches were written on 16.0.20625.20174, with exact bytes or fixed RVAs. Looked for in the 64-bit DLLs of today's builds:
+| | 20625.20254 / .20262 | 20729.20116 (365 Current, retail 2024) | 17932.21236 (LTSC 2024) |
+|---|---|---|---|
+| hebnum | found | found | formatter has another prologue: off |
+| ftnlay, column gap | found | found | off |
+| ftnlay, run-in | off (call targets inside the signature) | off | off |
+| vjfix | found | only K found: off | off |
+| centerlast, hangwin | off (fixed RVAs) | off | off |
+Off = nothing is written, Word stays as it is.
+Fix: `Native64\hook64.h` (the twin of hook32.h: signatures with wildcards, exactly one match, a 5-byte jump) used by every patch.
+LTSC 2024 x64 has the same shape as its 32-bit one (section 3): no GetCaFromCmnmseg, AtSegmentEnd 36fca0; the DOD's kind +390, the notes' PLC +414;
+segment: DOD +10, depth +18, flags +1c; client flags +18. Resolution of the column gap +308 / +30c (365: +140 / +144).
+In all five builds vjfix's K is called from E only, so K and FsQuerySectionDetails are hooked whole, as in 32-bit.
+In real Word: not run yet when this was written.
+
 # Case 7: our title bar on Word task panes, every Word version
 
 Question: does the bar of the add-in (KleiKodeshVsto, OfficePaneChrome\OfficeTitleStrip.cs) work in every Word that can be installed,
