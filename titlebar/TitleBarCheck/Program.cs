@@ -557,7 +557,8 @@ namespace TitleBarCheck
             Step("close", () =>
             {
                 int from = Word.Log().Length;
-                Win.Click(Pane.Mid(Bar("close").Box(4, _rtl)));
+                var x = Bar("close").Box(4, _rtl);                // its outermost corner: ours too, not Office's own X under it ("two panes" clicks the middle)
+                Win.Click(new Point(_rtl ? x.Left : x.Right - 1, x.Top));
                 Report.Check("close: the pane is closed for good", Bars(0).Count == 0 && Logged(from, "side pane closed; 0 left"));
                 Open();
                 Verify("opened again after X", Bar("opened again after X"), Stock());
