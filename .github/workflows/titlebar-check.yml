@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: 'Versions, comma separated: 365-current, 365-monthly, 365-semiannual, 2024, 2021, 2019, 2016, 2024-retail, 2024-home (empty = all)'
+        description: 'Versions, comma separated: 365-current, 365-monthly, 365-semiannual, 2024, 2021, 2019, 2016, 2024-retail, 2024-home, 365-family, 365-business, 2024-business, 2021-home, 2021-retail, 2019-home, 2019-retail, 2016-home (empty = all)'
         default: ''
       bits:
         description: '32, 64 or both'
@@ -65,7 +65,16 @@ jobs:
             @{ name = '2016';           channel = 'Current';           product = 'ProPlusRetail';     version = '' }
             # other editions of a version above, one bitness each: the same Office files, so the same result is expected
             @{ name = '2024-retail';    channel = 'Current';           product = 'ProPlus2024Retail'; version = ''; one = '32' }
-            @{ name = '2024-home';      channel = 'Current';           product = 'Home2024Retail';    version = ''; one = '64' })
+            @{ name = '2024-home';      channel = 'Current';           product = 'Home2024Retail';    version = ''; one = '64' }
+            @{ name = '365-family';     channel = 'Current';           product = 'O365HomePremRetail'; version = '' }                 # Personal and Family
+            @{ name = '365-business';   channel = 'Current';           product = 'O365BusinessRetail'; version = ''; one = '64' }
+            @{ name = '2024-business';  channel = 'Current';           product = 'HomeBusiness2024Retail'; version = ''; one = '32' }
+            @{ name = '2021-home';      channel = 'Current';           product = 'HomeStudent2021Retail'; version = ''; one = '64' }
+            @{ name = '2021-retail';    channel = 'Current';           product = 'ProPlus2021Retail'; version = ''; one = '32' }
+            # not on Microsoft's list of product names for the installer (nor is 2016's ProPlusRetail, which it takes)
+            @{ name = '2019-home';      channel = 'Current';           product = 'HomeStudent2019Retail'; version = ''; one = '64' }
+            @{ name = '2019-retail';    channel = 'Current';           product = 'ProPlus2019Retail'; version = ''; one = '32' }
+            @{ name = '2016-home';      channel = 'Current';           product = 'HomeStudentRetail'; version = ''; one = '64' })
           $only = @($env:ONLY -split ',' | ForEach-Object Trim | Where-Object { $_ })
           $v = @(foreach ($a in $all) { if ($only -and $a.name -notin $only) { continue }; foreach ($b in '64', '32') { if ($env:BITS -in 'both', $b -and $a.one -in $null, $b) { $a + @{ bits = $b } } } })
           if (-not $v) { throw "no version '$env:ONLY' $env:BITS" }
