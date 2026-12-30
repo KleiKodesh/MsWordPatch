@@ -10,7 +10,7 @@ on:
         description: 'KleiKodeshProject branch or commit with the native code'
         default: 'master'
       only:
-        description: 'One version only: 365-current, 365-monthly, 365-semiannual, 2024 (= LTSC), 2024-home, 2024-pro; several with commas (empty = all)'
+        description: 'One version only: 365-current, 365-monthly, 365-semiannual, 2024 (= LTSC), 2024-home, 2024-pro, 2021 (= LTSC), 2021-pro, 2021-home, 2019 (= volume), 2019-pro, 2019-home, 2016-pro, 2016-home; several with commas (empty = all)'
         default: ''
       bits:
         description: '32, 64 or both'
@@ -88,7 +88,16 @@ jobs:
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2024';           channel = 'PerpetualVL2024';   product = 'ProPlus2024Volume' }
             # the editions sold in shops: the same Word 2024 by name, but on the Current channel
             @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2024-home';      channel = 'Current';           product = 'Home2024Retail' }
-            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2024-pro';       channel = 'Current';           product = 'ProPlus2024Retail' })
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2024-pro';       channel = 'Current';           product = 'ProPlus2024Retail' }
+            # older: 2021 and 2019 = volume (LTSC), a build of their own
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2021';           channel = 'PerpetualVL2021';   product = 'ProPlus2021Volume' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2021-pro';       channel = 'Current';           product = 'ProPlus2021Retail' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2021-home';      channel = 'Current';           product = 'HomeStudent2021Retail' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2019';           channel = 'PerpetualVL2019';   product = 'ProPlus2019Volume' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2019-pro';       channel = 'Current';           product = 'ProPlus2019Retail' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2019-home';      channel = 'Current';           product = 'HomeStudent2019Retail' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2016-pro';       channel = 'Current';           product = 'ProPlusRetail' }
+            @{ hooks = 3; cases = 'hebnum,centerlast,gap,runin,fntable,hangwin,vjust'; name = '2016-home';      channel = 'Current';           product = 'HomeStudentRetail' })
           $v = @($all | Where-Object { -not $env:ONLY -or $_.name -in ($env:ONLY -split ',') })
           $v = @(foreach ($b in '32', '64') { if ($env:BITS -in 'both', $b) { foreach ($a in $v) { $a + @{ bits = $b; arch = if ($b -eq '32') { 'x86' } else { 'x64' } } } } })
           if (-not $v) { throw "no version '$env:ONLY'" }
