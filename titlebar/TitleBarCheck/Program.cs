@@ -189,6 +189,35 @@ namespace TitleBarCheck
         }
 
         /// <summary>Our bars in a window (zero: any), once there are n and they stand still.</summary>
+        /// <summary>
+        /// Looks at our bar on the screen all the time while the action runs and 1.5 s after it: a flash of black (the theme is
+        /// light in these steps), and how long after it came its buttons are seen. A layered window is empty until it is painted.
+        /// </summary>
+        static void Watching(string stage, Action act)
+        {
+            bool stop = false; int looks = 0, dark = 0, worst = 0; long painted = -1; var came = new Stopwatch(); Bitmap picture = null;
+            var eye = Task.Run(() =>
+            {
+                while (!Volatile.Read(ref stop))
+                {
+                    try
+                    {
+                        var p = Pane.Ours(_w.Pid).FirstOrDefault();
+                        if (p == null) { Thread.Sleep(5); continue; }
+                        if (!came.IsRunning) came.Start();
+                        var px = new Pixels(p.BarR); looks++;
+                        int black = px.Share(p.BarR, 0x000000);
+                        if (black > 30) { dark++; if (black > worst) { worst = black; picture?.Dispose(); picture = Win.Shot(Rectangle.Inflate(p.BarR, 20, 20)); } }
+                        if (painted < 0 && px.Ink(p.Box(3, _rtl), px.Common(p.BarR), out _) > 5) painted = came.ElapsedMilliseconds;
+                    }
+                    catch { }                                               // the pane went away while we looked
+                }
+            });
+            try { act(); Thread.Sleep(1500); } finally { Volatile.Write(ref stop, true); eye.Wait(5000); }
+            Report.Check(stage + ": no black flash of our bar", looks > 5 && dark == 0, looks + " looks, " + dark + " black, at worst " + worst + "%; buttons seen " + painted + " ms after the bar came");
+            if (picture != null) { picture.Save(System.IO.Path.Combine(Report.Folder, stage.Replace(' ', '-') + "-black-flash.png")); picture.Dispose(); }
+        }
+
         static List<Pane> Bars(int n, IntPtr root = default, int ms = 8000)
         {
             List<Pane> now = null; string last = null; var still = Stopwatch.StartNew();
@@ -282,6 +311,8 @@ namespace TitleBarCheck
             Report.Check(stage + ": only the selector beside the buttons", groups.Count == 1 && (_rtl ? o.BarR.Right - groups[0].Right : groups[0].Left - o.BarR.Left) < o.Px(24), "ink at " + string.Join(" ", groups.Select(g => (g.Left - o.BarR.Left) + "-" + (g.Right - o.BarR.Left))) + " of " + o.BarR.Width);
             int free = groups.Count == 0 ? rest.Width : _rtl ? groups[0].Left - hide.Right : hide.Left - groups[groups.Count - 1].Right;
             Report.Check(stage + ": a button's width is free to drag by", free >= o.Px(32), free + " px of bar " + o.BarR.Width);
+            // the selector never goes away: its icon at least is there, whatever the width
+            Report.Check(stage + ": the selector is there", groups.Count > 0, groups.Count + " groups of ink");
             int stray = 0;
             foreach (var gap in _rtl ? new[] { (o.BarR.Left + o.Px(9), close.Left), (close.Right, pop.Left), (pop.Right, hide.Left) } : new[] { (hide.Right, pop.Left), (pop.Right, close.Left) })
                 if (gap.Item2 > gap.Item1) stray += px.Ink(Rectangle.FromLTRB(gap.Item1, o.BarR.Top + 2, gap.Item2, o.BarR.Bottom), back, out _, 12);
@@ -362,7 +393,7 @@ namespace TitleBarCheck
             if (!Step("both panes open", () =>
             {
                 Word.Try(() => (long)_w.AddIn(StockId).Show(0, 420));
-                Open(); o = Docked("opened"); s = Stock();
+                Watching("opening", Open); o = Docked("opened"); s = Stock();
                 if (s == null) Report.Check("stock pane found", false, "its strip was not found");
                 Report.Shot("opened");
                 Verify("opened", o, s);
@@ -457,7 +488,8 @@ namespace TitleBarCheck
                     int edge = stock ? p.StripR.Right : p.StripR.Left, y = p.WorkR.Top + p.WorkR.Height / 2, dir = stock ? 1 : -1;
                     foreach (int d in new[] { 0, 2, -2, 4, -4, 7, -7 })
                     {
-                        Win.Drag(new Point(edge + d, y), new Point(edge + d + dir * 90, y), 20);
+                        void Pull() => Win.Drag(new Point(edge + d, y), new Point(edge + d + dir * 90, y), 20);
+                        if (stock) Pull(); else Watching("widening " + d, Pull);
                         Thread.Sleep(700);
                         var q = stock ? Stock() : Bars(1).FirstOrDefault();
                         now = q?.StripR.Width ?? -1;

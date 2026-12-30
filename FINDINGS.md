@@ -938,9 +938,9 @@ The everyday checks with each, 365 Current 64-bit only (run 52633455412), done a
 Checks per job; builds as in section 1. Live scale change included. The proof rounds "as the add-in made it": 10 of 10 in each job.
 
 What was changed (OfficeTitleStrip.cs):
-- 365: where a visible window of Office's own lies over the title area, our bar becomes layered (alpha 255) and goes to the front. Decided by what
-  is there, not by version; the other Words keep a plain window. Looked for at each fit, at each paint of the strip and when a window is created in it:
-  Office moves one and the same title window from strip to strip (windows.log), and the strip gets no create message for that.
+- 365: where a visible window of Office's own lies over the title area, our bar became layered (alpha 255) and went to the front; the other Words
+  kept a plain window in this run. Looked for at each fit, at each paint of the strip and when a window is created in it: Office moves one and the
+  same title window from strip to strip (windows.log), and the strip gets no create message for that. SINCE CHANGED, see below.
 - Size: fitted again when the pane's content is laid out (Office sizes the strip first), with the scale of that moment.
 - Colour: under Office's title window the strip's middle holds an older colour (#262626 where Black is #181818, #666666 where Dark Gray is #525252;
   who left it there: not proven). There the strip's edges beside the pane are read. Found by run 52668355429.
@@ -965,3 +965,14 @@ and Office's own X is not in its middle: our boxes keep the full height, so that
 - Close, pop-out and hide lit up under the mouse in every job, after 16-79 ms; in one job (365 Semi-Annual 64) after 101-648 ms. The older test
   looked once, after 200 ms: so slow machines may explain the misses of section 5, not proven. The unpainted bar was not seen again.
 - Still not tested: section 6; Windows 10 (the machines are Windows Server 2025); a first pane that opens partly off the screen in Black.
+
+After that run (the user's decisions, 2026-12-30) - NOT YET RUN IN WORD:
+- One method in every Word: the bar is always layered and always kept in front, and its colour is always read at the strip's edges. No search for
+  Office's title window any more. Known before: forced so by the test, seen and mouse 5 of 5 rounds in each of the 16 jobs (run 52635248409); the edges
+  are 8 px on each side in all 554 fits recorded in run 52674067197 (100, 150, 175%, floating, docked left, Hebrew), and in all 394 pictures of Office's own stock
+  strip both have exactly the title's colour. If Windows refuses the layer, that pane keeps Office's own title, now in every Word.
+- The selector is as wide as what it shows and leaves a button's width (32 dip) free to drag the pane by. On a narrow pane it shrinks: title cut
+  short, then icon and arrow, then the icon alone; only then does the free space shrink. It never goes away.
+- New checks: layered and first in the strip; the selector is there; the free width; no black flash while the pane opens and is widened.
+- New editions in the workflow: 365 Personal / Family and Business, 2024 Home & Business, 2021 Home & Student and Pro Plus retail, 2019 and 2016 the
+  same way (their product names are not on Microsoft's list for the installer).
