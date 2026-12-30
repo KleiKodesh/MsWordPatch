@@ -279,6 +279,8 @@ namespace TitleBarCheck
             var rest = _rtl ? Rectangle.FromLTRB(hide.Right, o.BarR.Top + 2, o.BarR.Right - o.Px(9), o.BarR.Bottom) : Rectangle.FromLTRB(o.BarR.Left + o.Px(9), o.BarR.Top + 2, hide.Left, o.BarR.Bottom);
             var groups = px.Groups(rest, back, o.Px(24));
             Report.Check(stage + ": only the selector beside the buttons", groups.Count == 1 && (_rtl ? o.BarR.Right - groups[0].Right : groups[0].Left - o.BarR.Left) < o.Px(24), "ink at " + string.Join(" ", groups.Select(g => (g.Left - o.BarR.Left) + "-" + (g.Right - o.BarR.Left))) + " of " + o.BarR.Width);
+            int free = groups.Count == 0 ? rest.Width : _rtl ? groups[0].Left - hide.Right : hide.Left - groups[groups.Count - 1].Right;
+            Report.Check(stage + ": a button's width is free to drag by", free >= o.Px(32), free + " px of bar " + o.BarR.Width);
             int stray = 0;
             foreach (var gap in _rtl ? new[] { (o.BarR.Left + o.Px(9), close.Left), (close.Right, pop.Left), (pop.Right, hide.Left) } : new[] { (hide.Right, pop.Left), (pop.Right, close.Left) })
                 if (gap.Item2 > gap.Item1) stray += px.Ink(Rectangle.FromLTRB(gap.Item1, o.BarR.Top + 2, gap.Item2, o.BarR.Bottom), back, out _, 12);
