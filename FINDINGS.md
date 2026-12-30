@@ -966,7 +966,8 @@ and Office's own X is not in its middle: our boxes keep the full height, so that
   looked once, after 200 ms: so slow machines may explain the misses of section 5, not proven. The unpainted bar was not seen again.
 - Still not tested: section 6; Windows 10 (the machines are Windows Server 2025); a first pane that opens partly off the screen in Black.
 
-After that run (the user's decisions, 2026-12-30) - NOT YET RUN IN WORD:
+After that run (the user's decisions, 2026-12-30) - VERIFIED in all 25 jobs, 0 failures (run 52732935608, test afe4f332, setup from app commit
+211b377d, Release test run 52729071158): 838 checks each, 771 in the three 2016 jobs (no Black theme there):
 - One method in every Word: the bar is always layered and always kept in front, and its colour is always read at the strip's edges. No search for
   Office's title window any more. Known before: forced so by the test, seen and mouse 5 of 5 rounds in each of the 16 jobs (run 52635248409); the edges
   are 8 px on each side in all 554 fits recorded in run 52674067197 (100, 150, 175%, floating, docked left, Hebrew), and in all 394 pictures of Office's own stock
@@ -976,3 +977,11 @@ After that run (the user's decisions, 2026-12-30) - NOT YET RUN IN WORD:
 - New checks: layered and first in the strip; the selector is there; the free width; no black flash while the pane opens and is widened.
 - New editions in the workflow: 365 Personal / Family and Business, 2024 Home & Business, 2021 Home & Student and Pro Plus retail, 2019 and 2016 the
   same way (their product names are not on Microsoft's list for the installer).
+  All of them were installed and tested. 2019 retail and Home are the same build as 2016 (16.0.19127.21032), and 2021 retail and Home a newer one than
+  LTSC 2021 (16.0.20326.20498), with the look of 2024.
+- FOUND on the way (run 52722671258, setup from a8832451): until it is painted, a layered window shows what lies behind it, here Office's own title.
+  Seen once in 365 Semi-Annual 32-bit, over 0.5 s after hide and show; at opening in LTSC 2024 32-bit our buttons came 833 ms after the bar. The bar is now
+  painted at once when it is placed (Control.Update). After it: 45-96 ms at opening, 32-95 ms shown again, 13-39 ms widened, in all 25 jobs. The late
+  painting was rare, so one clean run makes it likely, not certain, that it is gone.
+- Still not tested: Word 2013, 2016's first build, an activated or signed-in Word, Windows 10, 200% scaling, several screens, touch; the editions Standard,
+  Professional and Word alone.
