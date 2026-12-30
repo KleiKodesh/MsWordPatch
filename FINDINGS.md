@@ -963,6 +963,15 @@ An edition is only a name: what counts is the build. Builds the installer gives 
 - Word 2013 installs in Actions with its own deployment tool (`word-check.yml`, 2013-pro). The 2016 volume edition (MSI): no public
   source to install it from found.
 
+## 10. Weekly check of Word 365 (user, 2026-12-30) - VERIFIED (runs 52837907638, 52840160225)
+- word-check.yml runs by itself on Sundays: 365 in Beta, Preview, Current, Monthly, Semi-Annual, 32 and 64-bit; the real tests, then `tools/builds/symcheck.py`: the functions the
+  patches need by their names in Microsoft's symbols, against our signatures. LOST = no signature fits; its place and a new signature are printed. A failure opens an issue
+  here (or adds a comment to the open one).
+- Symbols exist for wwlib and mso of 20625, 20729 and Beta 20827; none for mspts70 (vjfix) and none for LTSC 2024.
+- **Beta 16.0.20827.20000, OBSERVED: needs new rows.** hebnum works; centerlast, hangwin, vjfix off in both; ftnlay off in 32-bit, in 64-bit only the column gap works. No crash.
+  Lost functions and new signatures: issue 1. All released channels: 0 failed.
+- Beta's package on the CDN has an empty manifest (getdlls.py cannot take single DLLs from it); the installer works.
+
 # Case 7: our title bar on Word task panes, every Word version
 
 Question: does the bar of the add-in (KleiKodeshVsto, OfficePaneChrome\OfficeTitleStrip.cs) work in every Word that can be installed,
