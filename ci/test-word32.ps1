@@ -2,7 +2,7 @@
 # with the patch, so a check that would pass without the patch is seen. Exit 1 when a case fails.
 # -AddIn: nothing is injected; the installed Klei Kodesh add-in is switched on in the running Word and loads its own patches,
 # with the settings its pane would have saved. The case 'startup' is an ordinary start of Word with the add-in on.
-param([string]$Dll = 'dll', [string]$Out = 'out', [string[]]$Case = @('hebnum', 'centerlast', 'gap', 'runin', 'hangwin'), [int]$Hooks = 3, [switch]$AddIn)
+param([string]$Dll = 'dll', [string]$Out = 'out', [string[]]$Case = @('hebnum', 'centerlast', 'gap', 'runin', 'hangwin', 'vjust'), [int]$Hooks = 3, [switch]$AddIn)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = Split-Path $PSScriptRoot; if (-not $AddIn) { $Dll = (Resolve-Path $Dll).Path }
@@ -176,10 +176,25 @@ function Test-Hangwin($w, $wpid) {
   }
 }
 
+# Vertical "Justified", Hebrew, two columns, footnotes (vjust\bug.docx): Word alone runs a full column into its footnotes.
+function Test-Vjust($w, $wpid) {
+  function Gaps($tag) {
+    $f = "$Out\vjust-$tag.docx"; Copy-Item "$root\vjust\bug.docx" $f; $d = $w.Documents.Open($f); $d.Repaginate(); $d.SaveAs2([string]"$Out\vjust-$tag.pdf", 17); $d.Close(0)
+    $l = @(python "$root\ci\vjgaps.py" "$Out\vjust-$tag.pdf"); $l | ForEach-Object { Write-Host "  $tag $_" }; [int]($l[-1] -replace '\D') }
+  $a = Gaps 'word'; Check 'vjust Word alone runs into the footnotes' ($a -gt 0) "$a columns"
+  if ($AddIn) { Set-Pane @{ VjMode = 1 }; Connect-AddIn $w $wpid 'vjfix.dll' }
+  else { Inject $wpid 'vjfix.dll'; $r = Remote $wpid 'vjfix.dll' VjFixRemote 1; Check 'vjust hooks installed' ($r -band 1) $r }
+  $b = Gaps 'patch'; Check 'vjust no column runs into the footnotes' ($b -eq 0) "$b columns"
+  if (-not $AddIn) {
+    $r = Remote $wpid 'vjfix.dll' VjFixRemote 0; Check 'vjust bands mirrored' (($r -shr 16) -gt 0) ($r -shr 16)
+    $c = Gaps 'off'; Check 'vjust switched off: as Word alone' ($c -eq $a) "$c columns"
+  }
+}
+
 # An ordinary start with everything on: Word itself loads the add-in, the add-in its patches.
 function Test-Startup($w, $wpid) {
   $a = Get-AddIn $w; Check 'startup add-in is on by itself' ([bool]$a.Connect) ''
-  foreach ($f in 'hebnum.dll', 'centerlast.dll', 'ftnlay.dll', 'hangwin.dll') { Check-Module $wpid $f }
+  foreach ($f in 'hebnum.dll', 'centerlast.dll', 'ftnlay.dll', 'hangwin.dll', 'vjfix.dll') { Check-Module $wpid $f }
   $d = $w.Documents.Add(); $f = $d.Fields.Add($d.Range(0, 0), -1, '= 400 \* hebrew1', $false)
   Check 'startup 400 in Hebrew' ($f.Result.Text -ceq [string][char]0x05EA) (HexOf $f.Result.Text)
 }
