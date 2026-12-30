@@ -856,11 +856,28 @@ Switch shipped first: "VjFixEnabled" (KleiKodesh f1ec730bd), checkbox in the col
 - 2026-12-30: through the installed add-in (test setup, run 52708098902 of the app repo), each DLL loaded once from its x86 folder,
   0 failed in all six: 365 Current (run 52711010248), Monthly, Semi-Annual, 2024 LTSC, Home, Pro (run 52712090863).
 
-## 5. Vertical justify in 32-bit mspts70 (case 5) - static; see section 4 for the test
+## 5. Vertical justify in 32-bit mspts70 (case 5)
 - FsQuerySectionDetails is an export; the band function K is `55 8B EC 53 8B DA 56 57 8B F9 8B 0B 39 4B 04 75 ?? 6A 1E 5A E8`,
   `__fastcall`(ctx, list, shift, rect*), called by E only (4 sites in 365, 5 in 2024). E = `__fastcall`(ctx, dir, info, ..), info as in
   64-bit with 4-byte pointers. RVAs (E / K): 20625 28B6 / 9216E, 20729 41E20 / 8770F, 17932 80DA1 / 81EE4. The three are hooked whole.
 - New x86 DLLs need `/EXPORT:Name=_Name@n`: without it GetProcAddress does not find the name (runs 52712345113, 52712958058).
+
+- In Word, 2026-12-30, injected (runs 52718296243, 52718282577): `vjust\bug.docx` in 365 Current, Monthly and LTSC 2024. Word alone: page 4,
+  right column, the text runs 3 pt into the footnotes. With the patch no column does; switched off, as Word alone. 222 bands mirrored.
+- `ci\vjgaps.py` measures it. pymupdf 1.28.2 is the version with a 32-bit wheel; without one pip compiles it for a quarter of an hour.
+
+## 6. Hanging window in 32-bit Word (case 4) - VERIFIED injected, 365 Current and Monthly (run 52719353863)
+- One and two window lines, English and Hebrew, a changed first word (the window follows, the stored indent stays), a plain hanging indent
+  untouched, closed documents forgotten. LTSC 2024: none of the patterns match, the patch stays inactive there (not ported).
+- Text put in through the object model on an English machine is not marked right-to-left. A Hebrew first word is then a nested run
+  (depth 2), and the window keeps the stored width instead of following. Typed Hebrew is marked; the test uses Selection.RtlRun.
+- In Hebrew, Information(5) after the first space is about a space (5 px at 100 dpi) off from where the second word is drawn; the window
+  is where the word is drawn. The test measures the picture there.
+
+## 7. A table inside a footnote, Word 2024 LTSC - bug found in review, VERIFIED, fixed
+- 1594A5 is asked about table cells too (depth [seg+10] > 0, flags 200h / 400h at [seg+14]) and then takes the end from the cell caches.
+  The run-in hook gave it the note's end: every cell was drawn again after the first (22 lines instead of 12, run 52719237667).
+  The hook now touches only what Word itself answers from the note: as Word alone (run 52719256481). Test case `fntable`.
 
 ---
 
