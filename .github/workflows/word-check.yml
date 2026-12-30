@@ -49,6 +49,7 @@ jobs:
         shell: cmd
         run: |
           call KleiKodeshVsto\DocDesign\DocDesignTaskPane\Native64\build64.cmd || exit /b 1
+          cd /d "%GITHUB_WORKSPACE%"
           mkdir x64
           for %%d in (HebrewNumbering CenterLastLinePatch FootnoteLayout HangingWindowPatch VerticalJustifyPatch) do copy KleiKodeshVsto\DocDesign\DocDesignTaskPane\%%d\native\*.dll x64\ || exit /b 1
       - uses: actions/checkout@v4
