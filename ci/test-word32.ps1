@@ -2,7 +2,7 @@
 # with the patch, so a check that would pass without the patch is seen. Exit 1 when a case fails.
 # -AddIn: nothing is injected; the installed Klei Kodesh add-in is switched on in the running Word and loads its own patches,
 # with the settings its pane would have saved. The case 'startup' is an ordinary start of Word with the add-in on.
-param([string]$Dll = 'dll', [string]$Out = 'out', [string[]]$Case = @('hebnum', 'centerlast', 'gap', 'runin', 'hangwin', 'vjust'), [int]$Hooks = 3, [switch]$AddIn)
+param([string]$Dll = 'dll', [string]$Out = 'out', [string[]]$Case = @('hebnum', 'centerlast', 'gap', 'runin', 'fntable', 'hangwin', 'vjust'), [int]$Hooks = 3, [switch]$AddIn)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = Split-Path $PSScriptRoot; if (-not $AddIn) { $Dll = (Resolve-Path $Dll).Path }
@@ -131,6 +131,23 @@ function Test-Runin($w, $wpid) {
   Check 'run-in Word alone does not join them once' (-not (@($a | Where-Object { $_ -match 'Note1.*Note2' }).Count -eq 1 -and (& $count $a 2) -eq 1)) ''
   Check 'run-in notes 1 and 2 on one line' (@($b | Where-Object { $_ -match 'Note1.*Note2' }).Count -eq 1) ''
   Check 'run-in every note once' (-not (1..4 | Where-Object { (& $count $b $_) -ne 1 })) ''
+}
+
+# A table inside a footnote: its cells end where Word says, not where the note ends. The page must be as Word alone draws it.
+function Test-Fntable($w, $wpid) {
+  $d = $w.Documents.Add(); $d.Content.Text = 'Main text.'
+  foreach ($i in 1..3) { $e = $d.Content.End - 1; $f = $d.Footnotes.Add($d.Range($e, $e)); $f.Range.Text = "Note$i text." }
+  $r = $d.Footnotes.Item(2).Range; $r.InsertParagraphAfter(); $r = $d.Footnotes.Item(2).Range; $r.Collapse(0)
+  $t = $d.Tables.Add($r, 2, 2); $n = 0
+  foreach ($y in 1, 2) { foreach ($x in 1, 2) { $n++; $t.Cell($y, $x).Range.Text = "Cell$n one`rCell$n two" } }
+  Check 'fntable the table is in the footnote' ($d.StoryRanges.Item(2).Tables.Count -eq 1) ''
+  function Lines2($tag) { $d.Footnotes.Item(1).Range.InsertAfter('y'); $d.Repaginate(); $pdf = "$Out\fntable-$tag.pdf"; $d.SaveAs2([string]$pdf, 17)
+    python "$root\ci\notelines.py" $pdf | ForEach-Object { Write-Host "  $tag $_"; $_ -replace 'text\.y+', 'text.' } }
+  $a = @(Lines2 'word')
+  if ($AddIn) { Connect-AddIn $w $wpid 'ftnlay.dll' } else { $r = Remote $wpid 'ftnlay.dll' FtnLayRemote 0x10000; Check 'fntable run-in hook' (($r -band 2) -ne 0) $r }
+  $b = @(Lines2 'patch')
+  Check 'fntable every cell is drawn' (-not (1..4 | Where-Object { ($a -join ' ') -notmatch "Cell$_ two" })) ''
+  Check 'fntable as Word alone' (($a -join '|') -eq ($b -join '|')) "$($a.Count) / $($b.Count) lines"
 }
 
 # Window: line 1 full, the next k lines start under the end of the first word, the rest full again. Stored as a hanging indent
