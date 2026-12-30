@@ -20,7 +20,7 @@ on:
         default: ''
 
 concurrency:
-  group: word-check-${{ inputs.ref }}
+  group: word-check-${{ inputs.ref }}-${{ inputs.cases }}
   cancel-in-progress: true
 
 permissions:

@@ -179,7 +179,9 @@ function Test-Hangwin($w, $wpid) {
 # Vertical "Justified", Hebrew, two columns, footnotes (vjust\bug.docx): Word alone runs a full column into its footnotes.
 function Test-Vjust($w, $wpid) {
   function Gaps($tag) {
-    $f = "$Out\vjust-$tag.docx"; Copy-Item "$root\vjust\bug.docx" $f; $d = $w.Documents.Open($f); $d.Repaginate(); $d.SaveAs2([string]"$Out\vjust-$tag.pdf", 17); $d.Close(0)
+    # as the first tests of this patch did it (vjust\fixtest.ps1): read-only, pages counted, exported
+    $f = "$Out\vjust-$tag.docx"; Copy-Item "$root\vjust\bug.docx" $f; $d = $w.Documents.Open($f, $false, $true); Write-Host "  $tag opened"
+    Write-Host "  $tag pages $($d.ComputeStatistics(2))"; $d.ExportAsFixedFormat("$Out\vjust-$tag.pdf", 17); Write-Host "  $tag exported"; $d.Close(0)
     $l = @(python "$root\ci\vjgaps.py" "$Out\vjust-$tag.pdf"); $l | ForEach-Object { Write-Host "  $tag $_" }; [int]($l[-1] -replace '\D') }
   $a = Gaps 'word'; Check 'vjust Word alone runs into the footnotes' ($a -gt 0) "$a columns"
   if ($AddIn) { Set-Pane @{ VjMode = 1 }; Connect-AddIn $w $wpid 'vjfix.dll' }
@@ -209,10 +211,14 @@ foreach ($c in $Case) {
     }
     $w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0
     $wpid = Get-OwnWordPid $w; $m = (Get-Process -Id $wpid).MainModule.FileName; Write-Host "Word $($w.Build) pid $wpid $m"
+    # what is on the screen after 1, 2, 3 minutes, to see what a Word that hangs waits for
+    $eye = Start-Job -ArgumentList "$Out\screen-$c" { param($o) Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+      foreach ($i in 1..3) { Start-Sleep 60; $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $r.Width, $r.Height
+        [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $r.Size); $b.Save("$o-$i.png") } }
     $t = [Diagnostics.Stopwatch]::StartNew(); & "Test-$c" $w $wpid
     Check "$c Word still alive" ($null -ne (Get-Process -Id $wpid -ErrorAction SilentlyContinue)) "$([int]$t.Elapsed.TotalSeconds) s"
   } catch { Check $c $false "$_ $($_.ScriptStackTrace)" }
-  finally { if ($wpid) { Stop-Process -Id $wpid -Force -ErrorAction SilentlyContinue } }
+  finally { if ($eye) { Stop-Job $eye; Remove-Job $eye -Force; $eye = $null }; if ($wpid) { Stop-Process -Id $wpid -Force -ErrorAction SilentlyContinue } }
 }
 Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error' } -MaxEvents 5 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'WINWORD' } | ForEach-Object { Check 'crash in the event log' $false $_.Message }
 Write-Host "$script:bad failed"; exit [int]($script:bad -gt 0)
