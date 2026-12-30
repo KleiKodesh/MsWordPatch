@@ -919,12 +919,34 @@ An edition is only a name: what counts is the build. Builds the installer gives 
 |---|---|---|
 | 16.0.20729, 20625 | 365 (all plans and channels), 2024 retail (Home, Business, Pro) | done, 32 and 64 |
 | 16.0.17932 | 2024 LTSC | done, 32 and 64 |
-| 16.0.20326.20498 | 2021 retail (Home, Student, Pro) | to do |
-| 16.0.19127.21032 | 2019 and 2016 retail (Home, Student, Pro) | to do |
+| 16.0.20326.20498 | 2021 retail (Home, Student, Pro) | done, 32 and 64, injected; not yet through the add-in |
+| 16.0.19127.21032 | 2019 and 2016 retail (Home, Student, Pro) | done, 32 and 64, injected (2016 Pro); not yet through the add-in |
 | 16.0.14334.21116 | 2021 LTSC | to do |
 | 16.0.10417.20251 | 2019 volume | to do |
 | 16.0.5xxx (MSI) | 2016 volume; its files come in the monthly updates (Microsoft Update Catalog) | to do |
 | 15.0.5603.1000 | 2013 (channel 39168D7E-077B-48E7-872C-B232C3E72675 on the Office CDN) | to do |
+
+- App branch `wip/word-old` (2a4c5ee5c), not on master yet. Runs 52759510122 (centerlast, hangwin) and 52759623829 (hebnum, gap, runin, fntable,
+  vjust): Word 2021 Pro and 2016 Pro retail, 32 and 64-bit, 0 failed.
+- Getting the DLLs: `tools/builds/getdlls.py` reads the package's own manifest and takes only the DLLs. 16.0.20326.20498 has an empty
+  manifest: its DLLs were joined from the whole package. `tools/builds/sigtable.py`: every signature over every build.
+- No symbols at Microsoft for wwlib or mso of any older build looked at; functions are found by comparing with the known builds. How each was found:
+| | 20326 x86 | 20326 x64 | 19127 x86 | 19127 x64 |
+|---|---|---|---|---|
+| centerlast callback | 21d90b | 217a0 | 4e30d2 | 44d8f0 |
+| ApplyPapToLine / its legacy | 147b41 / 1b84b0 | 1264644 / 3add0 | 1c1b87 / none | 267474 / none |
+| LserrFetchPap / its last step (indents) | 4910a7 / 1a257c | 1264b28 / 307c0 | 1bbfc8 / 22bbc4 | 33f0d0 / 344900 |
+| LserrFetchRun / FormatLineCore | 1c5d39 / 711ab | 406d0 / 49fe4 | 1c41ab / 1beb3e | 1663d0 / e6b40 |
+| DOD::~DOD / Query | 295219 / 1b7290 | dec210 / 10e93c | 38e357 / 230e8a | 490260 / 1cc99c |
+| footnote column info | d5ab49 | bf2010 | bbf136 | db7820 |
+| AtSegmentEnd / GetCaFromCmnmseg | 232f1c / d5c19d | 21cba8 / b182c0 | 1a3592 / 1a67cf | 32f4d8 / 332740 |
+| vjfix E / K (mspts70) | 2ae7c / ad86d | 78844 / d5e84 | 532ea / a9b56 | ccec0 / cce1c |
+- 20326 has two sets of indents in the paraclient; Word's own getter says which one is in use. 20326 and 19127 have both AtSegmentEnd and
+  GetCaFromCmnmseg and choose at run time: both are hooked. 20326 x64: FsQuerySectionDetails is inlined where vjfix needs it, so the
+  direction is asked when Word asks for the section's column lists.
+- 14334 (2021 LTSC) and 10417 (2019 volume): the page layout is inside wwlib, there is no mspts70.dll. 2013 loads msptls.dll.
+- Word 2013 installs in Actions with its own deployment tool (`word-check.yml`, 2013-pro). The 2016 volume edition (MSI): no public
+  source to install it from found.
 
 # Case 7: our title bar on Word task panes, every Word version
 
