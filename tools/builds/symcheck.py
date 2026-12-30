@@ -18,6 +18,7 @@ def named(n):                                                         # how the 
     if '::~' in n: return re.compile(rf'\?\?1{n.split("::")[0]}@@')
     return re.compile(r'\?'+'@'.join(reversed(n.split('::')))+'@@')
 def rx(sig): return re.compile(b''.join(b'.' if x=='??' else re.escape(bytes([int(x,16)])) for x in sig.split()),re.S)
+def find(root,dll): return next((f for f in glob.glob(root+'/**/*',recursive=True) if os.path.basename(f).lower()==dll),None)
 class Dll:
     def __init__(s,fn):
         b=s.b=open(fn,'rb').read(); e=struct.unpack_from('<I',b,60)[0]; n,o=struct.unpack_from('<H',b,e+6)[0],struct.unpack_from('<H',b,e+20)[0]
@@ -45,16 +46,18 @@ class Dll:
         if open(f,'rb').read(12)!=b'Microsoft C/': return None
         subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'pub.py'),f,f+'.pub'],check=True,stdout=subprocess.DEVNULL)
         return sorted((int(x.split(' ',2)[0],16),x.split(' ',2)[2].strip()) for x in open(f+'.pub',encoding='utf-8'))
-    def signature(s,rva):                                             # addresses and the places of variables of Word left open; as long as it takes to be the only one
-        c=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64 if s.x64 else capstone.CS_MODE_32); c.detail=True; out=[]
-        for k,i in enumerate(c.disasm(s.at(rva,400),rva)):
-            x=['%02x'%q for q in i.bytes]; e=i.encoding
-            for o,n in ((e.disp_offset,e.disp_size),(e.imm_offset,e.imm_size)):
-                if o and n==4:
-                    v=struct.unpack_from('<I',i.bytes,o)[0]
-                    far=i.group(capstone.x86.X86_GRP_CALL) or i.group(capstone.x86.X86_GRP_JUMP) or (s.x64 and o==e.disp_offset and i.modrm&0xc7==5) or (not s.x64 and s.base<=v<s.base+s.size)
-                    if far: x[o:o+4]=['??']*4
-            out+=x
+    def cs(s): c=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64 if s.x64 else capstone.CS_MODE_32); c.detail=True; return c
+    def mask(s,i):                                                    # an instruction's bytes; addresses and the places of variables of Word left open
+        x=['%02x'%q for q in i.bytes]; e=i.encoding
+        for o,n in ((e.disp_offset,e.disp_size),(e.imm_offset,e.imm_size)):
+            if o and n==4:
+                v=struct.unpack_from('<I',i.bytes,o)[0]
+                if i.group(capstone.x86.X86_GRP_CALL) or i.group(capstone.x86.X86_GRP_JUMP) or (s.x64 and o==e.disp_offset and i.modrm&0xc7==5) or (not s.x64 and s.base<=v<s.base+s.size): x[o:o+4]=['??']*4
+        return x
+    def signature(s,rva):                                             # as long as it takes to be the only one
+        out=[]
+        for i in s.cs().disasm(s.at(rva,400),rva):
+            out+=s.mask(i)
             if len(out)>=40 and len(s.hits(' '.join(out)))==1: return ' '.join(out)
             if len(out)>160: break
         return None
@@ -62,7 +65,7 @@ def main():
     out=[]; lost=0
     with tempfile.TemporaryDirectory() as tmp:
         for dll in ('wwlib.dll','mso.dll'):
-            fn=next((f for f in glob.glob(root+'/**/*',recursive=True) if os.path.basename(f).lower()==dll),None)
+            fn=find(root,dll)
             if not fn: out.append(f'- {dll}: not found'); continue
             d=Dll(fn); a='x64' if d.x64 else 'x86'; P=d.names(tmp); out.append(f'**{dll} {d.version} {a}**\n')
             if P is None: out.append('No symbols at Microsoft for this build.\n'); continue

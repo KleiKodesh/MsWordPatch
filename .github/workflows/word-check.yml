@@ -4,7 +4,9 @@
 name: Patches in real Word
 
 # Once a week by itself: 365 in every channel, Preview and Beta too, which show a new Word weeks before most users get it. When something
-# fails it opens an issue here, with what Microsoft's symbols say about each function the patches need (tools/builds/symcheck.py).
+# fails it opens an issue here, with what Microsoft's symbols say about each function the patches need (tools/builds/symcheck.py), and tries
+# to fix it: autofix.py writes new rows for the .c files, a second run (input autofix) builds and tests them in the same Words, and its result
+# goes to the issue: the whole change if every test passed. Nothing is put into the add-in by itself.
 on:
   schedule:
     - cron: '17 5 * * 0'       # Sunday morning in Israel
@@ -30,12 +32,15 @@ on:
         description: 'Open an issue when something fails, as the weekly run does'
         type: boolean
         default: false
+      autofix:
+        description: 'By itself: the id of the run whose attempt at a fix (autofix.py) is built and tested'
+        default: ''
 
 env:
   WEEKLY: '365-beta,365-preview,365-current,365-monthly,365-semiannual'
 
 concurrency:
-  group: word-check-${{ inputs.ref }}-${{ inputs.cases }}-${{ inputs.only }}-${{ inputs.bits }}
+  group: word-check-${{ inputs.autofix }}-${{ inputs.ref }}-${{ inputs.cases }}-${{ inputs.only }}-${{ inputs.bits }}
   cancel-in-progress: true
 
 permissions:
@@ -54,6 +59,19 @@ jobs:
           ref: ${{ inputs.ref || 'master' }}
           persist-credentials: false
           sparse-checkout: KleiKodeshVsto/DocDesign/DocDesignTaskPane
+      - uses: actions/checkout@v4
+        with: { path: tests, persist-credentials: false }
+      - name: The attempt at a fix
+        if: inputs.autofix != ''
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}', FROM: '${{ inputs.autofix }}' }
+        run: |
+          gh run download "$FROM" --repo "$GITHUB_REPOSITORY" --pattern 'result-365*' --dir r
+          python -X utf8 tests/tools/builds/autofix.py apply KleiKodeshVsto/DocDesign/DocDesignTaskPane r/*/autofix.json
+          mkdir fix; git diff -- KleiKodeshVsto/DocDesign/DocDesignTaskPane > fix/autofix.diff; test -s fix/autofix.diff
+      - uses: actions/upload-artifact@v4
+        if: inputs.autofix != ''
+        with: { name: autofix, path: fix }
       - name: Build the patches (one DLL for 32-bit, one for 64-bit Word) and their unit tests
         shell: cmd
         run: |
@@ -62,8 +80,6 @@ jobs:
           cd /d "%GITHUB_WORKSPACE%\KleiKodeshVsto\DocDesign\DocDesignTaskPane"
           python HebrewNumbering\native\unittest.py || exit /b 1
           python VerticalJustifyPatch\native\unittest.py || exit /b 1
-      - uses: actions/checkout@v4
-        with: { path: tests, persist-credentials: false }
       - name: The add-in's loader in a 32-bit process
         shell: cmd
         run: C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\ci\test-loader.ps1 -Src KleiKodeshVsto\DocDesign\DocDesignTaskPane
@@ -174,6 +190,12 @@ jobs:
           New-Item -ItemType Directory -Force out | Out-Null
           python -X utf8 tools/builds/symcheck.py app/KleiKodeshVsto/DocDesign/DocDesignTaskPane $office out/symbols.md; if ($LASTEXITCODE) { exit 1 }
           Get-Content out/symbols.md -Encoding utf8 >> $env:GITHUB_STEP_SUMMARY
+      - name: An attempt at a fix
+        if: failure() && startsWith(matrix.v.name, '365') && inputs.autofix == ''
+        timeout-minutes: 8
+        run: |
+          $office = "C:\Program Files${{ matrix.v.bits == '32' && ' (x86)' || '' }}\Microsoft Office\root"
+          python -X utf8 tools/builds/autofix.py app/KleiKodeshVsto/DocDesign/DocDesignTaskPane $office out/autofix.json; if ($LASTEXITCODE) { exit 1 }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -187,22 +209,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      actions: write             # GitHub stops the weekly run after 60 days without a commit: enabling it again starts the count anew (GitHub's API)
+      actions: write             # GitHub stops the weekly run after 60 days without a commit: enabling it again starts the count anew (GitHub's API); and to start the run that tests a fix
       contents: read
       issues: write
     env: { GH_TOKEN: '${{ github.token }}', R: '${{ github.repository }}', RUN: '${{ github.run_id }}' }
     steps:
       - run: gh api -X PUT "repos/$R/actions/workflows/word-check.yml/enable"
       - name: Issue
-        if: contains(needs.*.result, 'failure')
+        if: contains(needs.*.result, 'failure') || inputs.autofix != ''
+        env: { FIXING: '${{ inputs.autofix }}', OK: "${{ needs.build.result == 'success' && needs.word.result == 'success' }}", REF: "${{ inputs.ref || 'master' }}", ONLY: "${{ github.event_name == 'schedule' && env.WEEKLY || inputs.only }}", BITS: "${{ inputs.bits || 'both' }}", CASES: '${{ inputs.cases }}' }
         run: |
           gh run download "$RUN" --repo "$R" --pattern 'result-365*' --dir r || true
           title='The Word patches need work for a new Word 365'
+          failed() { gh api "repos/$R/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | "- " + .name + ": " + ([.steps[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .name] | join(", "))'; }
+          if [ -n "$FIXING" ]; then
+            gh run download "$RUN" --repo "$R" --name autofix --dir fix || true
+            if [ "$OK" = true ]; then echo "**The automatic fix passed every test** in real Word ($ONLY, $BITS-bit, ${CASES:-all cases}): https://github.com/$R/actions/runs/$RUN"; echo; echo 'It is not in the add-in yet: it waits for an OK. The change to KleiKodeshProject (then build Native/build.cmd again):'
+            else echo "The automatic fix is not enough: https://github.com/$R/actions/runs/$RUN"; echo; failed; echo; echo 'What it changed:'; fi > body.md
+            [ -f fix/autofix.diff ] && { echo; echo '```diff'; head -c 55000 fix/autofix.diff; echo; echo '```'; } >> body.md
+          else
           { echo "Failed in https://github.com/$R/actions/runs/$RUN"; echo
-            gh api "repos/$R/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | "- " + .name + ": " + ([.steps[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .name] | join(", "))'
+            failed
             echo; echo 'Only LOST functions of each build (all of them: the summary of the run). None = the bytes still fit: something else changed, see the log.'
             for f in r/*/symbols.md; do [ -f "$f" ] || continue
               echo; echo "### $(basename "$(dirname "$f")")"; grep -E '^\*\*|^No symbols|LOST|\| \? \|' "$f" || true; sed -n '/^New signatures/,/^$/p' "$f"; done
-          } | head -c 60000 > body.md
+          } | head -c 55000 > body.md
+          { echo; echo '### An automatic fix'; cat r/*/autofix.json 2>/dev/null | jq -rs 'if (map(.rows) | add // [] | length) > 0 then "New rows were written; another run tests them in real Word, and its result comes here." else "None could be written." end, (map(.notes) | add // [] | unique | .[] | "- left out: " + .)'; } >> body.md
+          fi
           n=$(gh api "repos/$R/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --jq "[.[] | select(.title == \"$title\")][0].number // empty")
           if [ -n "$n" ]; then gh api "repos/$R/issues/$n/comments" -F body=@body.md --silent; else gh api "repos/$R/issues" -f title="$title" -F body=@body.md --silent; fi
+          if [ -z "$FIXING" ] && [ "$(cat r/*/autofix.json 2>/dev/null | jq -s 'map(.rows) | add // [] | length')" -gt 0 ]; then
+            gh api -X POST "repos/$R/actions/workflows/word-check.yml/dispatches" -f ref="$GITHUB_REF_NAME" -f "inputs[ref]=$REF" -f "inputs[only]=$ONLY" -f "inputs[bits]=$BITS" -f "inputs[cases]=$CASES" -f 'inputs[report]=true' -f "inputs[autofix]=$RUN"
+          fi
