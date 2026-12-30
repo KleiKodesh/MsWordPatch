@@ -11,7 +11,7 @@ New-Item -ItemType Directory -Force $Out | Out-Null; $Out = (Resolve-Path $Out).
 Add-Type -AssemblyName System.Drawing
 # A Word that is seen (Word 2013 has to be, Get-Lines) turns calls away while it is busy: ask again for up to 30 s
 Add-Type @'
-using System; using System.Runtime.InteropServices;
+using System; using System.Text; using System.Runtime.InteropServices;
 [ComImport, Guid("00000016-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 public interface IOleMessageFilter {
   [PreserveSig] int HandleInComingCall(int type, IntPtr task, int ticks, IntPtr info);
@@ -20,10 +20,32 @@ public interface IOleMessageFilter {
 }
 public class BusyFilter : IOleMessageFilter {
   [DllImport("ole32.dll")] static extern int CoRegisterMessageFilter(IOleMessageFilter f, out IOleMessageFilter old);
+  delegate bool Each(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(Each f, IntPtr l);
+  [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int how);
+  public static int Pid;   // the Word of the running case
+  // A dialog Word shows (unlicensed: activation) holds every call up: close it, and say which
+  static void CloseDialogs() {
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      int pid; GetWindowThreadProcessId(h, out pid); if (pid != Pid || Pid == 0 || !IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(200), t = new StringBuilder(200); GetClassName(h, c, 200); GetWindowText(h, t, 200);
+      bool dialog = c.ToString() == "NUIDialog" || c.ToString() == "#32770";
+      Console.WriteLine("  Word is busy; its window [" + c + "] '" + t + "'" + (dialog ? ": closed" : ""));
+      if (dialog) PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero);
+      return true; }, IntPtr.Zero);
+  }
+  static int last;
   static BusyFilter keep;
   public static int On() { IOleMessageFilter old; keep = new BusyFilter(); return CoRegisterMessageFilter(keep, out old); }
   public int HandleInComingCall(int type, IntPtr task, int ticks, IntPtr info) { return 0; }
-  public int RetryRejectedCall(IntPtr task, int ticks, int reject) { return ticks < 30000 ? 200 : -1; }
+  public int RetryRejectedCall(IntPtr task, int ticks, int reject) {
+    if (ticks > 1500 && Math.Abs(Environment.TickCount - last) > 3000) { last = Environment.TickCount; CloseDialogs(); }
+    return ticks < 30000 ? 200 : -1; }
   public int MessagePending(IntPtr task, int ticks, int type) { return 2; }
 }
 '@
@@ -84,7 +106,8 @@ function Get-Lines($w, $png) {
     $v = $w.ActiveWindow
     if ($try) {
       if ($try -eq 1 -or $try % 5 -eq 0) { Write-Host "  try $($try): $why; pages '$($v.Panes.Item(1).Pages.Count)' of $($v.Panes.Count) panes, visible $($w.Visible), state $($v.WindowState), $($v.Width) x $($v.Height), view $($v.View.Type), screen updating $($w.ScreenUpdating)" }
-      if ($try -eq 3) { $w.ScreenUpdating = $true; $w.Visible = $true; $v.Visible = $true }
+      if ($try -eq 1) { [void][BusyFilter]::ShowWindow([IntPtr]$v.Hwnd, 4) }   # seen, without Word's own start as a seen program
+      if ($try -eq 5) { $w.ScreenUpdating = $true; $w.Visible = $true; $v.Visible = $true }
       if ($try -eq 7) { $v.WindowState = 0; $v.Width = 700; $v.Height = 500 }
       if ($try -eq 11) { $v.WindowState = 1 }
       if ($try -eq 15) { $v.View.Type = 1; $v.View.Type = 3 }
@@ -278,7 +301,7 @@ foreach ($c in $Case) {
       Set-ItemProperty $addinKey LoadBehavior $(if ($c -eq 'startup') { 3 } else { 0 }) -Type DWord
     }
     $w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0
-    $wpid = Get-OwnWordPid $w; $m = (Get-Process -Id $wpid).MainModule.FileName; Write-Host "Word $($w.Build) pid $wpid $m"
+    $wpid = Get-OwnWordPid $w; [BusyFilter]::Pid = $wpid; $m = (Get-Process -Id $wpid).MainModule.FileName; Write-Host "Word $($w.Build) pid $wpid $m"
     if ((Get-WordBits $wpid) -ne $Bits) { throw "this Word is not $Bits-bit" }
     # what is on the screen after 1, 2, 3 minutes, to see what a Word that hangs waits for
     $eye = Start-Job -ArgumentList "$Out\screen-$c" { param($o) Add-Type -AssemblyName System.Drawing, System.Windows.Forms

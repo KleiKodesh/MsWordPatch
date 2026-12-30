@@ -5,6 +5,7 @@ from multiprocessing import Pool
 P=sys.argv[1]; dirs=[d.rstrip('/') for d in sys.argv[2:]]
 F=[('HebrewNumbering/native/hebnum.c','mso.dll'),('CenterLastLinePatch/native/centerlast.c','wwlib.dll'),('FootnoteLayout/native/ftnlay.c','wwlib.dll'),
    ('HangingWindowPatch/native/hangwin.c','wwlib.dll'),('VerticalJustifyPatch/native/vjfix.c','tls')]
+WW={'kFootnoteSite','kEWw','kKWw','kAskWw','kQsdWw','kInWw'}            # tables of hebnum.c and vjfix.c whose code is in wwlib.dll
 def sigs(f):                                                          # (name, arch, signature); #ifdef _M_IX86 / else decides the arch
     s=re.sub(r'//[^\n]*','',open(P+'/'+f,encoding='utf-8').read()); out=[]
     stack=[]; arch=[]
@@ -18,10 +19,10 @@ def sigs(f):                                                          # (name, a
     for m in re.finditer(rf'{H}(?:\s*{H})*',s):
         sig=' '.join(re.findall(r'[0-9a-fA-F]{2}|\?\?',m[0]))
         if sig.count(' ')<7: continue
-        line=s.count('\n',0,m.start()); names=re.findall(r'(\w+)\s*(?:\[\w*\])*\s*=',s[max(0,m.start()-600):m.start()])
+        line=s.count('\n',0,m.start()); names=re.findall(r'(\w+)\s*(?:\[\w*\])*\s*=',s[:m.start()])
         out.append((names[-1] if names else '?',arch[line],sig,line+1))
     return out
-S=[(os.path.basename(f),dll)+x for f,dll in F for x in sigs(f)]
+S=[(os.path.basename(f),'wwlib.dll' if x[0] in WW else dll)+x for f,dll in F for x in sigs(f)]
 def one(d):
     a=d[-3:]; r={}
     for dll in ('wwlib.dll','mso.dll','tls'):
