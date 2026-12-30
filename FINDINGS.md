@@ -907,7 +907,11 @@ Fix: `Native64\hook64.h` (the twin of hook32.h: signatures with wildcards, exact
 LTSC 2024 x64 has the same shape as its 32-bit one (section 3): no GetCaFromCmnmseg, AtSegmentEnd 36fca0; the DOD's kind +390, the notes' PLC +414;
 segment: DOD +10, depth +18, flags +1c; client flags +18. Resolution of the column gap +308 / +30c (365: +140 / +144).
 In all five builds vjfix's K is called from E only, so K and FsQuerySectionDetails are hooked whole, as in 32-bit.
-In real Word: not run yet when this was written.
+In real Word - VERIFIED: injected (runs 52731107191, 52731189990: 365 Current, Monthly, LTSC), then through the installed add-in, every case, in
+all six Words of word-check, 32-bit and 64-bit: 888 checks, 0 failed (run 52739075033, setup from release test 52734221869, app 8012206ab).
+Known, left so: vjfix's E has a second caller that does not ask FsQuerySectionDetails first (20625 48013, 20729 1aab0, LTSC ae4a8), so the
+direction it uses there may be of the section asked last. As before this change; whether a document gets there with several columns: not checked.
+hook32.h / hook64.h write nothing when they cannot pause every other thread of Word.
 
 # Case 7: our title bar on Word task panes, every Word version
 
